@@ -26,16 +26,16 @@ ENGINE_VERSION = "1.0.0"
 SAFE_BELOW = 35
 HIGH_RISK_FROM = 65
 
-ML_WEIGHT = 0.9          # how far the ML layer alone can push the score
-STRONG_RULE = 0.55       # asks this strong are not softened by safety signals
-HOOK_ONLY_FACTOR = 0.4   # weight kept by hook rules when nothing is asked
+ML_WEIGHT = 0.9  # how far the ML layer alone can push the score
+STRONG_RULE = 0.55  # asks this strong are not softened by safety signals
+HOOK_ONLY_FACTOR = 0.4  # weight kept by hook rules when nothing is asked
 LINK_FLOOR_KINDS = {"apk", "lookalike", "ip"}
 WEAK_LINK_KINDS = {"unknown", "insecure"}
 
 SAFE_TEXT = {
     "never_share_warning": (
-        "Contains a \"never share this code\" warning",
-        "\"কোড কাউকে দেবেন না\" সতর্কবার্তা আছে",
+        'Contains a "never share this code" warning',
+        '"কোড কাউকে দেবেন না" সতর্কবার্তা আছে',
         "Genuine OTP messages from bKash, Nagad and banks warn you not to share the code. Scam messages ask you to share it.",
         "বিকাশ, নগদ ও ব্যাংকের আসল ওটিপি মেসেজে কোড শেয়ার না করার সতর্কতা থাকে। প্রতারকরা উল্টো কোড চায়।",
     ),
@@ -107,7 +107,7 @@ def score(probabilities: dict[str, float], rules: RuleResult) -> Score:
     # Almost every scam asks for something. When nothing is asked, the ML
     # layer alone needs to be quite sure before it can raise the score, which
     # keeps ordinary chat from being flagged on vague wording.
-    ml_term = ml_scam * ML_WEIGHT if has_ask else (ml_scam ** 2) * ML_WEIGHT
+    ml_term = ml_scam * ML_WEIGHT if has_ask else (ml_scam**2) * ML_WEIGHT
     risk = 1.0 - (1.0 - ml_term) * (1.0 - rule_score)
     if max(ask_weights, default=0.0) < STRONG_RULE:
         risk *= 1.0 - safety
@@ -170,15 +170,17 @@ def _reasons(rules: RuleResult, probabilities: dict[str, float], final: Score, v
     reasons: list[dict] = []
     for hit in sorted(rules.hits, key=lambda h: -h.weight):
         r = hit.rule
-        reasons.append({
-            "id": r.id,
-            "source": "rules",
-            "severity": _severity(hit.weight),
-            "weight": round(hit.weight, 2),
-            "title": {"en": r.title_en, "bn": r.title_bn},
-            "explanation": {"en": r.why_en, "bn": r.why_bn},
-            "evidence": [m.text for m in hit.matches],
-        })
+        reasons.append(
+            {
+                "id": r.id,
+                "source": "rules",
+                "severity": _severity(hit.weight),
+                "weight": round(hit.weight, 2),
+                "title": {"en": r.title_en, "bn": r.title_bn},
+                "explanation": {"en": r.why_en, "bn": r.why_bn},
+                "evidence": [m.text for m in hit.matches],
+            }
+        )
 
     seen_kinds: set[str] = set()
     for finding in rules.link_findings:
@@ -186,32 +188,36 @@ def _reasons(rules: RuleResult, probabilities: dict[str, float], final: Score, v
             continue
         seen_kinds.add(finding.kind)
         title_en, title_bn, why_en, why_bn, weight = LINK_TEXT[finding.kind]
-        reasons.append({
-            "id": f"link_{finding.kind}",
-            "source": "rules",
-            "severity": _severity(weight),
-            "weight": weight,
-            "title": {"en": title_en, "bn": title_bn},
-            "explanation": {"en": why_en, "bn": why_bn},
-            "evidence": [f.match.text for f in rules.link_findings if f.kind == finding.kind],
-        })
+        reasons.append(
+            {
+                "id": f"link_{finding.kind}",
+                "source": "rules",
+                "severity": _severity(weight),
+                "weight": weight,
+                "title": {"en": title_en, "bn": title_bn},
+                "explanation": {"en": why_en, "bn": why_bn},
+                "evidence": [f.match.text for f in rules.link_findings if f.kind == finding.kind],
+            }
+        )
 
     if final.ml_scam >= 0.5 and verdict != "SAFE":
         top = max((c for c in probabilities if c != LEGIT), key=probabilities.get)
         name = CATEGORIES[top]
         pct = round(final.ml_scam * 100)
-        reasons.append({
-            "id": "ml_pattern",
-            "source": "ml",
-            "severity": _severity(final.ml_scam * 0.8),
-            "weight": round(final.ml_scam, 2),
-            "title": {"en": "Wording matches known scam messages", "bn": "শব্দচয়ন পরিচিত প্রতারণার মেসেজের সাথে মেলে"},
-            "explanation": {
-                "en": f"The trained model gives this message a {pct}% scam score. Its wording is closest to \"{name['en']}\" scams.",
-                "bn": f"প্রশিক্ষিত মডেল এই মেসেজকে {pct}% প্রতারণা স্কোর দিয়েছে। এর ভাষা \"{name['bn']}\" প্রতারণার সাথে সবচেয়ে বেশি মেলে।",
-            },
-            "evidence": [],
-        })
+        reasons.append(
+            {
+                "id": "ml_pattern",
+                "source": "ml",
+                "severity": _severity(final.ml_scam * 0.8),
+                "weight": round(final.ml_scam, 2),
+                "title": {"en": "Wording matches known scam messages", "bn": "শব্দচয়ন পরিচিত প্রতারণার মেসেজের সাথে মেলে"},
+                "explanation": {
+                    "en": f'The trained model gives this message a {pct}% scam score. Its wording is closest to "{name["en"]}" scams.',
+                    "bn": f'প্রশিক্ষিত মডেল এই মেসেজকে {pct}% প্রতারণা স্কোর দিয়েছে। এর ভাষা "{name["bn"]}" প্রতারণার সাথে সবচেয়ে বেশি মেলে।',
+                },
+                "evidence": [],
+            }
+        )
 
     if verdict == "SAFE" or not reasons:
         signals = list(rules.safe_signals)
@@ -219,28 +225,32 @@ def _reasons(rules: RuleResult, probabilities: dict[str, float], final: Score, v
             signals.append("official_link")
         for name in signals:
             title_en, title_bn, why_en, why_bn = SAFE_TEXT[name]
-            reasons.append({
-                "id": f"safe_{name}",
-                "source": "rules",
-                "severity": "safe",
-                "weight": 0.0,
-                "title": {"en": title_en, "bn": title_bn},
-                "explanation": {"en": why_en, "bn": why_bn},
-                "evidence": [],
-            })
+            reasons.append(
+                {
+                    "id": f"safe_{name}",
+                    "source": "rules",
+                    "severity": "safe",
+                    "weight": 0.0,
+                    "title": {"en": title_en, "bn": title_bn},
+                    "explanation": {"en": why_en, "bn": why_bn},
+                    "evidence": [],
+                }
+            )
         if verdict == "SAFE" and not signals:
-            reasons.append({
-                "id": "safe_no_flags",
-                "source": "rules",
-                "severity": "safe",
-                "weight": 0.0,
-                "title": {"en": "No scam signs found", "bn": "প্রতারণার কোনো লক্ষণ পাওয়া যায়নি"},
-                "explanation": {
-                    "en": "It does not ask for a PIN, OTP, fee or money back, and has no risky link.",
-                    "bn": "এতে পিন, ওটিপি, ফি বা টাকা ফেরত চাওয়া হয়নি এবং কোনো ঝুঁকিপূর্ণ লিংক নেই।",
-                },
-                "evidence": [],
-            })
+            reasons.append(
+                {
+                    "id": "safe_no_flags",
+                    "source": "rules",
+                    "severity": "safe",
+                    "weight": 0.0,
+                    "title": {"en": "No scam signs found", "bn": "প্রতারণার কোনো লক্ষণ পাওয়া যায়নি"},
+                    "explanation": {
+                        "en": "It does not ask for a PIN, OTP, fee or money back, and has no risky link.",
+                        "bn": "এতে পিন, ওটিপি, ফি বা টাকা ফেরত চাওয়া হয়নি এবং কোনো ঝুঁকিপূর্ণ লিংক নেই।",
+                    },
+                    "evidence": [],
+                }
+            )
     return reasons
 
 
@@ -248,17 +258,32 @@ def _highlights(rules: RuleResult) -> list[dict]:
     spans: list[dict] = []
     for hit in rules.hits:
         for m in hit.matches:
-            spans.append({"start": m.start, "end": m.end, "text": m.text, "reason_id": hit.rule.id,
-                          "severity": _severity(hit.weight)})
+            spans.append(
+                {
+                    "start": m.start,
+                    "end": m.end,
+                    "text": m.text,
+                    "reason_id": hit.rule.id,
+                    "severity": _severity(hit.weight),
+                }
+            )
     for finding in rules.link_findings:
         m = finding.match
-        spans.append({"start": m.start, "end": m.end, "text": m.text, "reason_id": f"link_{finding.kind}",
-                      "severity": _severity(LINK_TEXT[finding.kind][4])})
+        spans.append(
+            {
+                "start": m.start,
+                "end": m.end,
+                "text": m.text,
+                "reason_id": f"link_{finding.kind}",
+                "severity": _severity(LINK_TEXT[finding.kind][4]),
+            }
+        )
     # Personal numbers in scams are highlighted too, as low severity context.
     if rules.hits or rules.link_findings:
         for m in rules.personal_numbers:
-            spans.append({"start": m.start, "end": m.end, "text": m.text, "reason_id": "personal_number",
-                          "severity": "low"})
+            spans.append(
+                {"start": m.start, "end": m.end, "text": m.text, "reason_id": "personal_number", "severity": "low"}
+            )
 
     rank = {"high": 3, "medium": 2, "low": 1}
     spans.sort(key=lambda s: (s["start"], -rank[s["severity"]]))
@@ -307,11 +332,18 @@ def analyze(text: str, settings: Settings, use_llm: bool = True) -> dict:
         advice = {lang: list(ADVICE[LEGIT][lang]) for lang in ("en", "bn")}
 
     status = llm_status(settings)
-    llm_block = {"enabled": status["enabled"], "used": opinion is not None, "provider": status["provider"],
-                 "model": status["model"]}
+    llm_block = {
+        "enabled": status["enabled"],
+        "used": opinion is not None,
+        "provider": status["provider"],
+        "model": status["model"],
+    }
     if opinion is not None:
-        llm_block |= {"risk": opinion.risk, "category": opinion.category,
-                      "explanation": {"en": opinion.explanation_en, "bn": opinion.explanation_bn}}
+        llm_block |= {
+            "risk": opinion.risk,
+            "category": opinion.category,
+            "explanation": {"en": opinion.explanation_en, "bn": opinion.explanation_bn},
+        }
 
     return {
         "verdict": verdict,
@@ -327,8 +359,9 @@ def analyze(text: str, settings: Settings, use_llm: bool = True) -> dict:
             "ml": {
                 "scam_probability": round(prediction.scam_probability, 4),
                 "top_category": prediction.top_category,
-                "probabilities": {k: round(v, 4) for k, v in sorted(prediction.probabilities.items(),
-                                                                     key=lambda kv: -kv[1])},
+                "probabilities": {
+                    k: round(v, 4) for k, v in sorted(prediction.probabilities.items(), key=lambda kv: -kv[1])
+                },
             },
             "rules": {
                 "score": round(final.rule_score, 4),

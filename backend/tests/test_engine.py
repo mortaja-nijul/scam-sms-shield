@@ -1,7 +1,6 @@
 """Unit tests for the language detector, rule engine, links and LLM layer."""
 
 import pytest
-
 from app.config import Settings
 from app.engine import llm as llm_module
 from app.engine.analyzer import analyze
@@ -10,12 +9,15 @@ from app.engine.preprocess import normalize
 from app.engine.rules import analyze_links, run_rules
 
 
-@pytest.mark.parametrize("text,expected", [
-    ("আপনার একাউন্ট ব্লক হয়ে যাবে", "bangla"),
-    ("Your account will be suspended today", "english"),
-    ("Apnar account ta ajke bondho hoye jabe, ekhoni call korun", "banglish"),
-    ("Kal ki class ache?", "banglish"),
-])
+@pytest.mark.parametrize(
+    "text,expected",
+    [
+        ("আপনার একাউন্ট ব্লক হয়ে যাবে", "bangla"),
+        ("Your account will be suspended today", "english"),
+        ("Apnar account ta ajke bondho hoye jabe, ekhoni call korun", "banglish"),
+        ("Kal ki class ache?", "banglish"),
+    ],
+)
 def test_language_detection(text, expected):
     assert detect_language(text) == expected
 
@@ -38,31 +40,40 @@ def test_request_for_code_fires():
     assert any(h.rule.id == "otp_request" for h in result.hits)
 
 
-@pytest.mark.parametrize("text", [
-    "Can you share the code for the lab assignment? The python one.",
-    "Bhai project er source code ta pathao, kal dekhbo.",
-    "Please send me the wifi password, guests are here.",
-])
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Can you share the code for the lab assignment? The python one.",
+        "Bhai project er source code ta pathao, kal dekhbo.",
+        "Please send me the wifi password, guests are here.",
+    ],
+)
 def test_program_code_and_wifi_password_are_not_secrets(text):
     result = run_rules(text)
     assert not any(h.rule.id == "otp_request" for h in result.hits)
 
 
-@pytest.mark.parametrize("text", [
-    "Congratulations on your result! Treat when?",
-    "সরকারি ছুটির কারণে আগামীকাল অফিস বন্ধ থাকবে।",
-    "Sorry vul kore tor number e msg chole gese, ignore kor.",
-])
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Congratulations on your result! Treat when?",
+        "সরকারি ছুটির কারণে আগামীকাল অফিস বন্ধ থাকবে।",
+        "Sorry vul kore tor number e msg chole gese, ignore kor.",
+    ],
+)
 def test_a_story_with_nothing_asked_stays_safe(text):
     result = analyze(text, Settings(), use_llm=False)
     assert result["verdict"] == "SAFE"
 
 
-@pytest.mark.parametrize("text", [
-    "1000 tk invest korle protidin 300 tk lav, 1 mase 10 gun. Join korun ekhoni.",
-    "You are selected for the job. Pay Tk 2,000 joining fee to 01700000001 to confirm.",
-    "Customs needs Tk 15,000 clearance charge for your gift parcel, send it to 01700000002.",
-])
+@pytest.mark.parametrize(
+    "text",
+    [
+        "1000 tk invest korle protidin 300 tk lav, 1 mase 10 gun. Join korun ekhoni.",
+        "You are selected for the job. Pay Tk 2,000 joining fee to 01700000001 to confirm.",
+        "Customs needs Tk 15,000 clearance charge for your gift parcel, send it to 01700000002.",
+    ],
+)
 def test_new_scam_types_are_flagged(text):
     result = analyze(text, Settings(), use_llm=False)
     assert result["verdict"] != "SAFE"
@@ -73,13 +84,16 @@ def test_brand_name_pathao_is_not_banglish_send():
     assert not any(h.rule.id == "otp_request" for h in result.hits)
 
 
-@pytest.mark.parametrize("url,kind", [
-    ("bit.ly/x9Kq2", "shortener"),
-    ("http://45.67.12.9/login", "ip"),
-    ("bkash-reward.com/claim", "lookalike"),
-    ("free-offer.xyz/now", "cheap_tld"),
-    ("files.example.com/app.apk", "apk"),
-])
+@pytest.mark.parametrize(
+    "url,kind",
+    [
+        ("bit.ly/x9Kq2", "shortener"),
+        ("http://45.67.12.9/login", "ip"),
+        ("bkash-reward.com/claim", "lookalike"),
+        ("free-offer.xyz/now", "cheap_tld"),
+        ("files.example.com/app.apk", "apk"),
+    ],
+)
 def test_link_kinds(url, kind):
     findings, official = analyze_links(f"Open {url} today")
     assert official == []

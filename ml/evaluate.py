@@ -13,8 +13,8 @@ notices, personal chat that mentions OTPs or money) and scams with new
 wording, some of types the training data barely covers.
 
 Usage:
-    python evaluate.py            # development set
-    python evaluate.py final      # final test set
+    python ml/evaluate.py            # development set
+    python ml/evaluate.py final      # final test set
 """
 
 from __future__ import annotations
@@ -25,7 +25,7 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend"))
 
 from app.config import Settings  # noqa: E402
@@ -38,10 +38,10 @@ SETS = {
 
 
 def scores(truth: list[int], predicted: list[int]) -> dict:
-    tp = sum(1 for t, p in zip(truth, predicted) if t and p)
-    tn = sum(1 for t, p in zip(truth, predicted) if not t and not p)
-    fp = sum(1 for t, p in zip(truth, predicted) if not t and p)
-    fn = sum(1 for t, p in zip(truth, predicted) if t and not p)
+    tp = sum(1 for t, p in zip(truth, predicted, strict=False) if t and p)
+    tn = sum(1 for t, p in zip(truth, predicted, strict=False) if not t and not p)
+    fp = sum(1 for t, p in zip(truth, predicted, strict=False) if not t and p)
+    fn = sum(1 for t, p in zip(truth, predicted, strict=False) if t and not p)
     precision = tp / (tp + fp) if tp + fp else 0.0
     recall = tp / (tp + fn) if tp + fn else 0.0
     f1 = 2 * precision * recall / (precision + recall) if precision + recall else 0.0
@@ -80,13 +80,15 @@ def main() -> None:
             category_total += 1
             category_right += int(result["category"]["id"] == row["category"])
         if hybrid != is_scam:
-            mistakes.append({
-                "text": row["text"],
-                "expected": row["label"],
-                "got": result["verdict"],
-                "risk_score": result["risk_score"],
-                "note": row["note"],
-            })
+            mistakes.append(
+                {
+                    "text": row["text"],
+                    "expected": row["label"],
+                    "got": result["verdict"],
+                    "risk_score": result["risk_score"],
+                    "note": row["note"],
+                }
+            )
 
     report = {
         "set": name,
@@ -104,8 +106,10 @@ def main() -> None:
 
     for name in ("ml_only", "hybrid"):
         s = report[name]
-        print(f"{name:<8} accuracy {s['accuracy']:.4f}  precision {s['precision']:.4f}  "
-              f"recall {s['recall']:.4f}  F1 {s['f1']:.4f}  matrix {s['confusion_matrix']['matrix']}")
+        print(
+            f"{name:<8} accuracy {s['accuracy']:.4f}  precision {s['precision']:.4f}  "
+            f"recall {s['recall']:.4f}  F1 {s['f1']:.4f}  matrix {s['confusion_matrix']['matrix']}"
+        )
     print("by language:", report["hybrid_accuracy_by_language"])
     print("scam type right:", report["hybrid_category_accuracy"])
     print(f"\n{len(mistakes)} mistakes:")

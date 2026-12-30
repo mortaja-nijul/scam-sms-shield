@@ -70,8 +70,14 @@ class SlidingWindowLimiter:
 class GuardMiddleware:
     """Rejects oversized bodies (413) and too many /analyze calls (429)."""
 
-    def __init__(self, app: ASGIApp, *, max_body_bytes: int, limiter: SlidingWindowLimiter | None,
-                 limited_paths: tuple[str, ...] = ("/analyze",)) -> None:
+    def __init__(
+        self,
+        app: ASGIApp,
+        *,
+        max_body_bytes: int,
+        limiter: SlidingWindowLimiter | None,
+        limited_paths: tuple[str, ...] = ("/analyze",),
+    ) -> None:
         self.app = app
         self.max_body_bytes = max_body_bytes
         self.limiter = limiter
@@ -93,8 +99,11 @@ class GuardMiddleware:
                 response = JSONResponse(
                     {"detail": "Too many requests. Please wait a moment and try again."},
                     status_code=429,
-                    headers={"Retry-After": str(retry), "RateLimit-Limit": str(self.limiter.limit),
-                             "RateLimit-Remaining": "0"},
+                    headers={
+                        "Retry-After": str(retry),
+                        "RateLimit-Limit": str(self.limiter.limit),
+                        "RateLimit-Remaining": "0",
+                    },
                 )
                 await response(scope, receive, send)
                 return

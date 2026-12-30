@@ -138,7 +138,7 @@ Set `LLM_PROVIDER` to `gemini`, `openai` or `anthropic` and add that provider's 
 
 ### Training data
 
-`data/sms_dataset.csv` has 3,120 messages: 1,560 genuine and 260 for each of the six scam types, in English (1,529), Banglish (839) and Bangla (752). They are **synthetic**. `data/build_dataset.py` writes them from 248 templates based on the wording of real scam and real transaction SMS in Bangladesh, with random amounts, dates and transaction IDs. Banglish rows get random everyday spellings (`apnar`, `apner`, `apnr`) and some rows get a thumb typo, so the model learns words and not one spelling of them. All phone numbers are dummy numbers like `01700000000`, and all links are made up.
+`data/sms_dataset.csv` has 3,120 messages: 1,560 genuine and 260 for each of the six scam types, in English (1,529), Banglish (839) and Bangla (752). They are **synthetic**. `ml/build_dataset.py` writes them from 248 templates based on the wording of real scam and real transaction SMS in Bangladesh, with random amounts, dates and transaction IDs. Banglish rows get random everyday spellings (`apnar`, `apner`, `apnr`) and some rows get a thumb typo, so the model learns words and not one spelling of them. All phone numbers are dummy numbers like `01700000000`, and all links are made up.
 
 ### Three ways the engine is measured
 
@@ -193,9 +193,9 @@ On the final test set the engine was right for every Bangla and Banglish message
 With the rules added, the scam type is right for 91.1% of messages. Full numbers are in [`backend/models/metrics.json`](backend/models/metrics.json), [`holdout_metrics.json`](backend/models/holdout_metrics.json) and [`final_test_metrics.json`](backend/models/final_test_metrics.json). Run them yourself:
 
 ```bash
-python train.py              # cross-validation, then trains the final model
-python evaluate.py holdout   # development set
-python evaluate.py final     # final test set
+python ml/train.py           # cross-validation, then trains the final model
+python ml/evaluate.py holdout  # development set
+python ml/evaluate.py final    # final test set
 ```
 
 > **Read these numbers with care.** Every message here, in training and in both test sets, was written by one person. The test sets use new words and new kinds of message, but they come from the same mind as the templates, so they are easier than real SMS from strangers. 60 messages is also a small test: one more mistake would move the score by 1.7 points. Real, consented and anonymized SMS are needed to say how well the engine works in practice.
@@ -217,7 +217,7 @@ macOS / Linux:
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r backend/requirements-dev.txt
-python train.py                      # optional: rebuilds the model and metrics
+python ml/train.py                   # optional: rebuilds the model and metrics
 cd backend && uvicorn app.main:app --reload
 ```
 
@@ -227,7 +227,7 @@ Windows (PowerShell):
 python -m venv .venv
 .venv\Scripts\Activate.ps1
 pip install -r backend\requirements-dev.txt
-python train.py
+python ml/train.py
 cd backend; uvicorn app.main:app --reload
 ```
 

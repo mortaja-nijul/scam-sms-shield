@@ -135,7 +135,12 @@ def llm_status(settings: Settings) -> dict:
     key_name = PROVIDERS[provider][1]
     model = settings.llm_model or DEFAULT_MODELS.get(provider, "")
     if not getattr(settings, key_name):
-        return {"enabled": False, "provider": provider, "model": model or None, "error": f"{key_name.upper()} is not set"}
+        return {
+            "enabled": False,
+            "provider": provider,
+            "model": model or None,
+            "error": f"{key_name.upper()} is not set",
+        }
     if not model:
         return {"enabled": False, "provider": provider, "model": None, "error": "LLM_MODEL is not set"}
     return {"enabled": True, "provider": provider, "model": model}

@@ -1,7 +1,6 @@
+from app.limits import GuardMiddleware, SlidingWindowLimiter, client_ip
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
-
-from app.limits import GuardMiddleware, SlidingWindowLimiter, client_ip
 
 
 def make_client(limit: int = 3, max_body: int = 200) -> TestClient:
@@ -56,8 +55,9 @@ def test_clients_behind_a_proxy_are_counted_apart():
 
 def test_large_body_is_rejected_before_parsing():
     client = make_client(max_body=100)
-    response = client.post("/analyze", content=b'{"message": "' + b"a" * 500 + b'"}',
-                           headers={"content-type": "application/json"})
+    response = client.post(
+        "/analyze", content=b'{"message": "' + b"a" * 500 + b'"}', headers={"content-type": "application/json"}
+    )
     assert response.status_code == 413
 
 

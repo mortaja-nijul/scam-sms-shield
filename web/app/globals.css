@@ -1,0 +1,69 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/jetbrains-mono";
+@import "@fontsource/hind-siliguri/bengali-400.css";
+@import "@fontsource/hind-siliguri/bengali-600.css";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Design tokens from the v2 plan: dark navy and charcoal, a cyan brand
+   accent, and verdict colours used only where they mean something. */
+:root {
+  --background: #f8fafc;
+  --panel: #ffffff;
+  --panel-2: #f1f5f9;
+  --border: #e2e8f0;
+  --foreground: #0f172a;
+  --muted: #475569;
+  --brand: #0e7490;
+  --brand-foreground: #ffffff;
+  --safe: #15803d;
+  --suspicious: #b45309;
+  --scam: #c93a39;
+  color-scheme: light;
+}
+
+.dark {
+  --background: #0b1220;
+  --panel: #111827;
+  --panel-2: #172033;
+  --border: #1f2937;
+  --foreground: #e5e7eb;
+  --muted: #9ca3af;
+  --brand: #22d3ee;
+  --brand-foreground: #0b1220;
+  --safe: #22c55e;
+  --suspicious: #f59e0b;
+  --scam: #e24b4a;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-panel: var(--panel);
+  --color-panel-2: var(--panel-2);
+  --color-border: var(--border);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-safe: var(--safe);
+  --color-suspicious: var(--suspicious);
+  --color-scam: var(--scam);
+  --font-sans: "Inter Variable", "Hind Siliguri", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

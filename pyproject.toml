@@ -1,0 +1,35 @@
+[project]
+name = "scam-sms-shield"
+version = "2.0.0.dev0"
+description = "Checks Bangla, English and Banglish SMS for bKash, Nagad, Rocket, bank and OTP scams."
+authors = [{ name = "Khandokar Mortaja Nijul" }]
+license = "MIT"
+readme = "README.md"
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+testpaths = ["backend/tests"]
+pythonpath = ["backend"]
+addopts = "-q"
+filterwarnings = ["ignore::DeprecationWarning"]
+
+[tool.coverage.run]
+source = ["backend/app"]
+
+[tool.coverage.report]
+fail_under = 90
+show_missing = true
+skip_covered = true
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+extend-exclude = ["frontend", "web", "node_modules"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM"]
+ignore = ["E501"]
+
+[tool.ruff.lint.per-file-ignores]
+"ml/*.py" = ["E402"]
+"backend/tests/*.py" = ["E402"]

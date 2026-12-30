@@ -43,3 +43,7 @@ frontend/playwright-report/
 frontend/blob-report/
 coverage.xml
 .coverage
+
+# Local databases
+*.db
+*.sqlite3
