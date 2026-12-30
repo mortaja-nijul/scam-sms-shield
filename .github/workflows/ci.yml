@@ -68,6 +68,22 @@ jobs:
       - run: npm test
       - run: npm run build
 
+  audit:
+    name: Dependency audit (pip-audit, npm audit)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pip-audit
+      - run: pip-audit -r backend/requirements.txt
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm audit --omit=dev --audit-level=high
+        working-directory: web
+
   e2e:
     name: Browser tests (Playwright, desktop and phone)
     runs-on: ubuntu-latest
