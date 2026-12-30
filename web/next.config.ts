@@ -35,6 +35,8 @@ export const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // The Docker image runs the small standalone server; Vercel builds as usual.
+  output: process.env.BUILD_STANDALONE === "1" ? "standalone" : undefined,
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,

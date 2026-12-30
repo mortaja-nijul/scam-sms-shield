@@ -84,6 +84,26 @@ jobs:
       - run: npm audit --omit=dev --audit-level=high
         working-directory: web
 
+  docker:
+    name: Docker images and docker compose
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and start PostgreSQL, the API and the website
+        run: docker compose up --build --detach --wait --wait-timeout 180
+      - name: Check that a saved scan reaches PostgreSQL
+        run: |
+          curl -sf http://localhost:8000/api/v1/health
+          curl -sf -X POST http://localhost:8000/api/v1/analyze \
+            -H "Content-Type: application/json" -H "X-Client-Id: ci-docker-check-0001" \
+            -d '{"message": "Apnar bKash account block hobe. 01712345678 e call kore OTP 482910 bolun.", "save": true}'
+          curl -sf http://localhost:8000/api/v1/history -H "X-Client-Id: ci-docker-check-0001" | grep -q "\[phone\]"
+          test "$(docker compose exec -T db psql -U shield -d shield -tAc 'select count(*) from scans')" = "1"
+          curl -sf http://localhost:3000/ | grep -q "Scam SMS Shield"
+      - name: Show logs on failure
+        if: failure()
+        run: docker compose logs
+
   e2e:
     name: Browser tests (Playwright, desktop and phone)
     runs-on: ubuntu-latest
