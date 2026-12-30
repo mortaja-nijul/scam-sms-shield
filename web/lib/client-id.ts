@@ -19,7 +19,8 @@ export function getClientId(): string | null {
 
 export function getSavePreference(): boolean {
   try {
-    return localStorage.getItem(SAVE_KEY) !== "off";
+    // Saving is opt-in: nothing is kept until the person turns it on.
+    return localStorage.getItem(SAVE_KEY) === "on";
   } catch {
     return false;
   }
