@@ -10,12 +10,14 @@ CATEGORIES: dict[str, dict[str, str]] = {
     "malicious_link": {"en": "Malicious Link / Fake App", "bn": "ক্ষতিকর লিংক / ভুয়া অ্যাপ"},
     "govt_aid": {"en": "Fake Govt Aid / Stipend", "bn": "ভুয়া সরকারি ভাতা / উপবৃত্তি"},
     "legitimate": {"en": "Legitimate", "bn": "বৈধ মেসেজ"},
+    "promotional": {"en": "Promotional offer", "bn": "প্রচারমূলক অফার"},
+    "unclear": {"en": "Unclear, take care", "bn": "অস্পষ্ট, সাবধান থাকুন"},
 }
 
 VERDICTS = {
     "SAFE": {"en": "Safe", "bn": "নিরাপদ"},
     "SUSPICIOUS": {"en": "Suspicious", "bn": "সন্দেহজনক"},
-    "HIGH RISK SCAM": {"en": "High Risk Scam", "bn": "উচ্চ ঝুঁকির প্রতারণা"},
+    "SCAM": {"en": "Scam", "bn": "প্রতারণা"},
 }
 
 HELPLINES = {
@@ -99,11 +101,35 @@ ADVICE: dict[str, dict[str, list[str]]] = {
         "en": ["This looks like a normal message. Still, never share a PIN or OTP, even with people you know."],
         "bn": ["এটি সাধারণ মেসেজ মনে হচ্ছে। তবুও পিন বা ওটিপি কাউকে দেবেন না, পরিচিত হলেও না।"],
     },
+    "promotional": {
+        "en": [
+            "This looks like an ordinary offer. Use it only through the company's own app or official website, "
+            "never through a link from an unknown number."
+        ],
+        "bn": [
+            "এটি সাধারণ অফার মনে হচ্ছে। অফারটি শুধু কোম্পানির নিজস্ব অ্যাপ বা অফিসিয়াল ওয়েবসাইট থেকে নিন, অচেনা নম্বরের লিংক থেকে নয়।"
+        ],
+    },
+    "unclear": {
+        "en": [
+            "Do not call back, reply or open links until you know who sent this.",
+            "If it mentions an account or a payment, check it in the official app instead.",
+        ],
+        "bn": [
+            "কে পাঠিয়েছে না জানা পর্যন্ত কল ব্যাক, রিপ্লাই বা লিংক খুলবেন না।",
+            "একাউন্ট বা পেমেন্টের কথা থাকলে অফিসিয়াল অ্যাপে যাচাই করুন।",
+        ],
+    },
 }
 
 SUSPICIOUS_ADVICE = {
     "en": "Be careful. Verify through the official app or hotline before you act on this message.",
     "bn": "সাবধান থাকুন। এই মেসেজ অনুযায়ী কিছু করার আগে অফিসিয়াল অ্যাপ বা হটলাইনে যাচাই করুন।",
+}
+
+DISCLAIMER = {
+    "en": "This is an AI-assisted check, not a guarantee. When in doubt, call the official helpline.",
+    "bn": "এটি এআই-সহায়ক যাচাই, নিশ্চয়তা নয়। সন্দেহ হলে অফিসিয়াল হেল্পলাইনে ফোন করুন।",
 }
 
 PRIVACY_NOTE = {

@@ -1,4 +1,4 @@
-from app.limits import GuardMiddleware, SlidingWindowLimiter, client_ip
+from app.core.limits import GuardMiddleware, SlidingWindowLimiter, client_ip
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
@@ -6,7 +6,7 @@ from fastapi.testclient import TestClient
 def make_client(limit: int = 3, max_body: int = 200) -> TestClient:
     app = FastAPI()
 
-    @app.post("/analyze")
+    @app.post("/api/v1/analyze")
     def analyze(payload: dict) -> dict:
         return {"ok": True}
 
@@ -39,24 +39,24 @@ def test_limiter_drops_stale_clients_when_full():
 def test_api_returns_429_with_retry_after():
     client = make_client(limit=2)
     for _ in range(2):
-        assert client.post("/analyze", json={"message": "hi"}).status_code == 200
-    blocked = client.post("/analyze", json={"message": "hi"})
+        assert client.post("/api/v1/analyze", json={"message": "hi"}).status_code == 200
+    blocked = client.post("/api/v1/analyze", json={"message": "hi"})
     assert blocked.status_code == 429
     assert int(blocked.headers["Retry-After"]) >= 1
-    assert client.post("/other", json={}).status_code == 200  # only /analyze is limited
+    assert client.post("/other", json={}).status_code == 200  # only /api/v1/analyze is limited
 
 
 def test_clients_behind_a_proxy_are_counted_apart():
     client = make_client(limit=1)
-    assert client.post("/analyze", json={}, headers={"x-forwarded-for": "1.1.1.1"}).status_code == 200
-    assert client.post("/analyze", json={}, headers={"x-forwarded-for": "2.2.2.2, 10.0.0.1"}).status_code == 200
-    assert client.post("/analyze", json={}, headers={"x-forwarded-for": "1.1.1.1"}).status_code == 429
+    assert client.post("/api/v1/analyze", json={}, headers={"x-forwarded-for": "1.1.1.1"}).status_code == 200
+    assert client.post("/api/v1/analyze", json={}, headers={"x-forwarded-for": "2.2.2.2, 10.0.0.1"}).status_code == 200
+    assert client.post("/api/v1/analyze", json={}, headers={"x-forwarded-for": "1.1.1.1"}).status_code == 429
 
 
 def test_large_body_is_rejected_before_parsing():
     client = make_client(max_body=100)
     response = client.post(
-        "/analyze", content=b'{"message": "' + b"a" * 500 + b'"}', headers={"content-type": "application/json"}
+        "/api/v1/analyze", content=b'{"message": "' + b"a" * 500 + b'"}', headers={"content-type": "application/json"}
     )
     assert response.status_code == 413
 
@@ -69,7 +69,7 @@ def test_large_body_without_length_is_rejected():
         yield b"a" * 500
         yield b'"}'
 
-    response = client.post("/analyze", content=chunks(), headers={"content-type": "application/json"})
+    response = client.post("/api/v1/analyze", content=chunks(), headers={"content-type": "application/json"})
     assert response.status_code == 413
 
 

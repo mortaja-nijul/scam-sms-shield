@@ -24,7 +24,7 @@ skip_covered = true
 [tool.ruff]
 line-length = 120
 target-version = "py312"
-extend-exclude = ["frontend", "web", "node_modules"]
+extend-exclude = ["web", "node_modules"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "SIM"]

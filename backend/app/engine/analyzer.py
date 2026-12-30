@@ -6,27 +6,33 @@ import re
 import time
 from dataclasses import dataclass
 
-from ..config import Settings
+from ..core.config import Settings
 from .catalog import (
     ADVICE,
     CATEGORIES,
     COMMON_ADVICE,
+    DISCLAIMER,
     HELPLINES,
     PRIVACY_NOTE,
     SUSPICIOUS_ADVICE,
     VERDICTS,
 )
-from .classifier import LEGIT, get_classifier
+from .classifier import LEGIT, Prediction, get_classifier
 from .language import LANGUAGE_LABELS, detect_language
 from .llm import LlmOpinion, ask_llm, llm_status
 from .rules import LINK_TEXT, RuleResult, run_rules, safe_signal_weight
 
-ENGINE_VERSION = "1.0.0"
+ENGINE_VERSION = "2.0.0"
 
 SAFE_BELOW = 35
-HIGH_RISK_FROM = 65
+SCAM_FROM = 65
+UNCLEAR = "unclear"
 
 ML_WEIGHT = 0.9  # how far the ML layer alone can push the score
+SUSPICIOUS_SHARE = 0.4  # how much of P(suspicious) counts toward the risk
+SUSPICIOUS_FLOOR = 0.40  # a message the model is sure is suspicious starts here
+SUSPICIOUS_SURE = 0.6
+SUSPICIOUS_CAP = 0.62  # and stays below Scam unless the rules find a strong ask
 STRONG_RULE = 0.55  # asks this strong are not softened by safety signals
 HOOK_ONLY_FACTOR = 0.4  # weight kept by hook rules when nothing is asked
 LINK_FLOOR_KINDS = {"apk", "lookalike", "ip"}
@@ -66,7 +72,9 @@ class Score:
     rule_score: float
     safety: float
     category: str
-    ml_scam: float
+    ml_signal: float
+    strongest_ask: float
+    risky_links: bool
 
 
 def _noisy_or(weights: list[float]) -> float:
@@ -76,9 +84,10 @@ def _noisy_or(weights: list[float]) -> float:
     return 1.0 - product
 
 
-def score(probabilities: dict[str, float], rules: RuleResult) -> Score:
+def score(prediction: Prediction, rules: RuleResult) -> Score:
     """Blend the ML probabilities with the rule hits into a 0-1 risk."""
-    ml_scam = 1.0 - probabilities.get(LEGIT, 0.0)
+    # A message the model calls suspicious counts for part of the way.
+    ml_signal = prediction.scam_probability + SUSPICIOUS_SHARE * prediction.suspicious_probability
 
     link_weights: dict[str, float] = {}
     for finding in rules.link_findings:
@@ -107,7 +116,7 @@ def score(probabilities: dict[str, float], rules: RuleResult) -> Score:
     # Almost every scam asks for something. When nothing is asked, the ML
     # layer alone needs to be quite sure before it can raise the score, which
     # keeps ordinary chat from being flagged on vague wording.
-    ml_term = ml_scam * ML_WEIGHT if has_ask else (ml_scam**2) * ML_WEIGHT
+    ml_term = ml_signal * ML_WEIGHT if has_ask else (ml_signal**2) * ML_WEIGHT
     risk = 1.0 - (1.0 - ml_term) * (1.0 - rule_score)
     if max(ask_weights, default=0.0) < STRONG_RULE:
         risk *= 1.0 - safety
@@ -119,23 +128,43 @@ def score(probabilities: dict[str, float], rules: RuleResult) -> Score:
     if has_ask and len(rules.hits) + len(link_weights) >= 3:
         risk = max(risk, 0.7)
 
-    # Category: ML probability plus the weight of rules that point at it.
-    votes = {c: p for c, p in probabilities.items() if c != LEGIT}
+    # The model's "suspicious" label means "take care", not "fraud": it lifts
+    # a quiet message into the Suspicious band, and without a strong ask from
+    # the rules it does not push the verdict all the way to Scam.
+    if prediction.top_label == "suspicious":
+        if safety < 0.3 and prediction.suspicious_probability >= SUSPICIOUS_SURE:
+            risk = max(risk, SUSPICIOUS_FLOOR)
+        if max(ask_weights, default=0.0) < STRONG_RULE and not ask_links:
+            risk = min(risk, SUSPICIOUS_CAP)
+
+    # Scam type: the type model, scaled by how sure the model is that this is
+    # a scam, plus the weight of the rules that point at a type.
+    votes = {t: p * prediction.scam_probability for t, p in prediction.scam_types.items()}
     for hit in rules.hits:
         if hit.rule.category:
             votes[hit.rule.category] = votes.get(hit.rule.category, 0.0) + hit.weight
     if link_weights:
         votes["malicious_link"] = votes.get("malicious_link", 0.0) + 0.6 * max(link_weights.values())
-    category = max(votes, key=votes.get) if votes else "account_block"
+    best = max(votes, key=votes.get)
+    # Nothing points at a type: say so instead of guessing.
+    category = best if votes[best] >= 0.25 else UNCLEAR
     if risk * 100 < SAFE_BELOW:
-        category = LEGIT
+        category = prediction.top_safe_label
 
-    return Score(risk=risk, rule_score=rule_score, safety=safety, category=category, ml_scam=ml_scam)
+    return Score(
+        risk=risk,
+        rule_score=rule_score,
+        safety=safety,
+        category=category,
+        ml_signal=ml_signal,
+        strongest_ask=max(ask_weights, default=0.0),
+        risky_links=bool(ask_links),
+    )
 
 
 def verdict_for(risk_pct: int) -> str:
-    if risk_pct >= HIGH_RISK_FROM:
-        return "HIGH RISK SCAM"
+    if risk_pct >= SCAM_FROM:
+        return "SCAM"
     if risk_pct >= SAFE_BELOW:
         return "SUSPICIOUS"
     return "SAFE"
@@ -161,12 +190,12 @@ def _helplines(text: str, verdict: str) -> list[dict]:
     if not keys:
         keys = ["bkash", "nagad", "rocket"]
     keys.append("bangladesh_bank")
-    if verdict == "HIGH RISK SCAM":
+    if verdict == "SCAM":
         keys.append("emergency")
     return [HELPLINES[k] | {"id": k} for k in keys]
 
 
-def _reasons(rules: RuleResult, probabilities: dict[str, float], final: Score, verdict: str) -> list[dict]:
+def _reasons(rules: RuleResult, prediction: Prediction, final: Score, verdict: str) -> list[dict]:
     reasons: list[dict] = []
     for hit in sorted(rules.hits, key=lambda h: -h.weight):
         r = hit.rule
@@ -200,20 +229,36 @@ def _reasons(rules: RuleResult, probabilities: dict[str, float], final: Score, v
             }
         )
 
-    if final.ml_scam >= 0.5 and verdict != "SAFE":
-        top = max((c for c in probabilities if c != LEGIT), key=probabilities.get)
-        name = CATEGORIES[top]
-        pct = round(final.ml_scam * 100)
+    p_scam = prediction.scam_probability
+    if verdict != "SAFE" and (prediction.says_scam or p_scam >= 0.5):
+        name = CATEGORIES[prediction.top_scam_type]
+        pct = round(p_scam * 100)
         reasons.append(
             {
                 "id": "ml_pattern",
                 "source": "ml",
-                "severity": _severity(final.ml_scam * 0.8),
-                "weight": round(final.ml_scam, 2),
+                "severity": _severity(p_scam * 0.8),
+                "weight": round(p_scam, 2),
                 "title": {"en": "Wording matches known scam messages", "bn": "শব্দচয়ন পরিচিত প্রতারণার মেসেজের সাথে মেলে"},
                 "explanation": {
-                    "en": f'The trained model gives this message a {pct}% scam score. Its wording is closest to "{name["en"]}" scams.',
-                    "bn": f'প্রশিক্ষিত মডেল এই মেসেজকে {pct}% প্রতারণা স্কোর দিয়েছে। এর ভাষা "{name["bn"]}" প্রতারণার সাথে সবচেয়ে বেশি মেলে।',
+                    "en": f'The trained model gives this message a {pct}% chance of being a scam. Its wording is closest to "{name["en"]}" scams.',
+                    "bn": f'প্রশিক্ষিত মডেল অনুযায়ী এটি প্রতারণা হওয়ার সম্ভাবনা {pct}%। এর ভাষা "{name["bn"]}" প্রতারণার সাথে সবচেয়ে বেশি মেলে।',
+                },
+                "evidence": [],
+            }
+        )
+    elif verdict != "SAFE" and prediction.top_label == "suspicious":
+        pct = round(prediction.suspicious_probability * 100)
+        reasons.append(
+            {
+                "id": "ml_suspicious",
+                "source": "ml",
+                "severity": "low",
+                "weight": round(prediction.suspicious_probability, 2),
+                "title": {"en": "Reads like messages that need care", "bn": "সাবধান থাকার মতো মেসেজের সাথে মেলে"},
+                "explanation": {
+                    "en": f"The trained model puts this message with unsolicited offers and call-back requests ({pct}%). These are not always fraud, but they often lead to it.",
+                    "bn": f"প্রশিক্ষিত মডেল এটিকে অযাচিত অফার ও কল-ব্যাক অনুরোধের দলে রেখেছে ({pct}%)। এগুলো সবসময় প্রতারণা নয়, তবে প্রায়ই প্রতারণার দিকে নিয়ে যায়।",
                 },
                 "evidence": [],
             }
@@ -300,27 +345,81 @@ def _highlights(rules: RuleResult) -> list[dict]:
     return merged
 
 
-def analyze(text: str, settings: Settings, use_llm: bool = True) -> dict:
+CONFIDENCE_NOTES = {
+    "high": {
+        "en": "The model and the rules agree, and the score is well inside its band.",
+        "bn": "মডেল ও নিয়ম দুটোই একমত, এবং স্কোর তার সীমার ভেতরে ভালোভাবে আছে।",
+    },
+    "medium": {
+        "en": "Most signs point the same way, but not all of them.",
+        "bn": "বেশিরভাগ লক্ষণ একই দিকে, তবে সবগুলো নয়।",
+    },
+    "low": {
+        "en": "The evidence is not enough to be sure. The model and the rules disagree, or the score is close to the "
+        "line. Check with the official helpline before you act.",
+        "bn": "নিশ্চিত হওয়ার মতো যথেষ্ট প্রমাণ নেই। মডেল ও নিয়ম একমত নয়, অথবা স্কোর সীমার কাছাকাছি। কিছু করার আগে "
+        "অফিসিয়াল হেল্পলাইনে যাচাই করুন।",
+    },
+}
+
+
+def confidence_for(risk_pct: int, verdict: str, prediction: Prediction, final: Score, rules: RuleResult) -> str:
+    """How far the two layers agree, and how far the score is from a band edge."""
+    rules_say_scam = final.strongest_ask >= STRONG_RULE or final.risky_links
+    rules_quiet = not rules.hits and not rules.link_findings
+    margin = min(abs(risk_pct - SAFE_BELOW), abs(risk_pct - SCAM_FROM))
+    if verdict == "SCAM":
+        agree = prediction.says_scam and rules_say_scam
+        disagree = not prediction.says_scam and not rules_say_scam
+    elif verdict == "SAFE":
+        agree = prediction.safe_probability >= 0.6 and rules_quiet
+        disagree = prediction.says_scam or rules_say_scam
+    else:
+        agree = False
+        disagree = prediction.says_scam != rules_say_scam
+    if disagree or margin < 5:
+        return "low"
+    if agree and margin >= 10:
+        return "high"
+    return "medium"
+
+
+def _links(rules: RuleResult) -> list[dict]:
+    """Every link found in the text. None of them is ever opened."""
+    out = [
+        {"url": f.match.text, "host": f.host, "kind": f.kind, "official": False, "reason_id": f"link_{f.kind}"}
+        for f in rules.link_findings
+    ]
+    out += [
+        {"url": m.text, "host": "", "kind": "official", "official": True, "reason_id": None}
+        for m in rules.official_links
+    ]
+    return out
+
+
+def analyze(text: str, settings: Settings, use_llm: bool = True, language: str = "auto") -> dict:
+    """Check one message. ``language`` may name the language instead of detecting it."""
     started = time.perf_counter()
-    language = detect_language(text)
+    language = detect_language(text) if language == "auto" else language
     prediction = get_classifier().predict(text)
     rules = run_rules(text)
-    final = score(prediction.probabilities, rules)
+    final = score(prediction, rules)
 
     opinion: LlmOpinion | None = ask_llm(settings, text) if use_llm else None
     risk = final.risk
     category = final.category
     if opinion is not None:
         risk = 0.7 * risk + 0.3 * (opinion.risk / 100)
-        if risk * 100 >= SAFE_BELOW and category == LEGIT:
-            category = opinion.category if opinion.category != LEGIT else prediction.top_scam_category
-        elif risk * 100 < SAFE_BELOW:
-            category = LEGIT
+        if risk * 100 >= SAFE_BELOW and category in (LEGIT, "promotional"):
+            category = opinion.category if opinion.category in CATEGORIES and opinion.category != LEGIT else UNCLEAR
 
     risk_pct = int(round(max(0.0, min(1.0, risk)) * 100))
     verdict = verdict_for(risk_pct)
     if verdict == "SAFE":
-        category = LEGIT
+        category = prediction.top_safe_label
+    elif category in (LEGIT, "promotional"):
+        category = UNCLEAR
+    confidence = confidence_for(risk_pct, verdict, prediction, final, rules)
 
     advice = {"en": [], "bn": []}
     if verdict != "SAFE":
@@ -329,7 +428,7 @@ def analyze(text: str, settings: Settings, use_llm: bool = True) -> dict:
             if verdict == "SUSPICIOUS":
                 advice[lang] = [SUSPICIOUS_ADVICE[lang]] + advice[lang]
     else:
-        advice = {lang: list(ADVICE[LEGIT][lang]) for lang in ("en", "bn")}
+        advice = {lang: list(ADVICE[category][lang]) for lang in ("en", "bn")}
 
     status = llm_status(settings)
     llm_block = {
@@ -349,19 +448,24 @@ def analyze(text: str, settings: Settings, use_llm: bool = True) -> dict:
         "verdict": verdict,
         "verdict_label": VERDICTS[verdict],
         "risk_score": risk_pct,
+        "confidence": {"level": confidence, "note": CONFIDENCE_NOTES[confidence]},
         "category": {"id": category, **CATEGORIES[category]},
         "language": {"id": language, **LANGUAGE_LABELS[language]},
-        "reasons": _reasons(rules, prediction.probabilities, final, verdict),
+        "reasons": _reasons(rules, prediction, final, verdict),
         "highlights": _highlights(rules) if verdict != "SAFE" else [],
+        "links": _links(rules),
         "advice": advice,
         "helplines": _helplines(text, verdict),
         "layers": {
             "ml": {
+                "model": get_classifier().model_name,
                 "scam_probability": round(prediction.scam_probability, 4),
-                "top_category": prediction.top_category,
+                "scam_threshold": prediction.threshold,
+                "label": prediction.top_label,
                 "probabilities": {
                     k: round(v, 4) for k, v in sorted(prediction.probabilities.items(), key=lambda kv: -kv[1])
                 },
+                "scam_type": prediction.top_scam_type,
             },
             "rules": {
                 "score": round(final.rule_score, 4),
@@ -371,6 +475,7 @@ def analyze(text: str, settings: Settings, use_llm: bool = True) -> dict:
             "llm": llm_block,
         },
         "privacy": PRIVACY_NOTE,
+        "disclaimer": DISCLAIMER,
         "engine_version": ENGINE_VERSION,
         "processing_ms": round((time.perf_counter() - started) * 1000, 1),
     }
