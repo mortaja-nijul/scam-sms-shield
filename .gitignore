@@ -30,11 +30,11 @@ Thumbs.db
 # Deployment
 .vercel/
 
-# Bundled results for the standalone preview build only
-
-# Playwright
+# Test output
 coverage.xml
-.coverage
+playwright-report/
+test-results/
+blob-report/
 
 # Local databases
 *.db

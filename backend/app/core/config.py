@@ -21,7 +21,12 @@ DEFAULT_ORIGINS = [
     "http://localhost:4173",
     "http://127.0.0.1:4173",
 ]
-VERCEL_ORIGIN_REGEX = r"https://[a-z0-9-]+\.vercel\.app"
+# The version 2 site on Vercel: its production address and its preview builds,
+# which always end in the team's "-nijul" suffix. Any other *.vercel.app site
+# is someone else's and is not allowed.
+VERCEL_ORIGIN_REGEX = (
+    r"https://scam-sms-shield-v2\.vercel\.app|https://scam-sms-shield-v2(?:-[a-z0-9-]+)?-nijul\.vercel\.app"
+)
 
 
 def _list(value: str | None) -> list[str]:
@@ -31,6 +36,8 @@ def _list(value: str | None) -> list[str]:
 @dataclass(frozen=True)
 class Settings:
     allowed_origins: list[str] = field(default_factory=list)
+    allowed_origin_regex: str | None = VERCEL_ORIGIN_REGEX
+    trust_proxy_headers: bool = False
     llm_provider: str = "none"
     llm_model: str = ""
     llm_timeout: float = 12.0
@@ -48,6 +55,10 @@ class Settings:
 def load_settings() -> Settings:
     return Settings(
         allowed_origins=DEFAULT_ORIGINS + _list(os.getenv("ALLOWED_ORIGINS")),
+        allowed_origin_regex=_origin_regex(os.getenv("ALLOWED_ORIGIN_REGEX")),
+        trust_proxy_headers=_flag(
+            os.getenv("TRUST_PROXY_HEADERS"), default=bool(os.getenv("VERCEL") or os.getenv("RENDER"))
+        ),
         llm_provider=(os.getenv("LLM_PROVIDER") or "none").strip().lower(),
         llm_model=(os.getenv("LLM_MODEL") or "").strip(),
         llm_timeout=float(os.getenv("LLM_TIMEOUT_SECONDS") or 12),
@@ -59,6 +70,19 @@ def load_settings() -> Settings:
         history_days=int(os.getenv("HISTORY_DAYS") or 30),
         history_max_per_client=int(os.getenv("HISTORY_MAX_PER_CLIENT") or 200),
     )
+
+
+def _origin_regex(value: str | None) -> str | None:
+    # Unset keeps the default; an empty value turns the pattern off.
+    if value is None:
+        return VERCEL_ORIGIN_REGEX
+    return value.strip() or None
+
+
+def _flag(value: str | None, *, default: bool) -> bool:
+    if value is None or not value.strip():
+        return default
+    return value.strip().lower() in {"1", "true", "yes", "on"}
 
 
 def _default_database_url() -> str:

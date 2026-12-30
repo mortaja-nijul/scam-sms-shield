@@ -15,11 +15,11 @@
   --border: #e2e8f0;
   --foreground: #0f172a;
   --muted: #475569;
-  --brand: #0e7490;
+  --brand: #155e75;
   --brand-foreground: #ffffff;
-  --safe: #15803d;
-  --suspicious: #b45309;
-  --scam: #c93a39;
+  --safe: #166534;
+  --suspicious: #92400e;
+  --scam: #b93232;
   color-scheme: light;
 }
 
@@ -34,7 +34,7 @@
   --brand-foreground: #0b1220;
   --safe: #22c55e;
   --suspicious: #f59e0b;
-  --scam: #e24b4a;
+  --scam: #f26463;
   color-scheme: dark;
 }
 

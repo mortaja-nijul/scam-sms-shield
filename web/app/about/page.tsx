@@ -134,10 +134,10 @@ export default function AboutPage() {
         </h2>
         <p className="text-muted mt-3">
           The text you paste is sent to the API and checked. The API does not write message text to its logs,
-          and links in a message are never opened. If you leave &ldquo;Save to my history&rdquo; on, a copy
-          with phone numbers, codes, ids, emails and link paths masked is kept for 30 days under a random id
-          made by your browser. The server stores only a hash of that id. You can delete one scan or all of
-          them on the History page.
+          and links in a message are never opened. Saving is off until you turn on &ldquo;Save to my
+          history&rdquo;. Then a copy with phone numbers, codes, ids, emails and link paths masked is kept for
+          30 days under a random id made by your browser. The server stores only a hash of that id. You can
+          delete one scan or all of them on the History page.
         </p>
       </section>
 

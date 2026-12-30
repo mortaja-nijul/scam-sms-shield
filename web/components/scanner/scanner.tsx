@@ -43,7 +43,7 @@ export function Scanner() {
   const [state, setState] = useState<State>({ status: "idle" });
   const controller = useRef<AbortController | null>(null);
   const resultRef = useRef<HTMLDivElement>(null);
-  const storedSave = useSyncExternalStore(noSubscribe, getSavePreference, () => true);
+  const storedSave = useSyncExternalStore(noSubscribe, getSavePreference, () => false);
   const [saveOverride, setSaveOverride] = useState<boolean | null>(null);
   const save = saveOverride ?? storedSave;
 

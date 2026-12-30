@@ -59,7 +59,8 @@ export function analyzeMessage(
   language: LanguageChoice = "auto",
   options: CallOptions & { save?: boolean } = {},
 ): Promise<AnalyzeResult> {
-  const body = { message, language, save: options.save ?? Boolean(options.clientId) };
+  // Saving is opt-in, so nothing is kept unless the caller asks for it.
+  const body = { message, language, save: options.save ?? false };
   return call<AnalyzeResult>(
     "/analyze",
     { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) },

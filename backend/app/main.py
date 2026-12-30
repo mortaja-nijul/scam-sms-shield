@@ -11,7 +11,8 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from .api.v1 import router as v1_router
 from .core import errors
-from .core.config import VERCEL_ORIGIN_REGEX, settings
+from .core.config import settings
+from .core.headers import SecurityHeadersMiddleware
 from .core.limits import GuardMiddleware, SlidingWindowLimiter
 from .core.logging import AccessLogMiddleware
 from .db.session import get_engine
@@ -48,14 +49,16 @@ app.add_middleware(
     GuardMiddleware,
     max_body_bytes=settings.max_body_bytes,
     limiter=SlidingWindowLimiter(settings.rate_limit_per_minute) if settings.rate_limit_per_minute > 0 else None,
+    trust_proxy=settings.trust_proxy_headers,
 )
+app.add_middleware(SecurityHeadersMiddleware)
 app.add_middleware(AccessLogMiddleware)
 # CORS is added last so it wraps everything, and even a 413 or 429 reaches the
 # browser with the right headers.
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.allowed_origins,
-    allow_origin_regex=VERCEL_ORIGIN_REGEX,
+    allow_origin_regex=settings.allowed_origin_regex,
     allow_methods=["GET", "POST", "DELETE", "OPTIONS"],
     allow_headers=["Content-Type", "X-Client-Id"],
     expose_headers=["Retry-After"],
