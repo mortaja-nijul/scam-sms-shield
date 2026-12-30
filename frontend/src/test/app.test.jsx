@@ -44,7 +44,7 @@ describe('Scanner', () => {
     await user.type(screen.getByLabelText('Message to check'), MESSAGE)
     await user.click(screen.getByRole('button', { name: /check message/i }))
     await waitFor(() => expect(JSON.parse(localStorage.getItem('sss-history-v1'))).toHaveLength(1))
-    const history = screen.getByRole('complementary')
+    const history = screen.getAllByRole('complementary')[0]
     expect(within(history).getByText(MESSAGE)).toBeTruthy()
   })
 

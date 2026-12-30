@@ -45,6 +45,24 @@ export default function Scanner() {
     document.getElementById('sms')?.focus()
   }
 
+  // On wide screens history sits beside the scanner. On phones it moves
+  // below the result, so the report shows up right under the message box.
+  const historyPanel = (
+    <HistoryPanel
+      items={history}
+      onOpen={(item) => {
+        setMessage(item.message)
+        setError(null)
+        setChecked({ message: item.message, result: item.result })
+        requestAnimationFrame(() => resultRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
+      }}
+      onClear={() => {
+        saveHistory([])
+        setHistory([])
+      }}
+    />
+  )
+
   return (
     <div className="pt-8 sm:pt-12">
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,340px)]">
@@ -84,21 +102,7 @@ export default function Scanner() {
             )}
           </AnimatePresence>
         </div>
-        <div className="lg:pt-2">
-          <HistoryPanel
-            items={history}
-            onOpen={(item) => {
-              setMessage(item.message)
-              setError(null)
-              setChecked({ message: item.message, result: item.result })
-              requestAnimationFrame(() => resultRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
-            }}
-            onClear={() => {
-              saveHistory([])
-              setHistory([])
-            }}
-          />
-        </div>
+        <div className="hidden lg:block lg:pt-2">{historyPanel}</div>
       </div>
 
       <div ref={resultRef} className="scroll-mt-24 pt-8">
@@ -106,6 +110,7 @@ export default function Scanner() {
           <ResultPanel key={checked.message + checked.result.risk_score} message={checked.message} result={checked.result} onReset={reset} />
         )}
       </div>
+      <div className="mt-8 lg:hidden">{historyPanel}</div>
     </div>
   )
 }

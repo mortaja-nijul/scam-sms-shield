@@ -131,7 +131,7 @@ export default function SafetyTips() {
         <section className="flex flex-col rounded-2xl border border-line bg-panel p-5 shadow-panel">
           <h2 className="text-lg font-bold">{t.tipsReal}</h2>
           <p className="mt-1 text-[15px] text-muted">{t.tipsRealText}</p>
-          <p className="mt-4 rounded-lg border border-safe/40 bg-safe-soft p-3 font-mono text-[13px] leading-relaxed">
+          <p className="mt-4 rounded-lg border border-safe/40 bg-safe-soft p-3 font-mono text-[13px] leading-relaxed break-words">
             You have received Tk 1,500.00 from 01700000000. Ref rent. Fee Tk 0.00. Balance Tk 4,210.50. TrxID 8KD2H7LQ0P at 29/12/2026 18:20
           </p>
           <button

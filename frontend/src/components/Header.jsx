@@ -32,12 +32,12 @@ export default function Header({ page }) {
             e.preventDefault()
             navigate('scanner')
           }}
-          className="flex items-center gap-2.5"
+          className="flex min-w-0 items-center gap-2.5"
         >
           <Logo />
           <span className="leading-tight">
-            <span className="block text-[15px] font-bold tracking-tight">{t.appName}</span>
-            <span className="block text-xs text-muted">{t.edition}</span>
+            <span className="block truncate text-[15px] font-bold tracking-tight">{t.appName}</span>
+            <span className="hidden text-xs text-muted min-[380px]:block">{t.edition}</span>
           </span>
         </a>
         <nav className="ml-auto hidden items-center gap-1 sm:flex">

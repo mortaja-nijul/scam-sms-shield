@@ -38,7 +38,7 @@ const ReasonCard = forwardRef(function ReasonCard({ reason, index, active }, ref
             <p className="mt-2 flex flex-wrap items-center gap-1.5 text-sm">
               <span className="text-muted">{t.evidence}:</span>
               {reason.evidence.slice(0, 4).map((e) => (
-                <code key={e} className="rounded bg-panel px-1.5 py-0.5 text-[13px] text-ink ring-1 ring-line">
+                <code key={e} className="break-all rounded bg-panel px-1.5 py-0.5 text-[13px] text-ink ring-1 ring-line">
                   {e.length > 48 ? `${e.slice(0, 45)}…` : e}
                 </code>
               ))}
