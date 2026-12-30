@@ -1,13 +1,20 @@
-"""Score the engine on the separate held-out set in data/holdout_sms.csv.
+"""Score the engine on hand-written messages that are not in the training data.
 
-The held-out messages were written by hand, apart from the training
-templates, and are never used for training or for tuning rules. They include
-hard genuine messages (bank OTPs, real Cash In alerts, delivery notices,
-personal chat that mentions OTPs or money) and scams with new wording, some of
-types the training data does not have (fake police cases, job deposits).
+There are two sets, both written by hand apart from the training templates:
+
+* data/holdout_sms.csv (115 messages) is the development set. Its mistakes
+  were read and used to improve the rules and the training templates, so its
+  score after that work is optimistic.
+* data/final_test_sms.csv (60 messages) was written after that work and is
+  only scored, never used to change anything. Its score is the honest one.
+
+Both hold hard genuine messages (bank OTPs, real Cash In alerts, delivery
+notices, personal chat that mentions OTPs or money) and scams with new
+wording, some of types the training data barely covers.
 
 Usage:
-    python evaluate.py
+    python evaluate.py            # development set
+    python evaluate.py final      # final test set
 """
 
 from __future__ import annotations
@@ -24,8 +31,10 @@ sys.path.insert(0, str(ROOT / "backend"))
 from app.config import Settings  # noqa: E402
 from app.engine.analyzer import SAFE_BELOW, analyze  # noqa: E402
 
-HOLDOUT_PATH = ROOT / "data" / "holdout_sms.csv"
-OUT_PATH = ROOT / "backend" / "models" / "holdout_metrics.json"
+SETS = {
+    "holdout": (ROOT / "data" / "holdout_sms.csv", ROOT / "backend" / "models" / "holdout_metrics.json"),
+    "final": (ROOT / "data" / "final_test_sms.csv", ROOT / "backend" / "models" / "final_test_metrics.json"),
+}
 
 
 def scores(truth: list[int], predicted: list[int]) -> dict:
@@ -46,7 +55,11 @@ def scores(truth: list[int], predicted: list[int]) -> dict:
 
 
 def main() -> None:
-    with HOLDOUT_PATH.open(encoding="utf-8") as fh:
+    name = sys.argv[1] if len(sys.argv) > 1 else "holdout"
+    if name not in SETS:
+        raise SystemExit(f"Unknown set {name!r}. Use one of: {', '.join(SETS)}")
+    data_path, out_path = SETS[name]
+    with data_path.open(encoding="utf-8") as fh:
         rows = list(csv.DictReader(fh))
     settings = Settings()  # LLM layer off: this measures layers 1 and 2 only
 
@@ -76,6 +89,8 @@ def main() -> None:
             })
 
     report = {
+        "set": name,
+        "file": str(data_path.relative_to(ROOT)),
         "rows": len(rows),
         "by_label": dict(Counter(r["label"] for r in rows)),
         "by_language": dict(Counter(r["language"] for r in rows)),
@@ -85,7 +100,7 @@ def main() -> None:
         "hybrid_category_accuracy": round(category_right / category_total, 4) if category_total else None,
         "mistakes": mistakes,
     }
-    OUT_PATH.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    out_path.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
     for name in ("ml_only", "hybrid"):
         s = report[name]

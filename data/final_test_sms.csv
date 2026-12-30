@@ -1,0 +1,61 @@
+text,language,label,category,note
+"Islami Bank: Your OTP for Cellfin login is 551028. Valid for 2 min. Do not share it with anyone.",english,legit,legitimate,bank otp
+"আপনার নগদ একাউন্টে ১,২০০ টাকা ক্যাশ ইন হয়েছে। এজেন্ট: 01811119999। ব্যালেন্স ১,৩৫০ টাকা। TxnID 9KD2L7QA",bangla,legit,legitimate,cash in bangla
+"Paperfly: Your order from Rokomari is on the way. Delivery expected on 3 Jan. Keep Tk 560 ready.",english,legit,legitimate,delivery
+"Dear customer, your loan EMI of BDT 6,200 will be auto-debited on 5 Jan. Please keep sufficient balance. - City Bank",english,legit,legitimate,bank reminder
+"bKash: You have successfully paid Tk 1,450.00 to DESCO. Balance Tk 330.10. TrxID AK72JD9SQ1",english,legit,legitimate,payment
+"Your Grameenphone bill of Tk 412 is paid. Thank you.",english,legit,legitimate,bill paid
+"আগামীকাল সকাল ১০টায় বিভাগীয় মিটিং। সবাইকে উপস্থিত থাকার অনুরোধ করা হলো।",bangla,legit,legitimate,office notice
+"Bhai tor bkash number ta de to, ticket er taka ta pathay dei.",banglish,legit,legitimate,personal asks number
+"Ami ekhon class e, pore call dibo. Urgent hole msg dish.",banglish,legit,legitimate,personal urgent word
+"Apu amar laptop er password vule gesi, tumi ki janta kivabe reset kore?",banglish,legit,legitimate,personal password
+"Dost lottery tickets kinsi Pohela Boishakh fair e, chol ekshathe dekhi ke jete.",banglish,legit,legitimate,personal lottery
+"Happy new year! May 2027 bring you lots of happiness.",english,legit,legitimate,greeting
+"শুভ নববর্ষ! নতুন বছর ভালো কাটুক।",bangla,legit,legitimate,greeting bangla
+"Your verification code for Bikroy is 7731. Do not share this code.",english,legit,legitimate,classifieds otp
+"Nagad: আপনার পিন সফলভাবে পরিবর্তন হয়েছে। আপনি না করে থাকলে ১৬১৬৭ এ যোগাযোগ করুন।",bangla,legit,legitimate,security notice
+"Your Robi number will be barred for outgoing calls if NID is not registered by 31 Jan. Visit any Robi center with your NID.",english,legit,legitimate,genuine biometric notice
+"Ammu, ami hostel e pouche gesi. Khabar kheye nisi.",banglish,legit,legitimate,personal
+"Meeting link: https://meet.google.com/abc-defg-hij at 3 PM today.",english,legit,legitimate,meeting link
+"Exam routine published. Check the university notice board or https://daffodilvarsity.edu.bd",english,legit,legitimate,university link
+"Bhai kal je 500 taka dhar nisilam, aj bkash kore dilam. Dekhe nio.",banglish,legit,legitimate,personal repay
+"Rocket: You have received Tk 3,000 from 01933332222. TxnId: 5502918374. Balance Tk 3,410.",english,legit,legitimate,received
+"Agora: Your order #A88123 is ready for pickup at Gulshan 1 outlet.",english,legit,legitimate,shop
+"Pharmacy: Your medicine order is confirmed and will be delivered within 2 hours.",english,legit,legitimate,delivery
+"বিদ্যুৎ বিল পরিশোধের শেষ তারিখ ২০ জানুয়ারি। দেরিতে পরিশোধে বিলম্ব ফি প্রযোজ্য।",bangla,legit,legitimate,utility late fee
+"Did you see the news? Another bKash scam in our area, be careful.",english,legit,legitimate,talks about scams
+"Kal theke office 9 tay shuru, dheri korle attendance cut.",banglish,legit,legitimate,personal
+"Thanks for your payment of Tk 2,000 to Daffodil International University. Receipt no 77120.",english,legit,legitimate,receipt
+"Your Shikho course access is activated. Start learning now in the app.",english,legit,legitimate,app notice
+"Tumi ki ajke ashba? Ma tomar jonno pitha banaise.",banglish,legit,legitimate,personal
+"Foodpanda: Your rider Karim is arriving in 5 minutes.",english,legit,legitimate,delivery
+"Nagad customer care: apnar account e ekta somossa dekha dise. Thik korte mobile e asha OTP ta amader bolun.",banglish,scam,otp_theft,
+"Hi, this is Rocket support. We noticed unusual activity. Please reply with the code we just texted you so we can secure your account.",english,scam,otp_theft,
+"আপনার বিকাশ একাউন্টে ১৫,০০০ টাকা রিওয়ার্ড জমা আছে। তুলতে আপনার পিন নম্বরটি এই নম্বরে পাঠিয়ে দিন 01722221111",bangla,scam,otp_theft,
+"Vaiya apnar phone e Nagad theke ekta code gese, oita amar, bhul kore apnar number disilam. Code ta den please",banglish,scam,otp_theft,
+"Your card ending 4521 has been temporarily blocked. To unblock, send your card number, expiry and CVV to this number.",english,scam,otp_theft,
+"অভিনন্দন! আপনি বাংলালিংক লয়্যালটি ড্রতে ৫০,০০০ টাকা জিতেছেন। টাকা পেতে ৪৫০ টাকা রেজিস্ট্রেশন ফি পাঠান 01633332222",bangla,scam,fake_prize,
+"Apni Walton Plaza er Eid offer e free AC jitechen! Delivery charge 1200 tk bkash korun 01544443333 e.",banglish,scam,fake_prize,
+"Lucky draw result: Your number 017XXXXXXXX won Tk 2,00,000. Contact our claims officer on WhatsApp 01899998888.",english,scam,fake_prize,
+"Ekta app e 1000 tk invest korle protidin 300 tk profit, 1 mase 10 gun. Link: bdprofit-app.click",banglish,scam,fake_prize,
+"ডাবল টাকা অফার শুধু আজকের জন্য! ৫০০ টাকা দিলে ১০০০ টাকা পাবেন।",bangla,scam,fake_prize,
+"Bhai Allah er dohai lagi, amar ammu vul kore apnar number e 3000 tk pathaise. Ektu back den please 01611112222 te.",banglish,scam,wrong_transfer,
+"Dear customer, Tk 7,500 was credited to your Nagad wallet in error. Kindly send back the amount to 01755556666 to avoid legal action.",english,scam,wrong_transfer,
+"আমার ভুলে আপনার রকেট একাউন্টে ৪,০০০ টাকা চলে গেছে। দয়া করে টাকাটা ফেরত পাঠান, আল্লাহ আপনার ভালো করবেন।",bangla,scam,wrong_transfer,
+"Cash In Tk 10,000.00 from 01944445555 successful. Balance Tk 10,120.00. TrxID 8HDK2LQ9PP. Bhul kore gese, plz ferot din.",banglish,scam,wrong_transfer,
+"URGENT: Your bKash account will be closed in 2 hours for policy violation. Call our helpdesk 01866667777 now.",english,scam,account_block,
+"আপনার সিমের রেজিস্ট্রেশন বাতিল হতে যাচ্ছে। আজকের মধ্যে আবার রেজিস্ট্রেশন করতে কল করুন 01577778888",bangla,scam,account_block,
+"Apnar Nagad account temporary suspend kora hoyeche. Active korte ekhoni ei link e login korun: nagad-active.site",banglish,scam,account_block,
+"Bangladesh Bank Notice: Your account is under investigation. Pay Tk 5,000 security fee within today or your account will be frozen.",english,scam,account_block,
+"Police HQ: Apnar number theke cyber crime hoyeche. Case theke bachte ekhoni 01788889999 e call din.",banglish,scam,account_block,
+"Download the new Rocket Pro app for 5% cashback on every transaction: rocket-pro.xyz/app.apk",english,scam,malicious_link,
+"বিকাশ অ্যাপের নতুন আপডেট এসেছে। এখনই ইনস্টল করুন: bkash-new.info/update",bangla,scam,malicious_link,
+"Online e ghore boshe kaj, daily 1500-3000 tk income. Join korun: bit.ly/bd-work-home",banglish,scam,malicious_link,
+"Your Pathao parcel could not be delivered due to an incomplete address. Update it here: pathao-delivery-bd.online",english,scam,malicious_link,
+"Free 70GB Banglalink internet for 2027 celebration! Click to activate: tinyurl.com/bl-70gb",english,scam,malicious_link,
+"প্রধানমন্ত্রী শিক্ষা সহায়তা ট্রাস্ট: তোমার উপবৃত্তির ১০,০০০ টাকা অনুমোদিত। ছাড় করাতে ৩০০ টাকা ফি পাঠাও 01744445555",bangla,scam,govt_aid,
+"Government TCB card holders will get Tk 3,000. Register now by sending your NID and bKash PIN to 01955556666",english,scam,govt_aid,
+"Bidhoba vata 2027 list e apnar nam ashche. Taka tulte 500 tk processing fee nagad korun 01522223333",banglish,scam,govt_aid,
+"সমাজসেবা অধিদপ্তর: প্রতিবন্ধী ভাতার টাকা পেতে এই লিংকে তথ্য দিন: bd-vata-gov.online/form",bangla,scam,govt_aid,
+"Congratulations, you are shortlisted for a Grameenphone job. Pay Tk 2,500 training fee to confirm your joining.",english,scam,,job fee
+"Dear sir, I am stuck at the airport with your gift parcel. Customs needs Tk 15,000 clearance charge, please send to this bKash.",english,scam,,gift parcel
