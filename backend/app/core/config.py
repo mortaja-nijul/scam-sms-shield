@@ -40,6 +40,9 @@ class Settings:
     max_message_chars: int = 2000
     max_body_bytes: int = 16_384
     rate_limit_per_minute: int = 30
+    database_url: str = "sqlite:///scam_sms_shield.db"
+    history_days: int = 30
+    history_max_per_client: int = 200
 
 
 def load_settings() -> Settings:
@@ -52,7 +55,19 @@ def load_settings() -> Settings:
         openai_api_key=os.getenv("OPENAI_API_KEY", ""),
         anthropic_api_key=os.getenv("ANTHROPIC_API_KEY", ""),
         rate_limit_per_minute=int(os.getenv("RATE_LIMIT_PER_MINUTE") or 30),
+        database_url=os.getenv("DATABASE_URL") or _default_database_url(),
+        history_days=int(os.getenv("HISTORY_DAYS") or 30),
+        history_max_per_client=int(os.getenv("HISTORY_MAX_PER_CLIENT") or 200),
     )
+
+
+def _default_database_url() -> str:
+    # Serverless hosts such as Vercel only allow writes under /tmp, so the demo
+    # database lives there and starts empty after a cold start. Set
+    # DATABASE_URL to a PostgreSQL URL to keep the data.
+    if os.getenv("VERCEL"):
+        return "sqlite:////tmp/scam_sms_shield.db"
+    return "sqlite:///scam_sms_shield.db"
 
 
 settings = load_settings()

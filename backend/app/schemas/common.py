@@ -31,3 +31,4 @@ class HealthResponse(BaseModel):
     model: HealthModel
     llm: dict
     stores_message_text: bool
+    history: dict

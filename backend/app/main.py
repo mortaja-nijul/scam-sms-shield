@@ -14,6 +14,7 @@ from .core import errors
 from .core.config import VERCEL_ORIGIN_REGEX, settings
 from .core.limits import GuardMiddleware, SlidingWindowLimiter
 from .core.logging import AccessLogMiddleware
+from .db.session import get_engine
 from .engine.analyzer import ENGINE_VERSION
 from .engine.classifier import get_classifier
 
@@ -24,6 +25,7 @@ logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(messag
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     # Load the model once at boot so the first request is fast.
     get_classifier()
+    get_engine()  # creates the tables when they are missing
     yield
 
 
@@ -34,7 +36,9 @@ app = FastAPI(
     "explains why. This is an AI-assisted check, not a guarantee.\n\n"
     "**Limits:** a message can be up to 2,000 characters, a request body up to 16 KB, and each client can make "
     f"{settings.rate_limit_per_minute} `/api/v1/analyze` calls a minute (HTTP 429 with `Retry-After` after that).\n\n"
-    '**Errors** always look like `{"error": {"code", "message", "details"}}`.',
+    '**Errors** always look like `{"error": {"code", "message", "details"}}`.\n\n'
+    "**History** is kept per browser with the `X-Client-Id` header. Only a masked copy of the message is saved, "
+    f"for {settings.history_days} days at most.",
     version=ENGINE_VERSION,
 )
 errors.install(app)
@@ -69,4 +73,6 @@ def root() -> dict:
         "openapi": "/openapi.json",
         "health": "/api/v1/health",
         "analyze": "POST /api/v1/analyze",
+        "history": "GET /api/v1/history",
+        "statistics": "GET /api/v1/statistics",
     }

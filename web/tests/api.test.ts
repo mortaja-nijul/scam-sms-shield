@@ -1,6 +1,13 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { ApiError, analyzeMessage } from "@/lib/api";
+import {
+  ApiError,
+  analyzeMessage,
+  clearHistory,
+  deleteHistoryItem,
+  fetchHistory,
+  fetchStatistics,
+} from "@/lib/api";
 
 function reply(status: number, body: unknown) {
   return vi.fn().mockResolvedValue(new Response(JSON.stringify(body), { status }));
@@ -13,7 +20,8 @@ describe("analyzeMessage", () => {
     expect(result.verdict).toBe("SAFE");
     const [url, init] = fetcher.mock.calls[0];
     expect(url).toMatch(/\/api\/v1\/analyze$/);
-    expect(JSON.parse(init.body)).toEqual({ message: "hello", language: "english" });
+    expect(JSON.parse(init.body)).toEqual({ message: "hello", language: "english", save: false });
+    expect(new Headers(init.headers).get("X-Client-Id")).toBeNull();
   });
 
   it.each([
@@ -32,5 +40,46 @@ describe("analyzeMessage", () => {
   it("reports a network failure as offline", async () => {
     const fetcher = vi.fn().mockRejectedValue(new TypeError("Failed to fetch"));
     await expect(analyzeMessage("hi", "auto", { fetcher })).rejects.toMatchObject({ code: "offline" });
+  });
+});
+
+describe("history and statistics calls", () => {
+  const ID = "0f9c1d2e-3a4b-4c5d-8e7f-001122334455";
+
+  it("sends the client id and saves when one is given", async () => {
+    const fetcher = reply(200, { verdict: "SAFE", saved: true });
+    await analyzeMessage("hello", "auto", { fetcher, clientId: ID });
+    const [, init] = fetcher.mock.calls[0];
+    expect(new Headers(init.headers).get("X-Client-Id")).toBe(ID);
+    expect(JSON.parse(init.body).save).toBe(true);
+  });
+
+  it("asks for a page of history with a verdict filter", async () => {
+    const fetcher = reply(200, { items: [], total: 0, limit: 5, offset: 10 });
+    await fetchHistory(ID, { limit: 5, offset: 10, verdict: "SCAM" }, { fetcher });
+    const [url, init] = fetcher.mock.calls[0];
+    expect(url).toMatch(/\/api\/v1\/history\?limit=5&offset=10&verdict=SCAM$/);
+    expect(new Headers(init.headers).get("X-Client-Id")).toBe(ID);
+  });
+
+  it("deletes one scan and accepts the empty 204 answer", async () => {
+    const fetcher = vi.fn().mockResolvedValue(new Response(null, { status: 204 }));
+    await expect(deleteHistoryItem(ID, "abc", { fetcher })).resolves.toBeUndefined();
+    expect(fetcher.mock.calls[0][0]).toMatch(/\/api\/v1\/history\/abc$/);
+    expect(fetcher.mock.calls[0][1].method).toBe("DELETE");
+  });
+
+  it("clears history and reads statistics", async () => {
+    await expect(clearHistory(ID, { fetcher: reply(200, { deleted: 3 }) })).resolves.toEqual({ deleted: 3 });
+    const fetcher = reply(200, { scope: "all", total: 0 });
+    await fetchStatistics("all", null, { fetcher });
+    expect(fetcher.mock.calls[0][0]).toMatch(/\/api\/v1\/statistics\?scope=all$/);
+  });
+
+  it("reports a missing scan as not_found", async () => {
+    const error = await deleteHistoryItem(ID, "gone", {
+      fetcher: reply(404, { error: { message: "No" } }),
+    }).catch((e: unknown) => e);
+    expect((error as ApiError).code).toBe("not_found");
   });
 });

@@ -26,4 +26,9 @@ def health() -> dict:
         },
         "llm": llm_status(settings),
         "stores_message_text": False,
+        "history": {
+            "stores": "masked text and the result summary, only when the client asks",
+            "days": settings.history_days,
+            "max_per_client": settings.history_max_per_client,
+        },
     }
