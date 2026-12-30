@@ -66,7 +66,7 @@ _PLAIN_CODE = (
     r"(?<!source\s)(?<!python\s)(?<!java\s)(?<!promo\s)(?<!coupon\s)(?<!discount\s)(?<!referral\s)(?<!qr\s)(?<!lab\s)(?<!zip\s)(?<!post\s)(?<!dress\s)"
     r"code(?!\s+(?:for|of)\s+(?:the\s+|my\s+|your\s+|this\s+|that\s+|our\s+)?(?:lab|assignment|project|homework|program|app|website|task|problem|class|course|bug|function))"
 )
-SECRET_EN = rf"(?:otp|o\.t\.p|pin|pin\s*(?:number|no)|verification\s*code|security\s*code|secret\s*code|password|{_PLAIN_CODE})"
+SECRET_EN = rf"(?:otp|o\.t\.p|pin|pin\s*(?:number|no)|verification\s*code|security\s*code|secret\s*code|(?<!wifi\s)(?<!wi-fi\s)password|{_PLAIN_CODE})"
 SECRET_BN = r"(?:ওটিপি|পিন|পিন\s*নম্বর|কোড|কোডটি|কোডটা|ভেরিফিকেশন\s*কোড|গোপন\s*কোড|পাসওয়ার্ড)"
 GIVE_EN = r"(?:share|sharing|send|sending|tell|telling|give|provide|providing|forward|forwarding|reply|replying|confirm|submit|enter|bolun|bolen|bolo|din|den|dao|pathan|(?<!your\s)pathao(?!\s+(?:login|ride|food|parcel|courier|order|app))|janan|share\s*koren|share\s*korun|reply\s*den)"
 GIVE_BN = r"(?:বলুন|বলেন|বলো|দিন|দেন|দাও|পাঠান|পাঠাও|জানান|শেয়ার\s*করুন|শেয়ার\s*করেন|রিপ্লাই\s*দিন|জমা\s*দিন)"
