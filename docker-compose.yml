@@ -1,0 +1,44 @@
+# Runs the whole app locally: PostgreSQL, the API and the website.
+#   docker compose up --build
+# Then open http://localhost:3000 (the API is on http://localhost:8000/docs).
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: shield
+      POSTGRES_PASSWORD: shield
+      POSTGRES_DB: shield
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U shield -d shield"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build: ./backend
+    environment:
+      DATABASE_URL: postgresql://shield:shield@db:5432/shield
+      ALLOWED_ORIGINS: http://localhost:3000
+      LLM_PROVIDER: ${LLM_PROVIDER:-none}
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    build:
+      context: ./web
+      args:
+        # The browser calls the API, so this is the address seen from your machine.
+        NEXT_PUBLIC_API_URL: http://localhost:8000
+    ports:
+      - "3000:3000"
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  db-data:
