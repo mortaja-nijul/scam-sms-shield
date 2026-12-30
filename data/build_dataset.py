@@ -16,14 +16,15 @@ from __future__ import annotations
 
 import csv
 import random
+import re
 import string
 from pathlib import Path
 
 SEED = 2026
 OUT_PATH = Path(__file__).resolve().parent / "sms_dataset.csv"
 
-SCAM_ROWS_PER_CATEGORY = 160
-LEGIT_ROWS = 960
+SCAM_ROWS_PER_CATEGORY = 260
+LEGIT_ROWS = 1560
 
 # ---------------------------------------------------------------------------
 # Slot values
@@ -44,6 +45,10 @@ BANKS = ["Dutch-Bangla Bank", "BRAC Bank", "Islami Bank", "City Bank", "Sonali B
 BN_BANKS = ["ডাচ-বাংলা ব্যাংক", "ব্র্যাক ব্যাংক", "ইসলামী ব্যাংক", "সিটি ব্যাংক", "সোনালী ব্যাংক", "ইস্টার্ন ব্যাংক"]
 
 MERCHANTS = ["Shwapno", "Daraz", "Foodpanda", "Pathao", "Agora", "Aarong", "Bata", "Unimart", "Chaldal"]
+COURIERS = ["RedX", "Steadfast", "Pathao Courier", "Sundarban Courier", "eCourier", "Paperfly", "SA Paribahan"]
+TELCOS = ["Grameenphone", "Robi", "Banglalink", "Teletalk", "Airtel"]
+INSTITUTES = ["DIU", "NSU", "BRAC University", "Dhaka College", "BUET", "AIUB", "IUB"]
+OFFICES = ["police station", "cyber crime unit", "RAB", "court", "customs office", "BTRC"]
 
 # Made-up phishing links in the styles scammers use: URL shorteners,
 # look-alike brand domains, cheap TLDs, raw IPs and APK files.
@@ -125,6 +130,14 @@ def make_slots(rng: random.Random) -> dict[str, str]:
         "name": rng.choice(FIRST_NAMES),
         "place": rng.choice(PLACES),
         "clock": str(rng.choice([3, 4, 5, 6, 7, 8])),
+        "courier": rng.choice(COURIERS),
+        "telco": rng.choice(TELCOS),
+        "inst": rng.choice(INSTITUTES),
+        "office": rng.choice(OFFICES),
+        "pct": str(rng.choice([20, 30, 40, 50, 100, 200])),
+        "times": str(rng.choice([2, 3, 5, 10])),
+        "track": f"https://{rng.choice(['redx.com.bd/track', 'steadfast.com.bd/t', 'pathao.com/courier/track', 'daraz.com.bd/orders', 'paperfly.com.bd/track'])}/{rng.randint(10**6, 10**7 - 1)}",
+        "month_name": rng.choice(["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]),
         "bn_clock": bn(str(rng.choice([3, 4, 5, 6, 7, 8]))),
     }
     return slots
@@ -136,6 +149,16 @@ def make_slots(rng: random.Random) -> dict[str, str]:
 
 TEMPLATES: dict[str, list[tuple[str, str]]] = {
     "fake_prize": [
+        ("english", "Invest Tk {small} in our {brand} trading group and earn {pct}% profit every day. Join now: {url}"),
+        ("english", "Earn {times}x your money in 7 days with our crypto plan. Send Tk {small} to {num} to start."),
+        ("english", "Congratulations, you are selected for a job at {telco}. Pay Tk {fee} registration fee to {num} to confirm your joining letter."),
+        ("english", "Hello dear, I sent you a gift parcel from London. The courier needs Tk {fee} customs fee. Kindly send it to {num}."),
+        ("bangla", "মাত্র {bn_small} টাকা বিনিয়োগ করে প্রতিদিন {pct}% লাভ করুন। এখনই যোগ দিন {url}"),
+        ("bangla", "অভিনন্দন! {telco} এ চাকরির জন্য আপনি নির্বাচিত। জয়েনিং নিশ্চিত করতে {bn_fee} টাকা নিবন্ধন ফি পাঠান {num} নম্বরে।"),
+        ("banglish", "{small} tk invest korle protidin {pct}% lav, 100% sure profit. Join: {url}"),
+        ("banglish", "Ghore boshe chakri! Registration fee {fee} tk {brand} korun {num} e, kal theke kaj shuru."),
+        ("banglish", "Apnar nam e ekta gift parcel ashche. Customs charge {fee} tk diye parcel ta niye nin, jogajog {num}"),
+        ("banglish", "Ovinondon apni {telco} er job e select hoyechen. Joining er jonno {fee} taka fee pathiye din {num} e."),
         ("english", "Congratulations! Your {brand} number has won Tk {amount} in the {brand} Lucky Draw 2026. To claim your prize call {num} now."),
         ("english", "Dear customer, you are the lucky winner of the {brand} anniversary lottery. Prize money Tk {amount}. Send Tk {fee} processing fee to {num} to receive it."),
         ("english", "CONGRATS! You won a smartphone + Tk {amount} cash from the {brand} Mega Offer. Claim here: {url}"),
@@ -155,6 +178,13 @@ TEMPLATES: dict[str, list[tuple[str, str]]] = {
         ("banglish", "Apni amader mega offer e winner hoyechen, {amount} taka puroskar. Nam ar NID number pathan {num} e."),
     ],
     "otp_theft": [
+        ("english", "{bank}: Your debit card is on hold. Reply with your card number, expiry date and CVV to reactivate it."),
+        ("english", "Hello, this is {brand} head office. To stop the fraud on your account, read out the code you received just now."),
+        ("bangla", "{bn_brand} অফিস থেকে বলছি। আপনার একাউন্ট সুরক্ষিত রাখতে মোবাইলে আসা কোডটি এখনই আমাদের বলুন।"),
+        ("bangla", "আপনার কার্ড বন্ধ হয়ে গেছে। চালু করতে কার্ড নম্বর ও সিভিভি এই নম্বরে পাঠান {num}"),
+        ("banglish", "Vai apnar mobile e ekta code jabe, oita amake bolben please, amar account er code vul kore apnar number disi."),
+        ("banglish", "{brand} theke bolchi, apnar account update er jonno pin number ta bolun naile account off hoye jabe."),
+        ("banglish", "apner {brand} acount verify korte otp ta reply den, nahole 24 ghontay bondho hobe."),
         ("english", "Dear {brand} customer, we are updating your account. Please share the 6 digit verification code we just sent you to complete the update."),
         ("english", "This is {brand} customer care. Your account needs verification. Tell us your PIN and the OTP sent to your phone to avoid suspension."),
         ("english", "Hi, I sent a code to your number by mistake. It is for my account. Please send me that code, it's urgent."),
@@ -176,6 +206,11 @@ TEMPLATES: dict[str, list[tuple[str, str]]] = {
         ("banglish", "Apnar mobile e ekta secret code gese, oita amader agent ke share koren {num}"),
     ],
     "wrong_transfer": [
+        ("english", "Please help, my father sent Tk {amount} to your {brand} number by mistake. He is in hospital. Kindly send back to {num}."),
+        ("english", "Tk {amount} was transferred to your account in error. Please return the same amount to {num} or we will file a complaint."),
+        ("bangla", "আমার আব্বু ভুল করে আপনার নম্বরে {bn_amount} টাকা পাঠিয়েছে। দয়া করে টাকাটা {num} নম্বরে ফেরত দিন।"),
+        ("banglish", "bhai plz amar {amount} tk ta back den, vul kore apnar number e chole gese. amar number {num}"),
+        ("banglish", "Apu ami gorib manush, vulvoshoto apnar {brand} e {amount} tk gese, ektu ferot diyen {num} e."),
         ("english", "Hello, I mistakenly sent Tk {amount} to your {brand} number. Please send it back to {num}. I am a poor student, please help."),
         ("english", "Brother, by mistake I sent you {amount} taka on {brand}. Kindly return it via Send Money to {num}."),
         ("english", "Cash In Tk {amount} received from {num}. Balance Tk {amount}. This was sent wrongly, please refund to the same number."),
@@ -194,6 +229,13 @@ TEMPLATES: dict[str, list[tuple[str, str]]] = {
         ("banglish", "Ami gorib student, mistake kore apnake {amount} tk pathiye felsi. Plz ferot den {num}"),
     ],
     "account_block": [
+        ("english", "{office}: A case has been filed against your number for cyber crime. Call {num} within 1 hour to settle it."),
+        ("english", "Your {telco} SIM will be deactivated today due to incomplete biometric. Call {num} to keep it active."),
+        ("english", "Final warning: your {brand} wallet is suspended for suspicious activity. Verify now at {url} or lose your balance."),
+        ("bangla", "{office} থেকে বলছি। আপনার নম্বরের বিরুদ্ধে মামলা হয়েছে। মীমাংসা করতে এখনই কল করুন {num}"),
+        ("bangla", "আপনার সিম আজ বন্ধ হয়ে যাবে। চালু রাখতে এই নম্বরে কল করুন {num}"),
+        ("banglish", "Apnar number er nam e cyber case hoyeche. Bachte chaile ekhoni {num} e call din."),
+        ("banglish", "apnar {brand} accout block kora hobe aj rat 12 tar moddhe. thik korte call korun {num}"),
         ("english", "Your {brand} account has been temporarily suspended due to suspicious activity. Call {num} within {mins} minutes to reactivate."),
         ("english", "URGENT: Your {brand} wallet will be blocked in 24 hours. Verify now at {url}"),
         ("english", "{bank} ALERT: Your account is locked. Update your information immediately to avoid permanent closure: {url}"),
@@ -212,6 +254,13 @@ TEMPLATES: dict[str, list[tuple[str, str]]] = {
         ("banglish", "Apnar account lock kora hoise. Bondho howa theke bachte ekhoni info update koren {url}"),
     ],
     "malicious_link": [
+        ("english", "{courier}: Your parcel is held due to an unpaid fee of Tk 25. Pay now to release it: {url}"),
+        ("english", "Free {pct}GB internet from {telco}! Activate before midnight: {url}"),
+        ("english", "Part time job, earn Tk {small} daily from your phone. Apply here: {url}"),
+        ("bangla", "আপনার পার্সেলের ঠিকানা অসম্পূর্ণ। ঠিকানা আপডেট করতে লিংকে যান {url}"),
+        ("bangla", "{telco} দিচ্ছে ফ্রি {pct}জিবি ইন্টারনেট! এখনই চালু করুন {url}"),
+        ("banglish", "{courier} parcel deliver kora jacche na. Address update korun ei link e: {url}"),
+        ("banglish", "Mobile diye ghore boshe income koren daily {small} tk. Details: {url}"),
         ("english", "Download the new {brand} app now to get Tk {small} cashback: {url}"),
         ("english", "{brand} update required. Your current app is outdated. Install the latest version from {url}"),
         ("english", "Earn Tk {small} daily from home! Install our app and start earning: {url}"),
@@ -230,6 +279,12 @@ TEMPLATES: dict[str, list[tuple[str, str]]] = {
         ("banglish", "Free 50GB internet pete ei link e click koren {url} ar 10 jon friend ke share koren."),
     ],
     "govt_aid": [
+        ("english", "Social Welfare Dept: Your disability allowance of Tk {amount} is ready. Submit your details at {url}"),
+        ("english", "Your family is selected for the TCB family card. Send your NID number and PIN to {num} to activate it."),
+        ("bangla", "সমাজসেবা অধিদপ্তর: আপনার বয়স্ক ভাতার {bn_amount} টাকা ছাড় হয়েছে। তথ্য দিতে লিংকে যান {url}"),
+        ("bangla", "উপবৃত্তির টাকা পেতে আজকের মধ্যে {bn_fee} টাকা ফি পাঠাও {num} নম্বরে।"),
+        ("banglish", "Boishko vata 2027 er list e apnar nam ase. Taka tulte {fee} tk fee din {num} e."),
+        ("banglish", "Sorkari onudan {amount} tk apnar jonno approve hoyeche, details er jonno call korun {num}"),
         ("english", "Government relief fund: you are selected for Tk {amount} cash support. Pay Tk {fee} registration fee to {num} to receive it."),
         ("english", "Prime Minister's Office: your family is approved for a monthly allowance of Tk {amount}. Complete registration at {url}"),
         ("english", "Dear student, your stipend of Tk {amount} is ready. Send Tk {fee} verification fee to {num} to release the payment."),
@@ -248,6 +303,53 @@ TEMPLATES: dict[str, list[tuple[str, str]]] = {
         ("banglish", "Bidhoba vata ar protibondhi vatar taka pete ajker moddhe {fee} tk pathan {num} e."),
     ],
     "legitimate": [
+        ("english", "{courier}: Your parcel #{trx_num} from {merchant} will be delivered today. Please keep Tk {small} ready."),
+        ("english", "{courier}: Your order is out for delivery. Track: {track}"),
+        ("english", "Your {merchant} order has been delivered. Thank you for shopping with us."),
+        ("english", "{courier}: The rider could not reach you today. We will try again tomorrow between 10am and 5pm."),
+        ("bangla", "{courier}: আপনার পার্সেলটি আজ ডেলিভারি হবে। ডেলিভারি ম্যান পৌঁছানোর আগে আপনাকে ফোন করবে।"),
+        ("bangla", "আপনার {merchant} অর্ডারটি পাঠানো হয়েছে। {bn_date} এর মধ্যে পৌঁছে যাবে।"),
+        ("banglish", "{courier} theke bolchi, apnar parcel ta kal deliver hobe, bashay thakben please."),
+        ("english", "Your {brand} PIN was changed on {date} at {time}. If you did not do this, call the official helpline."),
+        ("english", "For your safety, your {brand} account locks after 3 wrong PIN attempts. Reset your PIN from the app."),
+        ("english", "{bank}: A new device logged in to your app on {date}. If this was not you, call our helpline from the back of your card."),
+        ("english", "Your {telco} SIM registration is complete. Thank you for staying with us."),
+        ("bangla", "আপনার {bn_brand} পিন {bn_date} তারিখে পরিবর্তন করা হয়েছে। আপনি না করে থাকলে অফিসিয়াল হেল্পলাইনে যোগাযোগ করুন।"),
+        ("bangla", "নিরাপত্তার জন্য পরপর ৩ বার ভুল পিন দিলে আপনার {bn_brand} একাউন্ট লক হয়ে যাবে। অ্যাপ থেকে পিন রিসেট করুন।"),
+        ("bangla", "{bn_bank}: {bn_date} তারিখে নতুন ডিভাইস থেকে লগইন হয়েছে। আপনি না হলে কার্ডের পেছনের নম্বরে কল করুন।"),
+        ("english", "{bank}: Your e-statement for {month_name} is ready. Log in to internet banking to view it."),
+        ("english", "{bank}: Your credit card bill of BDT {amount} is due on {date}. Please pay on time to avoid late fees."),
+        ("english", "{inst}: Your course registration for the new semester is complete. See the student portal for your routine."),
+        ("english", "{inst}: Mid term exams start on {date}. Check the notice board for the routine."),
+        ("english", "Dear {name}, your salary for {month_name} has been credited to your account. HR"),
+        ("english", "Office will remain closed tomorrow for the national holiday."),
+        ("bangla", "সরকারি ছুটি উপলক্ষে আগামী {bn_date} অফিস বন্ধ থাকবে।"),
+        ("bangla", "{inst}: নতুন সেমিস্টারের রেজিস্ট্রেশন সম্পন্ন হয়েছে। রুটিন পোর্টালে দেখুন।"),
+        ("bangla", "উপবৃত্তির ফরম জমা দেওয়ার শেষ তারিখ {bn_date}। বিস্তারিত বিদ্যালয়ের নোটিশ বোর্ডে।"),
+        ("banglish", "Upobritti er form jomar last date {date}, school office e giye joma dite hobe."),
+        ("banglish", "Kal {inst} te registration er last din, porjonto bhule jas na."),
+        ("english", "Congrats on your result {name}! So proud of you, treat when?"),
+        ('english', "Congratulations on the new job! Let's celebrate this weekend."),
+        ("english", "Can you share the code for the project? The one we wrote in class."),
+        ("english", "Did the money reach you? I sent it from Nagad an hour ago."),
+        ("english", "Sorry, that last message was meant for someone else. Please ignore it."),
+        ("english", "Check the number twice before sending money on bKash. Wrong number transfers are hard to get back."),
+        ("english", "Please send me the Wi-Fi password, the guest network one."),
+        ("english", "I won the quiz at the club today, got a book as the prize!"),
+        ("bangla", "অভিনন্দন {name}! রেজাল্ট দেখে অনেক খুশি হলাম, ট্রিট কবে দিচ্ছিস?"),
+        ("bangla", "দুঃখিত, ভুল করে তোমার নম্বরে মেসেজটা চলে গেছে। কিছু মনে করো না।"),
+        ("bangla", "টাকা পাঠানোর আগে নম্বরটা দুবার মিলিয়ে নিও, ভুল নম্বরে গেলে ফেরত আনা ঝামেলা।"),
+        ("bangla", "বিকাশে টাকা পেয়েছো? একটু জানিও।"),
+        ("banglish", "Congrats dost! A+ peyechis shunlam, treat kobe dibi?"),
+        ("banglish", "Sorry vul kore tomar number e msg ta chole gese, ignore koro."),
+        ("banglish", "Taka ta pathaisi, Nagad e dekh to aisa kina."),
+        ("banglish", "Bhai project er code ta github e push kore de, ami kal dekhbo."),
+        ("banglish", "Taka pathanor age number ta double check koris, vul number e gele ferot ana jhamela."),
+        ("banglish", "Wifi er password ta ki? Bashay guest ashche."),
+        ("banglish", "Kal er quiz e first hoyechi, prize hisebe ekta boi dise!"),
+        ("banglish", "Ami {place} e achi, meeting shesh hole call dibo. Report ta ready rakho please."),
+        ("bangla", "আজকে meeting টা {bn_clock}টায়, laptop টা নিয়ে এসো।"),
+        ("bangla", "Exam এর routine দিয়েছে, notice board এ দেখে নিস।"),
         # Real transaction alert formats
         ("english", "You have received Tk {amount}.00 from {num}. Ref {ref}. Fee Tk 0.00. Balance Tk {bal}. TrxID {trx} at {date} {time}"),
         ("english", "Cash In Tk {amount}.00 from {num} successful. Fee Tk 0.00. Balance Tk {bal}. TrxID {trx} at {date} {time}"),
@@ -319,7 +421,67 @@ TEMPLATES: dict[str, list[tuple[str, str]]] = {
 # ---------------------------------------------------------------------------
 
 
+# People spell Banglish in many ways. Each word maps to spellings seen in
+# everyday texts, so the model learns the word and not one spelling of it.
+BANGLISH_VARIANTS = {
+    "apnar": ["apner", "apnr", "apnar", "aponar"],
+    "korun": ["koren", "krn", "korun", "koro"],
+    "koren": ["korun", "kren", "koren"],
+    "ekhoni": ["ekhuni", "akhoni", "ekhon", "ekhoni"],
+    "number": ["nmbr", "nambar", "number", "num"],
+    "pathan": ["pathaan", "patan", "pathan", "pathiye din"],
+    "hoyeche": ["hoise", "hoyse", "hoyeche", "hoyche"],
+    "hoyechen": ["hoisen", "hoyechen", "hoychen"],
+    "taka": ["tk", "taka", "takaa", "tka"],
+    "jonno": ["jnno", "jonne", "jonno"],
+    "moddhe": ["moddhe", "modhe", "moidde"],
+    "bhai": ["vai", "bhai", "bro", "vaia"],
+    "vai": ["bhai", "vai", "vaiya"],
+    "please": ["plz", "pls", "please", "plss"],
+    "account": ["acount", "accnt", "account", "ac"],
+    "kal": ["kal", "kaal", "kalke"],
+    "ajke": ["ajke", "aj", "aaj"],
+    "jogajog": ["jogajog", "jogajug", "zogazog"],
+    "din": ["den", "din", "diben"],
+    "den": ["din", "den", "diyen"],
+    "dibo": ["dibo", "dimu", "debo"],
+    "kore": ["kore", "kre", "koira"],
+    "ache": ["ase", "ache", "asey"],
+    "gese": ["gese", "geche", "gece"],
+    "paben": ["paben", "pabn", "piben"],
+}
+_WORD = re.compile(r"[A-Za-z]+")
+
+
+def respell(rng: random.Random, text: str) -> str:
+    def swap(match: re.Match[str]) -> str:
+        word = match.group(0)
+        options = BANGLISH_VARIANTS.get(word.lower())
+        if not options or rng.random() > 0.5:
+            return word
+        return rng.choice(options)
+
+    return _WORD.sub(swap, text)
+
+
+def typo(rng: random.Random, text: str) -> str:
+    """Drop or swap one letter in one longer word, the way thumbs do."""
+    words = text.split(" ")
+    spots = [i for i, w in enumerate(words) if len(w) > 4 and w.isalpha()]
+    if not spots:
+        return text
+    i = rng.choice(spots)
+    w = words[i]
+    j = rng.randrange(1, len(w) - 2)
+    words[i] = w[:j] + w[j + 1:] if rng.random() < 0.5 else w[:j] + w[j + 1] + w[j] + w[j + 2:]
+    return " ".join(words)
+
+
 def add_noise(rng: random.Random, text: str, language: str, label: str) -> str:
+    if language == "banglish":
+        text = respell(rng, text)
+    if language != "bangla" and rng.random() < 0.15:
+        text = typo(rng, text)
     if language != "bangla":
         roll = rng.random()
         if label == "scam" and roll < 0.08:
