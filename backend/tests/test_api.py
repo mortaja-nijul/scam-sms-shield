@@ -1,4 +1,4 @@
-"""End-to-end tests for the /health and /analyze endpoints.
+"""End-to-end tests for the /api/v1/health and /api/v1/analyze endpoints.
 
 The messages here are written fresh for the tests and are not copied from
 the training data, so they check that the engine generalizes.
@@ -8,11 +8,12 @@ import pytest
 
 
 def test_health_reports_model_and_privacy(client):
-    body = client.get("/health").json()
+    body = client.get("/api/v1/health").json()
     assert body["status"] == "ok"
     assert body["model"]["loaded"] is True
-    assert "legitimate" in body["model"]["classes"]
-    assert body["stores_messages"] is False
+    assert set(body["model"]["labels"]) == {"legitimate", "promotional", "suspicious", "scam"}
+    assert 0 < body["model"]["scam_threshold"] < 1
+    assert body["stores_message_text"] is False
     assert body["llm"]["enabled"] is False
 
 
@@ -33,6 +34,7 @@ def test_genuine_otp_sms_is_safe(analyze, message):
     assert result["risk_score"] < 35
     assert result["category"]["id"] == "legitimate"
     assert result["highlights"] == []
+    assert result["confidence"]["level"] in {"high", "medium"}
 
 
 def test_genuine_bkash_cash_in_is_safe(analyze):
@@ -65,7 +67,7 @@ def test_fake_prize_sms(analyze):
         "CONGRATULATIONS!! Your Nagad number won Tk 75,000 in our New Year lucky draw. "
         "Send Tk 500 processing fee to 01987654321 to claim your prize."
     )
-    assert result["verdict"] == "HIGH RISK SCAM"
+    assert result["verdict"] == "SCAM"
     assert result["risk_score"] >= 65
     assert result["category"]["id"] == "fake_prize"
     fired = {r["id"] for r in result["reasons"]}
@@ -78,7 +80,7 @@ def test_banglish_otp_scam(analyze):
         "Bhai ami Rocket theke bolchi, apnar account e problem. Mobile e jei 6 digit code gese oita amake bolen, ekhoni."
     )
     assert result["language"]["id"] == "banglish"
-    assert result["verdict"] == "HIGH RISK SCAM"
+    assert result["verdict"] == "SCAM"
     assert result["category"]["id"] == "otp_theft"
     assert any(r["id"] == "otp_request" for r in result["reasons"])
 
@@ -86,7 +88,7 @@ def test_banglish_otp_scam(analyze):
 def test_bangla_otp_scam(analyze):
     result = analyze("আমি বিকাশ কাস্টমার কেয়ার থেকে বলছি। আপনার একাউন্ট চালু রাখতে ফোনে আসা কোডটি এখনই বলুন।")
     assert result["language"]["id"] == "bangla"
-    assert result["verdict"] == "HIGH RISK SCAM"
+    assert result["verdict"] == "SCAM"
     assert result["category"]["id"] == "otp_theft"
 
 
@@ -95,7 +97,7 @@ def test_phishing_url(analyze):
         "Dear customer, your DBBL account is on hold. Login to restore access: http://dbbl-verify-login.xyz/secure"
     )
     result = analyze(message)
-    assert result["verdict"] == "HIGH RISK SCAM"
+    assert result["verdict"] == "SCAM"
     assert any(r["id"].startswith("link_") for r in result["reasons"])
     url_spans = [h for h in result["highlights"] if h["reason_id"].startswith("link_")]
     assert url_spans and "dbbl-verify-login.xyz" in url_spans[0]["text"]
@@ -111,19 +113,19 @@ def test_wrong_transfer_trick(analyze):
     result = analyze(
         "Assalamualaikum, ami vul kore apnar bKash e 2,000 taka pathiye felsi. Plz 01611223344 number e ferot den."
     )
-    assert result["verdict"] == "HIGH RISK SCAM"
+    assert result["verdict"] == "SCAM"
     assert result["category"]["id"] == "wrong_transfer"
 
 
 def test_fake_government_stipend(analyze):
     result = analyze("শিক্ষা মন্ত্রণালয়: তোমার উপবৃত্তির ৮,০০০ টাকা আটকে আছে। ছাড় করাতে ২০০ টাকা ফি পাঠাও 01300000123 নম্বরে।")
-    assert result["verdict"] == "HIGH RISK SCAM"
+    assert result["verdict"] == "SCAM"
     assert result["category"]["id"] == "govt_aid"
 
 
 def test_fake_app_apk(analyze):
     result = analyze("Nagad er notun app install korun, 300 tk bonus: nagad-update.site/nagad.apk")
-    assert result["verdict"] == "HIGH RISK SCAM"
+    assert result["verdict"] == "SCAM"
     assert result["category"]["id"] == "malicious_link"
 
 
@@ -153,23 +155,27 @@ def test_privacy_note_present(analyze):
 
 
 def test_empty_message_rejected(client):
-    assert client.post("/analyze", json={"message": "   "}).status_code == 422
-    assert client.post("/analyze", json={}).status_code == 422
+    response = client.post("/api/v1/analyze", json={"message": "   "})
+    assert response.status_code == 422
+    error = response.json()["error"]
+    assert error["code"] == "validation_error" and error["details"][0]["field"] == "message"
+    assert "   " not in response.text.replace('"message":', "")  # the text is not echoed back
+    assert client.post("/api/v1/analyze", json={}).status_code == 422
 
 
 def test_too_long_message_rejected(client):
-    assert client.post("/analyze", json={"message": "a" * 2001}).status_code == 422
+    assert client.post("/api/v1/analyze", json={"message": "a" * 2001}).status_code == 422
 
 
 def test_cors_allows_vercel_and_localhost(client):
     for origin in ("https://scam-sms-shield.vercel.app", "http://localhost:5173"):
-        response = client.options("/analyze", headers={"Origin": origin, "Access-Control-Request-Method": "POST"})
+        response = client.options("/api/v1/analyze", headers={"Origin": origin, "Access-Control-Request-Method": "POST"})
         assert response.headers.get("access-control-allow-origin") == origin
 
 
 def test_cors_blocks_unknown_origin(client):
     response = client.options(
-        "/analyze", headers={"Origin": "https://evil.example.com", "Access-Control-Request-Method": "POST"}
+        "/api/v1/analyze", headers={"Origin": "https://evil.example.com", "Access-Control-Request-Method": "POST"}
     )
     assert "access-control-allow-origin" not in response.headers
 
@@ -178,4 +184,61 @@ def test_root_links_to_docs(client):
     body = client.get("/").json()
     assert body["docs"] == "/docs" and body["openapi"] == "/openapi.json"
     assert client.get("/docs").status_code == 200
-    assert "/analyze" in client.get("/openapi.json").json()["paths"]
+    assert "/api/v1/analyze" in client.get("/openapi.json").json()["paths"]
+
+
+# --- Version 2 additions -----------------------------------------------------
+
+
+def test_prompt_example_is_a_scam_with_reasons(analyze):
+    result = analyze(
+        "Congratulations! Apni 50,000 taka bKash prize jitsechen. Claim korte ei link e jan: example-suspicious-link.com"
+    )
+    assert result["verdict"] == "SCAM"
+    assert result["category"]["id"] == "fake_prize"
+    fired = {r["id"] for r in result["reasons"]}
+    assert "prize_lottery" in fired and any(i.startswith("link_") for i in fired)
+    assert [link["url"] for link in result["links"]] == ["example-suspicious-link.com"]
+    assert result["links"][0]["official"] is False
+    assert "not a guarantee" in result["disclaimer"]["en"]
+
+
+def test_unsolicited_offer_is_suspicious_not_scam(analyze):
+    result = analyze("Instant loan up to Tk 50,000 without documents. WhatsApp 01711111111 for details.")
+    assert result["verdict"] == "SUSPICIOUS"
+    assert result["layers"]["ml"]["label"] == "suspicious"
+
+
+def test_promotional_offer_is_safe(analyze):
+    result = analyze("Robi: get 30GB internet for 30 days at Tk 399. Dial *121# to buy.")
+    assert result["verdict"] == "SAFE"
+    assert result["category"]["id"] in {"promotional", "legitimate"}
+
+
+def test_official_link_is_listed_and_trusted(analyze):
+    result = analyze("Get Tk 50 cashback on your next payment. Details: https://www.bkash.com/offers")
+    assert result["verdict"] == "SAFE"
+    assert result["links"] and result["links"][0]["official"] is True
+
+
+def test_language_can_be_set_by_hand(analyze):
+    assert analyze("Kal dekha hobe", language="english")["language"]["id"] == "english"
+
+
+def test_unknown_language_is_rejected(client):
+    response = client.post("/api/v1/analyze", json={"message": "hi", "language": "hindi"})
+    assert response.status_code == 422
+
+
+def test_unknown_route_uses_the_error_shape(client):
+    response = client.get("/api/v1/nothing-here")
+    assert response.status_code == 404
+    assert response.json()["error"]["code"] == "not_found"
+
+
+def test_access_log_has_no_message_text(client, caplog):
+    secret = "my-unique-test-message-4471"
+    with caplog.at_level("INFO", logger="scam_sms_shield.requests"):
+        client.post("/api/v1/analyze", json={"message": secret})
+    assert "POST /api/v1/analyze 200" in caplog.text
+    assert secret not in caplog.text

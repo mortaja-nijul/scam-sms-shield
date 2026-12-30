@@ -33,6 +33,9 @@ def client_ip(scope: Scope) -> str:
     return client[0] if client else "unknown"
 
 
+TOO_LARGE = {"error": {"code": "too_large", "message": "The request body is too large.", "details": []}}
+
+
 class SlidingWindowLimiter:
     def __init__(self, limit: int, window_seconds: float = 60.0, max_clients: int = 10_000) -> None:
         self.limit = limit
@@ -76,7 +79,7 @@ class GuardMiddleware:
         *,
         max_body_bytes: int,
         limiter: SlidingWindowLimiter | None,
-        limited_paths: tuple[str, ...] = ("/analyze",),
+        limited_paths: tuple[str, ...] = ("/api/v1/analyze",),
     ) -> None:
         self.app = app
         self.max_body_bytes = max_body_bytes
@@ -97,7 +100,13 @@ class GuardMiddleware:
             allowed, remaining, retry = self.limiter.check(client_ip(scope))
             if not allowed:
                 response = JSONResponse(
-                    {"detail": "Too many requests. Please wait a moment and try again."},
+                    {
+                        "error": {
+                            "code": "rate_limited",
+                            "message": "Too many checks in the last minute. Please wait a moment and try again.",
+                            "details": [],
+                        }
+                    },
                     status_code=429,
                     headers={
                         "Retry-After": str(retry),
@@ -128,7 +137,7 @@ class GuardMiddleware:
             nonlocal started
             if too_large and not started:
                 started = True
-                response = JSONResponse({"detail": "Request body is too large."}, status_code=413)
+                response = JSONResponse(TOO_LARGE, status_code=413)
                 await response(scope, receive, send)
                 return
             if too_large:
@@ -139,5 +148,5 @@ class GuardMiddleware:
         await self.app(scope, guarded_receive, guarded_send)
 
     async def _too_large(self, scope: Scope, receive: Receive, send: Send) -> None:
-        response = JSONResponse({"detail": "Request body is too large."}, status_code=413)
+        response = JSONResponse(TOO_LARGE, status_code=413)
         await response(scope, receive, send)

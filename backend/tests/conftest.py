@@ -19,7 +19,7 @@ def client() -> TestClient:
 @pytest.fixture
 def analyze(client):
     def _analyze(message: str, **extra) -> dict:
-        response = client.post("/analyze", json={"message": message, **extra})
+        response = client.post("/api/v1/analyze", json={"message": message, **extra})
         assert response.status_code == 200, response.text
         return response.json()
 
