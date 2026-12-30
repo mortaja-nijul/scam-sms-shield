@@ -1,0 +1,4 @@
+# Optional: install only the SDK for the LLM provider you pick in .env
+google-genai
+openai
+anthropic

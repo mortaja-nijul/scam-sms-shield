@@ -1,0 +1,152 @@
+{
+  "dataset": {
+    "rows": 1920,
+    "by_category": {
+      "legitimate": 960,
+      "account_block": 160,
+      "otp_theft": 160,
+      "malicious_link": 160,
+      "govt_aid": 160,
+      "wrong_transfer": 160,
+      "fake_prize": 160
+    },
+    "by_language": {
+      "english": 1018,
+      "bangla": 493,
+      "banglish": 409
+    }
+  },
+  "model": "TF-IDF (word 1-2 grams + char 2-5 grams) + Logistic Regression",
+  "sklearn_version": "1.10.0",
+  "evaluation": {
+    "method": "5-fold StratifiedGroupKFold, grouped by template",
+    "scam_vs_legit": {
+      "accuracy": 0.912,
+      "precision": 0.9065,
+      "recall": 0.9187,
+      "f1": 0.9126,
+      "confusion_matrix": {
+        "labels": [
+          "legit",
+          "scam"
+        ],
+        "matrix": [
+          [
+            869,
+            91
+          ],
+          [
+            78,
+            882
+          ]
+        ]
+      }
+    },
+    "hybrid_scam_vs_legit": {
+      "accuracy": 0.9901,
+      "precision": 0.9806,
+      "recall": 1.0,
+      "f1": 0.9902,
+      "confusion_matrix": {
+        "labels": [
+          "legit",
+          "scam"
+        ],
+        "matrix": [
+          [
+            941,
+            19
+          ],
+          [
+            0,
+            960
+          ]
+        ]
+      },
+      "note": "ML layer + rule engine, flagged when the risk score is SUSPICIOUS or higher"
+    },
+    "hybrid_category_accuracy": 0.9271,
+    "category": {
+      "accuracy": 0.8135,
+      "macro_precision": 0.7484,
+      "macro_recall": 0.7481,
+      "macro_f1": 0.7432,
+      "per_class": {
+        "account_block": {
+          "precision": 0.7485,
+          "recall": 0.7812,
+          "f1-score": 0.7645,
+          "support": 160
+        },
+        "fake_prize": {
+          "precision": 0.6972,
+          "recall": 0.6188,
+          "f1-score": 0.6556,
+          "support": 160
+        },
+        "govt_aid": {
+          "precision": 0.888,
+          "recall": 0.6937,
+          "f1-score": 0.7789,
+          "support": 160
+        },
+        "legitimate": {
+          "precision": 0.9176,
+          "recall": 0.9052,
+          "f1-score": 0.9114,
+          "support": 960
+        },
+        "malicious_link": {
+          "precision": 0.6759,
+          "recall": 0.9125,
+          "f1-score": 0.7766,
+          "support": 160
+        },
+        "otp_theft": {
+          "precision": 0.6507,
+          "recall": 0.5938,
+          "f1-score": 0.6209,
+          "support": 160
+        },
+        "wrong_transfer": {
+          "precision": 0.661,
+          "recall": 0.7312,
+          "f1-score": 0.6944,
+          "support": 160
+        }
+      }
+    },
+    "folds": [
+      {
+        "fold": 1,
+        "test_rows": 379,
+        "binary_f1": 0.9064,
+        "category_accuracy": 0.8127
+      },
+      {
+        "fold": 2,
+        "test_rows": 391,
+        "binary_f1": 0.8828,
+        "category_accuracy": 0.798
+      },
+      {
+        "fold": 3,
+        "test_rows": 383,
+        "binary_f1": 0.915,
+        "category_accuracy": 0.8042
+      },
+      {
+        "fold": 4,
+        "test_rows": 384,
+        "binary_f1": 0.8738,
+        "category_accuracy": 0.7708
+      },
+      {
+        "fold": 5,
+        "test_rows": 383,
+        "binary_f1": 0.9894,
+        "category_accuracy": 0.8825
+      }
+    ]
+  }
+}
