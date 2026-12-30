@@ -35,7 +35,9 @@ class Prediction:
 class SmsClassifier:
     def __init__(self, path: Path = MODEL_PATH) -> None:
         if not path.exists():
-            raise FileNotFoundError(f"Model file not found at {path}. Run `python train.py` from the repo root first.")
+            raise FileNotFoundError(
+                f"Model file not found at {path}. Run `python ml/train.py` from the repo root first."
+            )
         bundle = joblib.load(path)
         self.pipeline = bundle["pipeline"]
         self.classes: list[str] = list(bundle["classes"])
@@ -44,7 +46,7 @@ class SmsClassifier:
 
     def predict(self, text: str) -> Prediction:
         proba = self.pipeline.predict_proba([normalize(text)])[0]
-        return Prediction({cls: float(p) for cls, p in zip(self.classes, proba)})
+        return Prediction({cls: float(p) for cls, p in zip(self.classes, proba, strict=False)})
 
 
 @lru_cache(maxsize=1)

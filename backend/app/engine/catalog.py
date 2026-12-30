@@ -39,40 +39,61 @@ COMMON_ADVICE = {
 
 ADVICE: dict[str, dict[str, list[str]]] = {
     "fake_prize": {
-        "en": ["You did not win anything. Delete the message and block the sender.",
-               "Never pay a \"processing fee\" to claim a prize."],
-        "bn": ["আপনি কিছুই জেতেননি। মেসেজটি মুছে দিন ও প্রেরককে ব্লক করুন।",
-               "পুরস্কার পেতে কখনো \"প্রসেসিং ফি\" দেবেন না।"],
+        "en": [
+            "You did not win anything. Delete the message and block the sender.",
+            'Never pay a "processing fee" to claim a prize.',
+        ],
+        "bn": ["আপনি কিছুই জেতেননি। মেসেজটি মুছে দিন ও প্রেরককে ব্লক করুন।", 'পুরস্কার পেতে কখনো "প্রসেসিং ফি" দেবেন না।'],
     },
     "otp_theft": {
-        "en": ["If you already shared a PIN or OTP, change your PIN in the app right now and call your provider's hotline.",
-               "A real company only sends you a code. It never asks you to read it back."],
-        "bn": ["পিন বা ওটিপি দিয়ে থাকলে এখনই অ্যাপে পিন বদলান এবং হটলাইনে ফোন করুন।",
-               "আসল কোম্পানি শুধু কোড পাঠায়, কখনো সেটি জানতে চায় না।"],
+        "en": [
+            "If you already shared a PIN or OTP, change your PIN in the app right now and call your provider's hotline.",
+            "A real company only sends you a code. It never asks you to read it back.",
+        ],
+        "bn": [
+            "পিন বা ওটিপি দিয়ে থাকলে এখনই অ্যাপে পিন বদলান এবং হটলাইনে ফোন করুন।",
+            "আসল কোম্পানি শুধু কোড পাঠায়, কখনো সেটি জানতে চায় না।",
+        ],
     },
     "wrong_transfer": {
-        "en": ["Open your bKash, Nagad or Rocket app and check your real balance before doing anything.",
-               "If money really arrived by mistake, tell the sender to contact the official hotline to reverse it. Do not send it yourself."],
-        "bn": ["কিছু করার আগে বিকাশ, নগদ বা রকেট অ্যাপে আসল ব্যালেন্স দেখে নিন।",
-               "সত্যি ভুল করে টাকা এলে প্রেরককে হটলাইনে যোগাযোগ করে ফেরত নিতে বলুন, নিজে পাঠাবেন না।"],
+        "en": [
+            "Open your bKash, Nagad or Rocket app and check your real balance before doing anything.",
+            "If money really arrived by mistake, tell the sender to contact the official hotline to reverse it. Do not send it yourself.",
+        ],
+        "bn": [
+            "কিছু করার আগে বিকাশ, নগদ বা রকেট অ্যাপে আসল ব্যালেন্স দেখে নিন।",
+            "সত্যি ভুল করে টাকা এলে প্রেরককে হটলাইনে যোগাযোগ করে ফেরত নিতে বলুন, নিজে পাঠাবেন না।",
+        ],
     },
     "account_block": {
-        "en": ["Your account is not blocked because of an SMS. Check it yourself in the official app.",
-               "If you are worried, call the official hotline printed on the company's website."],
-        "bn": ["এসএমএসের কারণে আপনার একাউন্ট বন্ধ হয় না। অফিসিয়াল অ্যাপে নিজে যাচাই করুন।",
-               "চিন্তা হলে কোম্পানির ওয়েবসাইটে দেওয়া অফিসিয়াল হটলাইনে ফোন করুন।"],
+        "en": [
+            "Your account is not blocked because of an SMS. Check it yourself in the official app.",
+            "If you are worried, call the official hotline printed on the company's website.",
+        ],
+        "bn": [
+            "এসএমএসের কারণে আপনার একাউন্ট বন্ধ হয় না। অফিসিয়াল অ্যাপে নিজে যাচাই করুন।",
+            "চিন্তা হলে কোম্পানির ওয়েবসাইটে দেওয়া অফিসিয়াল হটলাইনে ফোন করুন।",
+        ],
     },
     "malicious_link": {
-        "en": ["Do not open the link. If you already did, do not enter any PIN, password or card details.",
-               "Uninstall any app you installed from the link and only use apps from the Play Store or App Store."],
-        "bn": ["লিংকটি খুলবেন না। খুলে থাকলে কোনো পিন, পাসওয়ার্ড বা কার্ডের তথ্য দেবেন না।",
-               "লিংক থেকে কোনো অ্যাপ ইনস্টল করে থাকলে মুছে ফেলুন। শুধু প্লে স্টোর বা অ্যাপ স্টোরের অ্যাপ ব্যবহার করুন।"],
+        "en": [
+            "Do not open the link. If you already did, do not enter any PIN, password or card details.",
+            "Uninstall any app you installed from the link and only use apps from the Play Store or App Store.",
+        ],
+        "bn": [
+            "লিংকটি খুলবেন না। খুলে থাকলে কোনো পিন, পাসওয়ার্ড বা কার্ডের তথ্য দেবেন না।",
+            "লিংক থেকে কোনো অ্যাপ ইনস্টল করে থাকলে মুছে ফেলুন। শুধু প্লে স্টোর বা অ্যাপ স্টোরের অ্যাপ ব্যবহার করুন।",
+        ],
     },
     "govt_aid": {
-        "en": ["Government allowances never ask for a fee or your PIN by SMS. Check with your local Upazila office.",
-               "Report the number to Bangladesh Bank's helpline 16236."],
-        "bn": ["সরকারি ভাতার জন্য এসএমএসে কখনো ফি বা পিন চাওয়া হয় না। স্থানীয় উপজেলা অফিসে যাচাই করুন।",
-               "নম্বরটি বাংলাদেশ ব্যাংকের হেল্পলাইন ১৬২৩৬ এ জানান।"],
+        "en": [
+            "Government allowances never ask for a fee or your PIN by SMS. Check with your local Upazila office.",
+            "Report the number to Bangladesh Bank's helpline 16236.",
+        ],
+        "bn": [
+            "সরকারি ভাতার জন্য এসএমএসে কখনো ফি বা পিন চাওয়া হয় না। স্থানীয় উপজেলা অফিসে যাচাই করুন।",
+            "নম্বরটি বাংলাদেশ ব্যাংকের হেল্পলাইন ১৬২৩৬ এ জানান।",
+        ],
     },
     "legitimate": {
         "en": ["This looks like a normal message. Still, never share a PIN or OTP, even with people you know."],

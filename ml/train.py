@@ -6,14 +6,14 @@ scores show how the model does on phrasings it has never seen), then trains
 the final model on all rows and saves it to backend/models/.
 
 Usage:
-    python train.py
+    python ml/train.py
 """
 
 from __future__ import annotations
 
 import json
 import sys
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import joblib
@@ -33,7 +33,7 @@ from sklearn.metrics import (
 from sklearn.model_selection import StratifiedGroupKFold
 from sklearn.pipeline import FeatureUnion, Pipeline
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend"))
 
 from app.engine.analyzer import SAFE_BELOW, score  # noqa: E402
@@ -51,12 +51,22 @@ SEED = 42
 
 
 def build_pipeline() -> Pipeline:
-    features = FeatureUnion([
-        ("word", TfidfVectorizer(analyzer="word", ngram_range=(1, 2), min_df=2, sublinear_tf=True,
-                                 token_pattern=r"(?u)\b\w+\b")),
-        ("char", TfidfVectorizer(analyzer="char_wb", ngram_range=(2, 5), min_df=2, sublinear_tf=True,
-                                 max_features=60_000)),
-    ])
+    features = FeatureUnion(
+        [
+            (
+                "word",
+                TfidfVectorizer(
+                    analyzer="word", ngram_range=(1, 2), min_df=2, sublinear_tf=True, token_pattern=r"(?u)\b\w+\b"
+                ),
+            ),
+            (
+                "char",
+                TfidfVectorizer(
+                    analyzer="char_wb", ngram_range=(2, 5), min_df=2, sublinear_tf=True, max_features=60_000
+                ),
+            ),
+        ]
+    )
     classifier = LogisticRegression(alpha=0.25, max_iter=3_000, class_weight="balanced")
     return Pipeline([("features", features), ("clf", classifier)])
 
@@ -89,20 +99,24 @@ def evaluate(raw: np.ndarray, texts: np.ndarray, categories: np.ndarray, groups:
         predicted = model.predict(texts[test_idx])
         truth = categories[test_idx]
         # Hybrid engine: the same out-of-fold probabilities plus the rule layer.
-        for message, proba in zip(raw[test_idx], model.predict_proba(texts[test_idx])):
-            result = score(dict(zip(model.classes_, proba)), run_rules(message))
+        for message, proba in zip(raw[test_idx], model.predict_proba(texts[test_idx]), strict=False):
+            result = score(dict(zip(model.classes_, proba, strict=False)), run_rules(message))
             hybrid_flag.append(int(result.risk * 100 >= SAFE_BELOW))
             hybrid_cat.append(result.category)
         y_true_all.extend(truth)
         y_pred_all.extend(predicted)
-        fold_scores.append({
-            "fold": fold,
-            "test_rows": int(len(test_idx)),
-            "binary_f1": round(f1_score(binary(truth), binary(predicted)), 4),
-            "category_accuracy": round(accuracy_score(truth, predicted), 4),
-        })
-        print(f"  fold {fold}: {len(test_idx):4d} rows  scam F1 {fold_scores[-1]['binary_f1']:.3f}  "
-              f"category accuracy {fold_scores[-1]['category_accuracy']:.3f}")
+        fold_scores.append(
+            {
+                "fold": fold,
+                "test_rows": int(len(test_idx)),
+                "binary_f1": round(f1_score(binary(truth), binary(predicted)), 4),
+                "category_accuracy": round(accuracy_score(truth, predicted), 4),
+            }
+        )
+        print(
+            f"  fold {fold}: {len(test_idx):4d} rows  scam F1 {fold_scores[-1]['binary_f1']:.3f}  "
+            f"category accuracy {fold_scores[-1]['category_accuracy']:.3f}"
+        )
 
     y_true = np.array(y_true_all)
     y_pred = np.array(y_pred_all)
@@ -123,9 +137,11 @@ def evaluate(raw: np.ndarray, texts: np.ndarray, categories: np.ndarray, groups:
             "macro_recall": round(recall_score(y_true, y_pred, average="macro", zero_division=0), 4),
             "macro_f1": round(f1_score(y_true, y_pred, average="macro", zero_division=0), 4),
             "per_class": {
-                name: {k: round(v, 4) for k, v in scores.items() if k != "support"} | {"support": int(scores["support"])}
-                for name, scores in classification_report(y_true, y_pred, labels=labels, output_dict=True,
-                                                          zero_division=0).items()
+                name: {k: round(v, 4) for k, v in scores.items() if k != "support"}
+                | {"support": int(scores["support"])}
+                for name, scores in classification_report(
+                    y_true, y_pred, labels=labels, output_dict=True, zero_division=0
+                ).items()
                 if name in labels
             },
         },
@@ -151,12 +167,16 @@ def main() -> None:
     model.fit(texts, categories)
 
     MODEL_DIR.mkdir(parents=True, exist_ok=True)
-    joblib.dump({
-        "pipeline": model,
-        "classes": list(model.classes_),
-        "sklearn_version": sklearn.__version__,
-        "trained_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-    }, MODEL_PATH, compress=3)
+    joblib.dump(
+        {
+            "pipeline": model,
+            "classes": list(model.classes_),
+            "sklearn_version": sklearn.__version__,
+            "trained_at": datetime.now(UTC).isoformat(timespec="seconds"),
+        },
+        MODEL_PATH,
+        compress=3,
+    )
 
     report = {
         "dataset": {

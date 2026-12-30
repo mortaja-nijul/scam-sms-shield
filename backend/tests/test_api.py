@@ -18,11 +18,15 @@ def test_health_reports_model_and_privacy(client):
 
 # --- Genuine messages must stay SAFE ---------------------------------------
 
-@pytest.mark.parametrize("message", [
-    "Your bKash verification code is 731904. Never share this code with anyone. bKash will never ask for your PIN or verification code.",
-    "আপনার নগদ ওটিপি ৪৪১২০৯। কোডটি কারো সাথে শেয়ার করবেন না।",
-    "209833 is your Rocket OTP. Do not share it with anyone.",
-])
+
+@pytest.mark.parametrize(
+    "message",
+    [
+        "Your bKash verification code is 731904. Never share this code with anyone. bKash will never ask for your PIN or verification code.",
+        "আপনার নগদ ওটিপি ৪৪১২০৯। কোডটি কারো সাথে শেয়ার করবেন না।",
+        "209833 is your Rocket OTP. Do not share it with anyone.",
+    ],
+)
 def test_genuine_otp_sms_is_safe(analyze, message):
     result = analyze(message)
     assert result["verdict"] == "SAFE"
@@ -32,17 +36,22 @@ def test_genuine_otp_sms_is_safe(analyze, message):
 
 
 def test_genuine_bkash_cash_in_is_safe(analyze):
-    result = analyze("Cash In Tk 3,500.00 from 01711111111 successful. Fee Tk 0.00. Balance Tk 8,210.40. "
-                     "TrxID 9KD72HSL0P at 28/12/2026 19:42")
+    result = analyze(
+        "Cash In Tk 3,500.00 from 01711111111 successful. Fee Tk 0.00. Balance Tk 8,210.40. "
+        "TrxID 9KD72HSL0P at 28/12/2026 19:42"
+    )
     assert result["verdict"] == "SAFE"
     assert any(r["id"] == "safe_transaction_receipt" for r in result["reasons"])
 
 
-@pytest.mark.parametrize("message", [
-    "Ami bus e uthsi, 30 minute e pouche jabo.",
-    "Can we move tomorrow's lab to 2pm? I have a viva at 11.",
-    "আজ রাতে বাসায় ফিরতে দেরি হবে, তোমরা খেয়ে নিও।",
-])
+@pytest.mark.parametrize(
+    "message",
+    [
+        "Ami bus e uthsi, 30 minute e pouche jabo.",
+        "Can we move tomorrow's lab to 2pm? I have a viva at 11.",
+        "আজ রাতে বাসায় ফিরতে দেরি হবে, তোমরা খেয়ে নিও।",
+    ],
+)
 def test_safe_personal_chat(analyze, message):
     result = analyze(message)
     assert result["verdict"] == "SAFE"
@@ -50,9 +59,12 @@ def test_safe_personal_chat(analyze, message):
 
 # --- Scams must be caught ----------------------------------------------------
 
+
 def test_fake_prize_sms(analyze):
-    result = analyze("CONGRATULATIONS!! Your Nagad number won Tk 75,000 in our New Year lucky draw. "
-                     "Send Tk 500 processing fee to 01987654321 to claim your prize.")
+    result = analyze(
+        "CONGRATULATIONS!! Your Nagad number won Tk 75,000 in our New Year lucky draw. "
+        "Send Tk 500 processing fee to 01987654321 to claim your prize."
+    )
     assert result["verdict"] == "HIGH RISK SCAM"
     assert result["risk_score"] >= 65
     assert result["category"]["id"] == "fake_prize"
@@ -62,7 +74,9 @@ def test_fake_prize_sms(analyze):
 
 
 def test_banglish_otp_scam(analyze):
-    result = analyze("Bhai ami Rocket theke bolchi, apnar account e problem. Mobile e jei 6 digit code gese oita amake bolen, ekhoni.")
+    result = analyze(
+        "Bhai ami Rocket theke bolchi, apnar account e problem. Mobile e jei 6 digit code gese oita amake bolen, ekhoni."
+    )
     assert result["language"]["id"] == "banglish"
     assert result["verdict"] == "HIGH RISK SCAM"
     assert result["category"]["id"] == "otp_theft"
@@ -77,7 +91,9 @@ def test_bangla_otp_scam(analyze):
 
 
 def test_phishing_url(analyze):
-    message = "Dear customer, your DBBL account is on hold. Login to restore access: http://dbbl-verify-login.xyz/secure"
+    message = (
+        "Dear customer, your DBBL account is on hold. Login to restore access: http://dbbl-verify-login.xyz/secure"
+    )
     result = analyze(message)
     assert result["verdict"] == "HIGH RISK SCAM"
     assert any(r["id"].startswith("link_") for r in result["reasons"])
@@ -92,7 +108,9 @@ def test_lookalike_domain_is_not_trusted(analyze):
 
 
 def test_wrong_transfer_trick(analyze):
-    result = analyze("Assalamualaikum, ami vul kore apnar bKash e 2,000 taka pathiye felsi. Plz 01611223344 number e ferot den.")
+    result = analyze(
+        "Assalamualaikum, ami vul kore apnar bKash e 2,000 taka pathiye felsi. Plz 01611223344 number e ferot den."
+    )
     assert result["verdict"] == "HIGH RISK SCAM"
     assert result["category"]["id"] == "wrong_transfer"
 
@@ -111,6 +129,7 @@ def test_fake_app_apk(analyze):
 
 # --- Response shape and explanations ----------------------------------------
 
+
 def test_reasons_are_bilingual_and_highlights_match_text(analyze):
     message = "URGENT: your bKash account will be blocked within 30 minutes. Call 01812345678 now."
     result = analyze(message)
@@ -119,7 +138,7 @@ def test_reasons_are_bilingual_and_highlights_match_text(analyze):
         assert reason["title"]["en"] and reason["title"]["bn"]
         assert reason["explanation"]["en"] and reason["explanation"]["bn"]
     for span in result["highlights"]:
-        assert message[span["start"]:span["end"]] == span["text"]
+        assert message[span["start"] : span["end"]] == span["text"]
     numbers = [h["number"] for h in result["helplines"]]
     assert "16247" in numbers and "16236" in numbers and "999" in numbers
     assert result["advice"]["en"] and result["advice"]["bn"]
@@ -131,6 +150,7 @@ def test_privacy_note_present(analyze):
 
 
 # --- Validation and CORS -----------------------------------------------------
+
 
 def test_empty_message_rejected(client):
     assert client.post("/analyze", json={"message": "   "}).status_code == 422
@@ -148,8 +168,9 @@ def test_cors_allows_vercel_and_localhost(client):
 
 
 def test_cors_blocks_unknown_origin(client):
-    response = client.options("/analyze", headers={"Origin": "https://evil.example.com",
-                                                   "Access-Control-Request-Method": "POST"})
+    response = client.options(
+        "/analyze", headers={"Origin": "https://evil.example.com", "Access-Control-Request-Method": "POST"}
+    )
     assert "access-control-allow-origin" not in response.headers
 
 
