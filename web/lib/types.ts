@@ -77,6 +77,39 @@ export interface AnalyzeResult {
   disclaimer: Bilingual;
   engine_version: string;
   processing_ms: number;
+  saved: boolean;
+  scan_id: string | null;
+}
+
+export interface HistoryItem {
+  id: string;
+  created_at: string;
+  masked_text: string;
+  verdict: Verdict;
+  risk_score: number;
+  confidence: ConfidenceLevel;
+  category: string;
+  language: string;
+  reasons: { id: string; source: string; severity: string; title: string }[];
+  link_count: number;
+}
+
+export interface HistoryPage {
+  items: HistoryItem[];
+  total: number;
+  limit: number;
+  offset: number;
+}
+
+export interface Statistics {
+  scope: "mine" | "all";
+  total: number;
+  verdicts: Record<Verdict, number>;
+  average_risk: number;
+  languages: Record<"bangla" | "english" | "banglish", number>;
+  categories: { id: string; count: number }[];
+  risk_distribution: { from: number; to: number; count: number }[];
+  daily: { date: string; total: number; flagged: number }[];
 }
 
 export interface ApiErrorBody {
