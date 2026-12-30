@@ -8,6 +8,14 @@ export const VERDICT_COLORS = {
   'HIGH RISK SCAM': 'var(--accent)',
 }
 
+// Filled badges carry text, so they use shades and text colours that keep
+// at least 4.5:1 contrast in both themes.
+export const VERDICT_FILLS = {
+  SAFE: { background: 'var(--safe)', color: 'var(--on-safe)' },
+  SUSPICIOUS: { background: 'var(--warn)', color: 'var(--on-warn)' },
+  'HIGH RISK SCAM': { background: 'var(--accent-strong)', color: '#ffffff' },
+}
+
 // Semicircle gauge. The needle springs past the value and settles back,
 // which gives the "bold and playful" overshoot.
 const R = 80

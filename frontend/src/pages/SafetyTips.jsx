@@ -86,7 +86,7 @@ export default function SafetyTips() {
         initial={{ scale: 0.96, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
         transition={{ type: 'spring', stiffness: 260, damping: 18 }}
-        className="mt-6 flex gap-4 rounded-2xl bg-accent p-5 text-white sm:p-6"
+        className="mt-6 flex gap-4 rounded-2xl bg-accent-strong p-5 text-white sm:p-6"
       >
         <ShieldCheck size={34} className="shrink-0" aria-hidden="true" />
         <div>
@@ -137,7 +137,7 @@ export default function SafetyTips() {
           <button
             type="button"
             onClick={() => navigate('scanner')}
-            className="mt-auto flex min-h-11 w-fit items-center gap-2 self-start rounded-lg bg-accent px-5 pt-0 font-semibold text-white hover:brightness-110 max-lg:mt-5 lg:mt-5"
+            className="mt-auto flex min-h-11 w-fit items-center gap-2 self-start rounded-lg bg-accent-strong px-5 pt-0 font-semibold text-white hover:brightness-90 max-lg:mt-5 lg:mt-5"
           >
             {t.backToScanner} <ArrowRight size={17} aria-hidden="true" />
           </button>

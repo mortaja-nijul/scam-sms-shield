@@ -36,3 +36,10 @@ Thumbs.db
 
 # Bundled results for the standalone preview build only
 frontend/src/lib/preview-data.json
+
+# Playwright
+frontend/test-results/
+frontend/playwright-report/
+frontend/blob-report/
+coverage.xml
+.coverage

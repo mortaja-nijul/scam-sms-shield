@@ -72,7 +72,7 @@ export default function ShareActions({ message, result, onReset }) {
           <ImageDown size={16} />
           {t.downloadImage}
         </button>
-        <button type="button" onClick={onReset} className={`${button} bg-accent text-white hover:brightness-110`}>
+        <button type="button" onClick={onReset} className={`${button} bg-accent-strong text-white hover:brightness-90`}>
           <RotateCcw size={16} />
           {t.scanAnother}
         </button>

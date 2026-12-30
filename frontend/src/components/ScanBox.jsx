@@ -86,7 +86,7 @@ export default function ScanBox({ value, onChange, onSubmit, loading }) {
       </div>
 
       <div className="flex flex-wrap items-center gap-3 border-t border-line px-4 py-3">
-        <span className={`text-sm tabular-nums ${over ? 'font-semibold text-accent' : 'text-muted'}`}>
+        <span className={`text-sm tabular-nums ${over ? 'font-semibold text-accent-ink' : 'text-muted'}`}>
           {localDigits(value.length, lang)} / {localDigits(MAX_CHARS.toLocaleString('en'), lang)} {t.characters}
         </span>
         {loading && (
@@ -101,7 +101,7 @@ export default function ScanBox({ value, onChange, onSubmit, loading }) {
           whileHover={{ scale: 1.03 }}
           transition={{ type: 'spring', stiffness: 500, damping: 15 }}
           disabled={!value.trim() || over || loading}
-          className="ml-auto flex min-h-11 items-center gap-2 rounded-lg bg-accent px-5 font-semibold text-white shadow-[0_6px_20px_rgb(226_75_74/0.35)] disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none"
+          className="ml-auto flex min-h-11 items-center gap-2 rounded-lg bg-accent-strong px-5 font-semibold text-white shadow-[0_6px_20px_rgb(226_75_74/0.35)] disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none"
         >
           <ScanLine size={18} aria-hidden="true" className={loading ? 'animate-pulse' : ''} />
           {loading ? t.analyzing : t.analyze}

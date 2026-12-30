@@ -19,10 +19,14 @@
   --accent: #e24b4a;
   --accent-ink: #b42c2b;
   --accent-soft: #fde8e8;
+  --accent-strong: #c93a39;
   --safe: #1a7f37;
   --safe-soft: #dafbe1;
   --warn: #9a6700;
   --warn-soft: #fff4d4;
+  /* Text on a filled verdict colour, chosen for 4.5:1 contrast or more. */
+  --on-safe: #ffffff;
+  --on-warn: #ffffff;
   --shadow: 0 1px 2px rgb(31 35 40 / 0.06), 0 8px 24px rgb(31 35 40 / 0.06);
   color-scheme: light;
 }
@@ -33,14 +37,17 @@
   --panel-2: #1c2128;
   --line: #30363d;
   --ink: #e6edf3;
-  --muted: #8b949e;
+  --muted: #9198a1;
   --accent: #e24b4a;
-  --accent-ink: #ff7b72;
+  --accent-ink: #f06564;
   --accent-soft: rgb(226 75 74 / 0.14);
+  --accent-strong: #c93a39;
   --safe: #3fb950;
   --safe-soft: rgb(63 185 80 / 0.14);
   --warn: #d29922;
   --warn-soft: rgb(210 153 34 / 0.16);
+  --on-safe: #0d1117;
+  --on-warn: #0d1117;
   --shadow: 0 0 0 1px rgb(240 246 252 / 0.02), 0 8px 24px rgb(1 4 9 / 0.5);
   color-scheme: dark;
 }
@@ -57,6 +64,7 @@
   --color-accent: var(--accent);
   --color-accent-ink: var(--accent-ink);
   --color-accent-soft: var(--accent-soft);
+  --color-accent-strong: var(--accent-strong);
   --color-safe: var(--safe);
   --color-safe-soft: var(--safe-soft);
   --color-warn: var(--warn);
