@@ -46,12 +46,14 @@ describe("analyzeMessage", () => {
 describe("history and statistics calls", () => {
   const ID = "0f9c1d2e-3a4b-4c5d-8e7f-001122334455";
 
-  it("sends the client id and saves when one is given", async () => {
-    const fetcher = reply(200, { verdict: "SAFE", saved: true });
+  it("sends the client id and saves only when asked", async () => {
+    const fetcher = vi.fn().mockImplementation(async () => new Response(JSON.stringify({ verdict: "SAFE" })));
+    await analyzeMessage("hello", "auto", { fetcher, clientId: ID, save: true });
     await analyzeMessage("hello", "auto", { fetcher, clientId: ID });
-    const [, init] = fetcher.mock.calls[0];
-    expect(new Headers(init.headers).get("X-Client-Id")).toBe(ID);
-    expect(JSON.parse(init.body).save).toBe(true);
+    const [[, saved], [, plain]] = fetcher.mock.calls;
+    expect(new Headers(saved.headers).get("X-Client-Id")).toBe(ID);
+    expect(JSON.parse(saved.body).save).toBe(true);
+    expect(JSON.parse(plain.body).save).toBe(false);
   });
 
   it("asks for a page of history with a verdict filter", async () => {

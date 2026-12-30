@@ -15,7 +15,8 @@ def client_id() -> str:
 
 
 def scan(client, client_id, message, **extra):
-    response = client.post("/api/v1/analyze", json={"message": message, **extra}, headers={"X-Client-Id": client_id})
+    body = {"message": message, "save": True, **extra}
+    response = client.post("/api/v1/analyze", json=body, headers={"X-Client-Id": client_id})
     assert response.status_code == 200, response.text
     return response.json()
 
@@ -46,6 +47,9 @@ def test_nothing_is_saved_without_a_client_id_or_with_save_off(client, client_id
     result = client.post("/api/v1/analyze", json={"message": SAFE}).json()
     assert result["saved"] is False and result["scan_id"] is None
     assert scan(client, client_id, SAFE, save=False)["saved"] is False
+    # Saving is opt-in: a client id alone is not enough.
+    plain = client.post("/api/v1/analyze", json={"message": SAFE}, headers={"X-Client-Id": client_id}).json()
+    assert plain["saved"] is False
     assert history(client, client_id)["total"] == 0
 
 
