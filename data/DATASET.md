@@ -15,7 +15,7 @@ Columns: `id`, `text`, `language` (`bangla`, `english`, `banglish`), `label`, `c
 
 ## How it was made
 
-`ml/build_dataset.py` writes every row from 282 hand-written templates, filling in random amounts, dates, transaction IDs, names of shops, banks and couriers, and one of eight made-up phone numbers such as `01700000000`. The templates follow the wording of scam and service messages common in Bangladesh. Banglish rows get random everyday spellings (`apnar`, `apner`, `apnr`), and some rows get a typo. The seed is fixed, so the file is the same on every run.
+`ml/build_dataset.py` writes every row from 285 hand-written templates, filling in random amounts, dates, transaction IDs, names of shops, banks and couriers, and one of eight made-up phone numbers such as `01700000000`. The templates follow the wording of scam and service messages common in Bangladesh. Banglish rows get random everyday spellings (`apnar`, `apner`, `apnr`), and some rows get a typo. The seed is fixed, so the file is the same on every run.
 
 No message comes from a real person. There are no real phone numbers, OTPs, account numbers or names of private people.
 
@@ -31,8 +31,9 @@ Two hand-written sets sit apart from all of this:
 ## Limits
 
 - **One author.** The templates and both hand-written sets were written by one person. Real scammers use wording this data does not cover.
-- **Templates repeat.** Each template makes between 1 and 42 messages that differ only in the filled-in values, so the data is less varied than its size suggests.
+- **Templates repeat.** Each template makes between 1 and 44 messages that differ only in the filled-in values, so the data is less varied than its size suggests.
 - **Language mix is uneven.** English has the most rows and Bangla the fewest, and the split can leave one language thin in a split.
+- **A label audit.** The first model run showed that "unusual login, review it at this link" messages had been labelled suspicious. They are phishing, so they were moved to scam, and suspicious messages now link only to unbranded sites. The split was made again after that fix.
 - **The labels are judgement calls.** "Suspicious" and "promotional" in particular are the author's reading of what a careful person would do with the message.
 - **No sender information.** Real SMS carry a sender ID, which this data leaves out.
 

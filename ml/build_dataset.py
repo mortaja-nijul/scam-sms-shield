@@ -93,6 +93,12 @@ SCAM_URLS = [
     "http://dbbl-secure.xyz/login",
 ]
 
+PLAIN_URLS = [
+    "resultbd-info.com/check",
+    "dailynews24.site/story/88",
+    "jobcircular-bd.com/apply",
+    "freepdf-books.net/dl",
+]
 OFFICIAL_URLS = ["https://www.bkash.com", "https://bka.sh/app", "https://nagad.com.bd", "https://www.bb.org.bd"]
 
 FIRST_NAMES = ["Rahim", "Karim", "Sumaiya", "Nusrat", "Tanvir", "Farhana", "Rakib", "Mim", "Arif", "Jannat"]
@@ -138,6 +144,7 @@ def make_slots(rng: random.Random) -> dict[str, str]:
         "num": rng.choice(DUMMY_NUMBERS),
         "url": rng.choice(SCAM_URLS),
         "official_url": rng.choice(OFFICIAL_URLS),
+        "plain_url": rng.choice(PLAIN_URLS),
         "amount": fmt_tk(amount),
         "bn_amount": bn(fmt_tk(amount)),
         "small": fmt_tk(small),
@@ -456,6 +463,8 @@ TEMPLATES: dict[str, list[tuple[str, str]]] = {
         ("banglish", "Apnar account lock kora hoise. Bondho howa theke bachte ekhoni info update koren {url}"),
     ],
     "malicious_link": [
+        ("english", "Dear user, unusual login on your account. Review it at {url}"),
+        ("bangla", "আপনার একাউন্টে অস্বাভাবিক লগইন হয়েছে। দেখতে এই লিংকে যান {url}"),
         ("english", "{courier}: Your parcel is held due to an unpaid fee of Tk 25. Pay now to release it: {url}"),
         ("english", "Free {pct}GB internet from {telco}! Activate before midnight: {url}"),
         ("english", "Part time job, earn Tk {small} daily from your phone. Apply here: {url}"),
@@ -541,24 +550,25 @@ TEMPLATES: dict[str, list[tuple[str, str]]] = {
         ("banglish", "Bidhoba vata ar protibondhi vatar taka pete ajker moddhe {fee} tk pathan {num} e."),
     ],
     "suspicious": [
+        ("english", "Read the full story before it gets deleted: {plain_url}"),
+        ("bangla", "চাকরির নতুন বিজ্ঞপ্তি দেখুন এই লিংকে {plain_url}"),
+        ("banglish", "Notun job circular ber hoise, details dekhun {plain_url}"),
         ("english", "Hello, we tried to reach you about your parcel. Please call back on {num} as soon as possible."),
         ("english", "Your number has been selected for a short survey with a reward. Reply YES to take part."),
         ("english", "Instant loan up to Tk {amount} without documents. WhatsApp {num} for details."),
         ("english", "Hi, is this {name}? We met at the {place} event, add me on WhatsApp please."),
-        ("english", "Check your exam result here: {url}"),
-        ("english", "Dear user, unusual login on your account. Review it at {url}"),
+        ("english", "Check your exam result here: {plain_url}"),
         ("english", "Join our free signals group and learn how to trade crypto. Contact {num}."),
         ("english", "Part time work available for students. Message {num} on Telegram."),
         ("english", "Your SIM card offer is waiting. Call {num} to activate the special package."),
         ("bangla", "আপনার পার্সেল নিয়ে কথা বলতে চাই। দয়া করে এই নম্বরে ফোন করুন {num}"),
         ("bangla", "কোনো কাগজ ছাড়াই {bn_amount} টাকা পর্যন্ত ঋণ। বিস্তারিত জানতে হোয়াটসঅ্যাপ করুন {num}"),
-        ("bangla", "আপনার পরীক্ষার ফলাফল দেখতে এই লিংকে যান {url}"),
+        ("bangla", "আপনার পরীক্ষার ফলাফল দেখতে এই লিংকে যান {plain_url}"),
         ("bangla", "শিক্ষার্থীদের জন্য পার্ট টাইম কাজ। টেলিগ্রামে যোগাযোগ করুন {num}"),
-        ("bangla", "আপনার একাউন্টে অস্বাভাবিক লগইন হয়েছে। দেখতে এই লিংকে যান {url}"),
         ("banglish", "Apnar parcel niye kotha bolte chai, ei number e call back korun {num}"),
         ("banglish", "Kono kagoj chara {amount} tk porjonto loan, whatsapp korun {num}"),
         ("banglish", "Hi, apni ki {name}? {place} er program e dekha hoyechilo, whatsapp e add koren."),
-        ("banglish", "Result dekhte ei link e jan: {url}"),
+        ("banglish", "Result dekhte ei link e jan: {plain_url}"),
         ("banglish", "Student der jonno part time kaj ache, telegram e msg din {num}"),
         ("banglish", "Free crypto signal group e join korun, details er jonno {num} e knock din."),
     ],
