@@ -1,16 +1,27 @@
+# Render blueprint for the API and a PostgreSQL database.
+# The website is hosted on Vercel (see the README).
+databases:
+  - name: scam-sms-shield-db
+    plan: free
+    databaseName: shield
+    user: shield
+
 services:
   - type: web
     name: scam-sms-shield-api
-    runtime: python
+    runtime: docker
     plan: free
-    rootDir: backend
-    buildCommand: pip install -r requirements.txt
-    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    dockerContext: ./backend
+    dockerfilePath: ./backend/Dockerfile
     healthCheckPath: /api/v1/health
     envVars:
-      - key: PYTHON_VERSION
-        value: 3.12.8
+      - key: DATABASE_URL
+        fromDatabase:
+          name: scam-sms-shield-db
+          property: connectionString
       - key: ALLOWED_ORIGINS
-        value: https://scam-sms-shield.vercel.app
+        value: https://scam-sms-shield-v2.vercel.app
+      - key: TRUST_PROXY_HEADERS
+        value: "true"
       - key: LLM_PROVIDER
         value: none
