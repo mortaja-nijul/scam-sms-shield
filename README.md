@@ -11,7 +11,7 @@ A web app that checks Bangla, English and Banglish (Romanized Bangla) text messa
 [![Live demo](https://img.shields.io/badge/Live_demo-Open_app-E24B4A?style=for-the-badge&logo=vercel&logoColor=white&labelColor=555555)](https://scam-sms-shield.vercel.app)
 [![CI](https://img.shields.io/github/actions/workflow/status/mortaja-nijul/scam-sms-shield/ci.yml?branch=main&style=for-the-badge&label=CI)](https://github.com/mortaja-nijul/scam-sms-shield/actions/workflows/ci.yml)
 [![Coverage](https://img.shields.io/badge/Coverage-92%25-3FB950?style=for-the-badge&labelColor=555555)](.coveragerc)
-[![Tests](https://img.shields.io/badge/Tests-56_backend_·_9_unit_·_33_browser-3FB950?style=for-the-badge&labelColor=555555)](#tests)
+[![Tests](https://img.shields.io/badge/Tests-56_backend_·_11_unit_·_33_browser-3FB950?style=for-the-badge&labelColor=555555)](#tests)
 [![License](https://img.shields.io/badge/License-MIT-17191C?style=for-the-badge&labelColor=555555)](LICENSE)
 
 ![Python](https://img.shields.io/badge/Python-3.12-3776AB?style=for-the-badge&logo=python&logoColor=white)
@@ -289,7 +289,7 @@ The rate limit is kept in memory, so each server process, or each serverless ins
 
 ```bash
 pytest --cov                         # 56 backend tests, fails under 90% coverage (now 92%)
-cd frontend && npm test              # 9 unit tests with Vitest
+cd frontend && npm test              # 11 unit tests with Vitest
 npx playwright install chromium      # once
 npm run test:e2e                     # 33 browser tests on desktop, tablet and phone
 ```

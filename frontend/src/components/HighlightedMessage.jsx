@@ -1,5 +1,18 @@
 import { useApp } from '../context/AppContext'
 
+// The API counts characters the way Python does (one per code point), but a
+// JavaScript string counts an emoji as two. This turns API positions into
+// positions in the JavaScript string.
+export function codePointIndex(text) {
+  const units = [0]
+  let total = 0
+  for (const ch of text) {
+    total += ch.length
+    units.push(total)
+  }
+  return (cp) => units[Math.min(Math.max(cp, 0), units.length - 1)]
+}
+
 // Splits the message into plain text and <mark> pieces using the spans the
 // API returned. Each mark is a button so it works with touch and keyboard.
 export default function HighlightedMessage({ message, highlights, reasons, active, onPick }) {
@@ -7,13 +20,16 @@ export default function HighlightedMessage({ message, highlights, reasons, activ
   const titles = Object.fromEntries(reasons.map((r) => [r.id, r.title[lang]]))
   titles.personal_number = lang === 'bn' ? 'ব্যক্তিগত মোবাইল নম্বর' : 'Personal mobile number'
 
+  const at = codePointIndex(message)
   const pieces = []
   let cursor = 0
   for (const span of [...highlights].sort((a, b) => a.start - b.start)) {
-    if (span.start < cursor) continue
-    if (span.start > cursor) pieces.push({ text: message.slice(cursor, span.start) })
-    pieces.push({ text: message.slice(span.start, span.end), span })
-    cursor = span.end
+    const start = at(span.start)
+    const end = at(span.end)
+    if (start < cursor) continue
+    if (start > cursor) pieces.push({ text: message.slice(cursor, start) })
+    pieces.push({ text: message.slice(start, end), span })
+    cursor = end
   }
   if (cursor < message.length) pieces.push({ text: message.slice(cursor) })
 
