@@ -8,7 +8,7 @@ readme = "README.md"
 requires-python = ">=3.12"
 
 [tool.pytest.ini_options]
-testpaths = ["backend/tests"]
+testpaths = ["backend/tests", "ml/tests"]
 pythonpath = ["backend"]
 addopts = "-q"
 filterwarnings = ["ignore::DeprecationWarning"]
