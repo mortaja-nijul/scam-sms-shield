@@ -14,10 +14,12 @@ test("a saved scan shows up masked in history and on the dashboard, then can be 
   await page.getByRole("button", { name: "Scan message", exact: true }).click();
   await page.getByRole("link", { name: "View history" }).click();
   await expect(page).toHaveURL(/\/history$/);
-  const list = page.getByRole("main");
-  await expect(list.getByText("[phone]").first()).toBeVisible();
-  await expect(list.getByText("01712345678")).toHaveCount(0);
-  await expect(list.getByText("482910")).toHaveCount(0);
+  // Next.js keeps the scan page in the DOM, hidden, after a client-side
+  // navigation, so only visible text counts here.
+  const shown = (text: string) => page.getByText(text).filter({ visible: true });
+  await expect(shown("[phone]").first()).toBeVisible();
+  await expect(shown("01712345678")).toHaveCount(0);
+  await expect(shown("482910")).toHaveCount(0);
 
   await page.goto("/dashboard");
   await expect(page.getByText("Messages analyzed")).toBeVisible();
