@@ -1,0 +1,22 @@
+name: False alarm
+description: The tool flagged a genuine message as suspicious or a scam
+labels: ["detection"]
+body:
+  - type: textarea
+    id: message
+    attributes:
+      label: The message
+      description: Paste the SMS with personal details, numbers and codes removed.
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: sender
+    attributes:
+      label: Who sent it
+      placeholder: "bKash, a bank, a courier, a friend"
+  - type: input
+    id: result
+    attributes:
+      label: What the tool said
+      placeholder: "Suspicious, 48%"
