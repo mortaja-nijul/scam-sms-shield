@@ -19,6 +19,13 @@ async function scanSample(page: Page, label: string, heading: RegExp) {
   await page.waitForTimeout(700); // let the risk meter finish moving
 }
 
+// The scanner scrolls to its result; go back up so a full-page picture
+// does not catch the sticky header half way.
+async function toTop(page: Page) {
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+  await page.waitForTimeout(300);
+}
+
 async function saveSamples(page: Page) {
   await page.goto("/scan");
   await page.getByRole("switch", { name: "Save to my history" }).click();
@@ -45,6 +52,7 @@ test.describe("desktop pictures", () => {
 
     await page.goto("/scan");
     await scanSample(page, "Account block link (English)", /Likely a scam/);
+    await toTop(page);
     await page.screenshot({ path: `${OUT}/desktop-scan-scam-dark.png`, fullPage: true });
 
     await saveSamples(page);
@@ -65,6 +73,7 @@ test.describe("desktop pictures", () => {
     await theme(page, "light");
     await page.goto("/scan");
     await scanSample(page, "Real Nagad money received", /Looks safe/);
+    await toTop(page);
     await page.screenshot({ path: `${OUT}/desktop-scan-safe-light.png`, fullPage: true });
   });
 
