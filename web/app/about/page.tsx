@@ -14,6 +14,7 @@ const STACK = [
   ["API", "FastAPI and Pydantic, with typed responses and Swagger docs"],
   ["Model", "scikit-learn: TF-IDF word and character n-grams with Logistic Regression"],
   ["Rules", "Python patterns for OTP and PIN requests, fees, threats, links and wrong transfers"],
+  ["Database", "SQLAlchemy with SQLite, ready for PostgreSQL through DATABASE_URL"],
   ["Tests", "pytest for the API and model, Vitest for the website"],
 ];
 
@@ -132,8 +133,11 @@ export default function AboutPage() {
           Privacy
         </h2>
         <p className="text-muted mt-3">
-          The text you paste is sent to the API, checked, and then forgotten. The API does not write message
-          text to its logs, and links in a message are never opened.
+          The text you paste is sent to the API and checked. The API does not write message text to its logs,
+          and links in a message are never opened. If you leave &ldquo;Save to my history&rdquo; on, a copy
+          with phone numbers, codes, ids, emails and link paths masked is kept for 30 days under a random id
+          made by your browser. The server stores only a hash of that id. You can delete one scan or all of
+          them on the History page.
         </p>
       </section>
 

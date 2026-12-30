@@ -118,7 +118,7 @@ def test_statistics_for_one_client(client, client_id):
     assert stats["languages"]["bangla"] == 1 and stats["languages"]["english"] == 2
     assert sum(b["count"] for b in stats["risk_distribution"]) == 3
     assert stats["risk_distribution"][0] == {"from": 0, "to": 9, "count": 1}
-    assert {c["id"] for c in stats["categories"]} <= {"otp_theft", "account_threat", "malicious_link", "fake_prize"}
+    assert {c["id"] for c in stats["categories"]} <= {"otp_theft", "account_block", "malicious_link", "fake_prize"}
     assert len(stats["daily"]) == 14 and stats["daily"][-1]["total"] == 3 and stats["daily"][-1]["flagged"] == 2
 
 

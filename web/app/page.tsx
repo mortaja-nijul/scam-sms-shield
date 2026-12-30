@@ -29,7 +29,7 @@ const FEATURES = [
   {
     icon: LockKeyhole,
     title: "Private by design",
-    text: "The text you paste is checked and then forgotten, and the server never writes it to its logs.",
+    text: "Messages are never written to server logs. History is optional and keeps only a masked copy that you can delete.",
   },
   {
     icon: ScanSearch,
