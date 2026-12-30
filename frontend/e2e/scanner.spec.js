@@ -84,6 +84,8 @@ for (const theme of ['dark', 'light']) {
 
 test('safety tips page has no serious accessibility problems', async ({ page }) => {
   await page.goto('/tips')
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+  await page.waitForTimeout(1500) // let the cards finish fading in
   const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze()
   const serious = results.violations.filter((v) => ['serious', 'critical'].includes(v.impact))
   expect(serious.flatMap((v) => v.nodes.map((n) => `${v.id}: ${n.target.join(' ')} (${n.any[0]?.message ?? ''})`))).toEqual([])
