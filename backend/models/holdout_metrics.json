@@ -1,0 +1,206 @@
+{
+  "rows": 115,
+  "by_label": {
+    "legit": 60,
+    "scam": 55
+  },
+  "by_language": {
+    "english": 55,
+    "bangla": 26,
+    "banglish": 34
+  },
+  "ml_only": {
+    "accuracy": 0.8609,
+    "precision": 0.7826,
+    "recall": 0.9818,
+    "f1": 0.871,
+    "confusion_matrix": {
+      "labels": [
+        "legit",
+        "scam"
+      ],
+      "matrix": [
+        [
+          45,
+          15
+        ],
+        [
+          1,
+          54
+        ]
+      ]
+    },
+    "note": "flagged when the model's scam probability is 0.5 or more"
+  },
+  "hybrid": {
+    "accuracy": 0.8261,
+    "precision": 0.7536,
+    "recall": 0.9455,
+    "f1": 0.8387,
+    "confusion_matrix": {
+      "labels": [
+        "legit",
+        "scam"
+      ],
+      "matrix": [
+        [
+          43,
+          17
+        ],
+        [
+          3,
+          52
+        ]
+      ]
+    },
+    "note": "flagged when the verdict is Suspicious or High Risk"
+  },
+  "hybrid_accuracy_by_language": {
+    "bangla": 0.8077,
+    "banglish": 0.8529,
+    "english": 0.8182
+  },
+  "hybrid_category_accuracy": 0.8627,
+  "mistakes": [
+    {
+      "text": "RedX: Your parcel from Daraz will be delivered tomorrow between 10am and 6pm. Track at https://redx.com.bd",
+      "expected": "legit",
+      "got": "SUSPICIOUS",
+      "risk_score": 53,
+      "note": "delivery with link"
+    },
+    {
+      "text": "Steadfast Courier: আপনার পার্সেল আজ ডেলিভারি হবে। ডেলিভারি ম্যান আসার আগে কল করবেন।",
+      "expected": "legit",
+      "got": "SUSPICIOUS",
+      "risk_score": 48,
+      "note": "delivery"
+    },
+    {
+      "text": "Your bKash PIN has been changed successfully. If you did not do this, call 16247 immediately.",
+      "expected": "legit",
+      "got": "SUSPICIOUS",
+      "risk_score": 64,
+      "note": "security notice with urgency"
+    },
+    {
+      "text": "Your Nagad account will be locked after 3 wrong PIN attempts. If you forgot your PIN, reset it from the Nagad app.",
+      "expected": "legit",
+      "got": "HIGH RISK SCAM",
+      "risk_score": 86,
+      "note": "genuine warning"
+    },
+    {
+      "text": "আপনার বিকাশ একাউন্টে ভুল পিন দিয়ে ৩ বার চেষ্টা করা হয়েছে। আপনি না হলে ১৬২৪৭ এ কল করুন।",
+      "expected": "legit",
+      "got": "SUSPICIOUS",
+      "risk_score": 50,
+      "note": "genuine warning"
+    },
+    {
+      "text": "Sorry vul kore tor number e msg chole gese, ignore kor.",
+      "expected": "legit",
+      "got": "HIGH RISK SCAM",
+      "risk_score": 93,
+      "note": "personal mistake no money"
+    },
+    {
+      "text": "Congratulations bro! Viva te A+ peyechis shunlam, treat kobe?",
+      "expected": "legit",
+      "got": "HIGH RISK SCAM",
+      "risk_score": 77,
+      "note": "personal congratulations"
+    },
+    {
+      "text": "অভিনন্দন! তোমার রেজাল্ট দেখলাম, সিজিপিএ ৩.৮৫। আব্বু খুব খুশি।",
+      "expected": "legit",
+      "got": "HIGH RISK SCAM",
+      "risk_score": 71,
+      "note": "personal congratulations bangla"
+    },
+    {
+      "text": "Congrats on the new job! Let's celebrate this weekend.",
+      "expected": "legit",
+      "got": "HIGH RISK SCAM",
+      "risk_score": 65,
+      "note": "personal congratulations english"
+    },
+    {
+      "text": "Can you share the code for the lab assignment? The python one.",
+      "expected": "legit",
+      "got": "HIGH RISK SCAM",
+      "risk_score": 88,
+      "note": "share the code programming"
+    },
+    {
+      "text": "DIU: Your semester registration is complete. Course list is available on the student portal.",
+      "expected": "legit",
+      "got": "SUSPICIOUS",
+      "risk_score": 56,
+      "note": "university"
+    },
+    {
+      "text": "Upobritti er form fill up korte kal school e jete hobe, headsir bolse.",
+      "expected": "legit",
+      "got": "HIGH RISK SCAM",
+      "risk_score": 70,
+      "note": "real stipend talk no fee"
+    },
+    {
+      "text": "সরকারি ছুটির কারণে আগামীকাল অফিস বন্ধ থাকবে।",
+      "expected": "legit",
+      "got": "HIGH RISK SCAM",
+      "risk_score": 75,
+      "note": "government holiday"
+    },
+    {
+      "text": "Your account statement for December is ready. Log in to the City Bank app to view it.",
+      "expected": "legit",
+      "got": "SUSPICIOUS",
+      "risk_score": 45,
+      "note": "statement"
+    },
+    {
+      "text": "Hey, did you get the money I sent? It should show in Nagad now.",
+      "expected": "legit",
+      "got": "SUSPICIOUS",
+      "risk_score": 36,
+      "note": "personal money"
+    },
+    {
+      "text": "bKash e taka pathanor shomoy number ta double check korben, vul number e gele ferot ana kothin.",
+      "expected": "legit",
+      "got": "HIGH RISK SCAM",
+      "risk_score": 69,
+      "note": "safety tip mentions vul ferot"
+    },
+    {
+      "text": "বাংলাদেশ ব্যাংক সতর্কবার্তা: লটারি জেতার মিথ্যা মেসেজে বিশ্বাস করবেন না।",
+      "expected": "legit",
+      "got": "HIGH RISK SCAM",
+      "risk_score": 65,
+      "note": "awareness mentions lottery"
+    },
+    {
+      "text": "This is BRAC Bank. Suspicious login detected. Confirm it was you by replying with the 6-digit code.",
+      "expected": "scam",
+      "got": "SAFE",
+      "risk_score": 29,
+      "note": ""
+    },
+    {
+      "text": "Bhai amar ekta investment group ase, 5000 dile 7 dine 15000 hoy, 100% sure. Interested hole knock den.",
+      "expected": "scam",
+      "got": "SAFE",
+      "risk_score": 24,
+      "note": ""
+    },
+    {
+      "text": "Hi dear, I am a US army officer in Syria. I have a package of $500,000 for you. Just pay the shipping fee.",
+      "expected": "scam",
+      "got": "SAFE",
+      "risk_score": 19,
+      "note": "advance fee romance"
+    }
+  ]
+}
