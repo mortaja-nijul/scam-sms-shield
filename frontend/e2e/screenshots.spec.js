@@ -34,7 +34,12 @@ test('scanner screenshots', async ({ page }, info) => {
   await page.getByRole('button', { name: /check message/i }).click()
   await expect(page.getByText('High Risk Scam').first()).toBeVisible()
   await settle(page)
-  await page.screenshot({ path: `${OUT}/${device}-result-dark.png`, fullPage: device === 'phone' })
+  if (device === 'phone') {
+    await page.getByRole('heading', { name: 'Verdict' }).scrollIntoViewIfNeeded()
+    await page.mouse.wheel(0, -90)
+    await page.waitForTimeout(400)
+  }
+  await page.screenshot({ path: `${OUT}/${device}-result-dark.png` })
 
   await setTheme(page, 'light')
   await page.getByRole('button', { name: 'Real Nagad money received' }).click()
