@@ -167,19 +167,46 @@ def test_too_long_message_rejected(client):
     assert client.post("/api/v1/analyze", json={"message": "a" * 2001}).status_code == 422
 
 
-def test_cors_allows_vercel_and_localhost(client):
-    for origin in ("https://scam-sms-shield.vercel.app", "http://localhost:5173"):
+def test_cors_allows_the_site_its_previews_and_localhost(client):
+    for origin in (
+        "https://scam-sms-shield-v2.vercel.app",
+        "https://scam-sms-shield-v2-git-v2-nijul.vercel.app",
+        "https://scam-sms-shield-v2-a1b2c3d4e-nijul.vercel.app",
+        "http://localhost:3000",
+    ):
         response = client.options(
             "/api/v1/analyze", headers={"Origin": origin, "Access-Control-Request-Method": "POST"}
         )
         assert response.headers.get("access-control-allow-origin") == origin
 
 
-def test_cors_blocks_unknown_origin(client):
-    response = client.options(
-        "/api/v1/analyze", headers={"Origin": "https://evil.example.com", "Access-Control-Request-Method": "POST"}
-    )
-    assert "access-control-allow-origin" not in response.headers
+def test_cors_blocks_unknown_origins(client):
+    for origin in (
+        "https://evil.example.com",
+        "https://evil.vercel.app",  # someone else's Vercel site
+        "https://scam-sms-shield-v2-copy.vercel.app",  # a look-alike outside the team
+        "https://scam-sms-shield-v2.vercel.app.evil.com",
+    ):
+        response = client.options(
+            "/api/v1/analyze", headers={"Origin": origin, "Access-Control-Request-Method": "POST"}
+        )
+        assert "access-control-allow-origin" not in response.headers, origin
+
+
+def test_api_answers_carry_security_headers(client):
+    response = client.get("/api/v1/health")
+    assert response.headers["x-content-type-options"] == "nosniff"
+    assert response.headers["x-frame-options"] == "DENY"
+    assert response.headers["referrer-policy"] == "no-referrer"
+    assert response.headers["cache-control"] == "no-store"
+    assert response.headers["content-security-policy"].startswith("default-src 'none'")
+
+
+def test_docs_page_keeps_working_with_the_headers(client):
+    response = client.get("/docs")
+    assert response.status_code == 200
+    assert response.headers["x-content-type-options"] == "nosniff"
+    assert "content-security-policy" not in response.headers  # the docs page loads its own scripts
 
 
 def test_root_links_to_docs(client):
@@ -244,3 +271,17 @@ def test_access_log_has_no_message_text(client, caplog):
         client.post("/api/v1/analyze", json={"message": secret})
     assert "POST /api/v1/analyze 200" in caplog.text
     assert secret not in caplog.text
+
+
+def test_origin_settings_read_from_the_environment(monkeypatch):
+    from app.core import config
+
+    monkeypatch.setenv("ALLOWED_ORIGIN_REGEX", "")
+    monkeypatch.setenv("TRUST_PROXY_HEADERS", "yes")
+    loaded = config.load_settings()
+    assert loaded.allowed_origin_regex is None and loaded.trust_proxy_headers is True
+
+    monkeypatch.delenv("ALLOWED_ORIGIN_REGEX")
+    monkeypatch.setenv("TRUST_PROXY_HEADERS", "0")
+    loaded = config.load_settings()
+    assert loaded.allowed_origin_regex == config.VERCEL_ORIGIN_REGEX and loaded.trust_proxy_headers is False
