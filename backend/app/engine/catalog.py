@@ -136,3 +136,9 @@ PRIVACY_NOTE = {
     "en": "Your message was analyzed in memory and was not stored on the server.",
     "bn": "আপনার মেসেজটি শুধু মেমোরিতে বিশ্লেষণ করা হয়েছে, সার্ভারে সংরক্ষণ করা হয়নি।",
 }
+
+SAVED_PRIVACY_NOTE = {
+    "en": "A copy with phone numbers, codes, ids and link paths masked was saved to your history. "
+    "You can delete it at any time.",
+    "bn": "ফোন নম্বর, কোড, আইডি ও লিংকের অংশ লুকিয়ে একটি কপি আপনার হিস্ট্রিতে রাখা হয়েছে। যেকোনো সময় মুছে দিতে পারেন।",
+}

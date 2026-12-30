@@ -17,6 +17,11 @@ class AnalyzeRequest(BaseModel):
     message: str = Field(..., min_length=1, max_length=MAX_CHARS, description="The SMS text to check.")
     language: Language = Field("auto", description="Detect the language (auto), or say which one the message is in.")
     use_llm: bool = Field(True, description="Ask the optional LLM layer too, when it is configured.")
+    save: bool = Field(
+        True,
+        description="Save a masked copy and the result to this client's history. Needs the X-Client-Id header; "
+        "without it nothing is saved.",
+    )
 
     model_config = {
         "json_schema_extra": {
@@ -130,3 +135,5 @@ class AnalyzeResponse(BaseModel):
     disclaimer: Bilingual
     engine_version: str
     processing_ms: float
+    saved: bool = Field(False, description="True when a masked copy was saved to history.")
+    scan_id: str | None = Field(None, description="The history id of the saved scan.")
