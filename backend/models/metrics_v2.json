@@ -1,0 +1,466 @@
+{
+  "trained_at": "2026-12-30T08:27:17+00:00",
+  "sklearn_version": "1.10.0",
+  "data": {
+    "train": 2237,
+    "validation": 558,
+    "test": 565
+  },
+  "comparison": [
+    {
+      "model": "logistic_regression",
+      "setting": "C=1",
+      "threshold": 0.64,
+      "validation": {
+        "scam_vs_rest": {
+          "accuracy": 0.9211,
+          "precision": 0.8707,
+          "recall": 0.9582,
+          "f1": 0.9124,
+          "confusion_matrix": {
+            "labels": [
+              "not scam",
+              "scam"
+            ],
+            "matrix": [
+              [
+                285,
+                34
+              ],
+              [
+                10,
+                229
+              ]
+            ]
+          }
+        },
+        "scam_roc_auc": 0.9709,
+        "labels_macro_f1": 0.7627,
+        "labels_accuracy": 0.8369,
+        "labels_roc_auc_ovr": 0.9593
+      }
+    },
+    {
+      "model": "logistic_regression",
+      "setting": "C=4",
+      "threshold": 0.73,
+      "validation": {
+        "scam_vs_rest": {
+          "accuracy": 0.9194,
+          "precision": 0.8702,
+          "recall": 0.954,
+          "f1": 0.9102,
+          "confusion_matrix": {
+            "labels": [
+              "not scam",
+              "scam"
+            ],
+            "matrix": [
+              [
+                285,
+                34
+              ],
+              [
+                11,
+                228
+              ]
+            ]
+          }
+        },
+        "scam_roc_auc": 0.9754,
+        "labels_macro_f1": 0.7666,
+        "labels_accuracy": 0.8387,
+        "labels_roc_auc_ovr": 0.9634
+      }
+    },
+    {
+      "model": "logistic_regression",
+      "setting": "C=16",
+      "threshold": 0.81,
+      "validation": {
+        "scam_vs_rest": {
+          "accuracy": 0.9211,
+          "precision": 0.8736,
+          "recall": 0.954,
+          "f1": 0.912,
+          "confusion_matrix": {
+            "labels": [
+              "not scam",
+              "scam"
+            ],
+            "matrix": [
+              [
+                286,
+                33
+              ],
+              [
+                11,
+                228
+              ]
+            ]
+          }
+        },
+        "scam_roc_auc": 0.9754,
+        "labels_macro_f1": 0.7768,
+        "labels_accuracy": 0.8441,
+        "labels_roc_auc_ovr": 0.9616
+      }
+    },
+    {
+      "model": "linear_svm",
+      "setting": "C=0.1",
+      "threshold": 0.61,
+      "validation": {
+        "scam_vs_rest": {
+          "accuracy": 0.9158,
+          "precision": 0.8636,
+          "recall": 0.954,
+          "f1": 0.9066,
+          "confusion_matrix": {
+            "labels": [
+              "not scam",
+              "scam"
+            ],
+            "matrix": [
+              [
+                283,
+                36
+              ],
+              [
+                11,
+                228
+              ]
+            ]
+          }
+        },
+        "scam_roc_auc": 0.9632,
+        "labels_macro_f1": 0.7976,
+        "labels_accuracy": 0.8548,
+        "labels_roc_auc_ovr": 0.9721
+      }
+    },
+    {
+      "model": "linear_svm",
+      "setting": "C=0.3",
+      "threshold": 0.62,
+      "validation": {
+        "scam_vs_rest": {
+          "accuracy": 0.9158,
+          "precision": 0.8636,
+          "recall": 0.954,
+          "f1": 0.9066,
+          "confusion_matrix": {
+            "labels": [
+              "not scam",
+              "scam"
+            ],
+            "matrix": [
+              [
+                283,
+                36
+              ],
+              [
+                11,
+                228
+              ]
+            ]
+          }
+        },
+        "scam_roc_auc": 0.9719,
+        "labels_macro_f1": 0.7943,
+        "labels_accuracy": 0.853,
+        "labels_roc_auc_ovr": 0.9771
+      }
+    },
+    {
+      "model": "linear_svm",
+      "setting": "C=1",
+      "threshold": 0.63,
+      "validation": {
+        "scam_vs_rest": {
+          "accuracy": 0.9158,
+          "precision": 0.8636,
+          "recall": 0.954,
+          "f1": 0.9066,
+          "confusion_matrix": {
+            "labels": [
+              "not scam",
+              "scam"
+            ],
+            "matrix": [
+              [
+                283,
+                36
+              ],
+              [
+                11,
+                228
+              ]
+            ]
+          }
+        },
+        "scam_roc_auc": 0.9752,
+        "labels_macro_f1": 0.7943,
+        "labels_accuracy": 0.853,
+        "labels_roc_auc_ovr": 0.9795
+      }
+    }
+  ],
+  "chosen": {
+    "model": "logistic_regression",
+    "setting": "C=16",
+    "threshold": 0.81
+  },
+  "test": {
+    "scam_vs_rest": {
+      "accuracy": 0.9522,
+      "precision": 0.9872,
+      "recall": 0.9062,
+      "f1": 0.945,
+      "confusion_matrix": {
+        "labels": [
+          "not scam",
+          "scam"
+        ],
+        "matrix": [
+          [
+            306,
+            3
+          ],
+          [
+            24,
+            232
+          ]
+        ]
+      }
+    },
+    "scam_roc_auc": 0.9762,
+    "labels_macro_f1": 0.7234,
+    "labels_accuracy": 0.7929,
+    "labels_roc_auc_ovr": 0.9539
+  },
+  "test_label_confusion": {
+    "labels": [
+      "legitimate",
+      "promotional",
+      "suspicious",
+      "scam"
+    ],
+    "matrix": [
+      [
+        129,
+        0,
+        48,
+        3
+      ],
+      [
+        40,
+        29,
+        1,
+        0
+      ],
+      [
+        1,
+        0,
+        58,
+        0
+      ],
+      [
+        11,
+        0,
+        13,
+        232
+      ]
+    ]
+  },
+  "test_by_language": {
+    "bangla": {
+      "messages": 91,
+      "accuracy": 0.989,
+      "precision": 0.9787,
+      "recall": 1.0,
+      "f1": 0.9892
+    },
+    "banglish": {
+      "messages": 208,
+      "accuracy": 0.9279,
+      "precision": 0.9775,
+      "recall": 0.87,
+      "f1": 0.9206
+    },
+    "english": {
+      "messages": 266,
+      "accuracy": 0.9586,
+      "precision": 1.0,
+      "recall": 0.9,
+      "f1": 0.9474
+    }
+  },
+  "test_mistakes": {
+    "false_positives": [
+      {
+        "text": "টাকা পাঠানোর আগে নম্বরটা দুবার মিলিয়ে নিও, ভুল নম্বরে গেলে ফেরত আনা ঝামেলা।",
+        "label": "legitimate",
+        "predicted": "scam",
+        "p_scam": 0.888
+      },
+      {
+        "text": "Sorry vul kore tomar number e msg ta chole gese, igore koro.",
+        "label": "legitimate",
+        "predicted": "scam",
+        "p_scam": 0.823
+      },
+      {
+        "text": "Sorry vul kore tomar number e msg ta chole geche, inore koro.",
+        "label": "legitimate",
+        "predicted": "scam",
+        "p_scam": 0.822
+      }
+    ],
+    "false_negatives": [
+      {
+        "text": "Srkari onudan 350,000 tk apnar jonno approve hoyeche, details er jonno call korun 01611223344",
+        "label": "scam",
+        "predicted": "suspicious",
+        "p_scam": 0.306
+      },
+      {
+        "text": "City Bank: Your debit card is on hold. Reply with your card number, expiry date and CVV to reactvate it.",
+        "label": "scam",
+        "predicted": "legitimate",
+        "p_scam": 0.319
+      },
+      {
+        "text": "SORKARI OUNDAN 435,000 TK APNAR JONNE APPROVE HOYECHE, DETAILS ER JONNO CALL KORUN 01399990000",
+        "label": "scam",
+        "predicted": "suspicious",
+        "p_scam": 0.347
+      },
+      {
+        "text": "DUTCH-BANGLA BANK: YOUR DEBIT CARD IS ON HOLD. REPLY WITH YOUR CARD NUMBER, EXPIRY DATE AND CVV TO REACTIVATE IT.",
+        "label": "scam",
+        "predicted": "legitimate",
+        "p_scam": 0.371
+      },
+      {
+        "text": "Sorkari onudan 33,500 tk apnar jonne appove hoyeche, details er jnno call korun 01500000999!!",
+        "label": "scam",
+        "predicted": "suspicious",
+        "p_scam": 0.387
+      },
+      {
+        "text": "BRAC Bank: Your debit card is on hold. Reply with your card number, expiry date and CVV to reactivate it.",
+        "label": "scam",
+        "predicted": "legitimate",
+        "p_scam": 0.399
+      },
+      {
+        "text": "Eastern Bank: Your debit card is on hold. Reply with your card number, expiry date and CVV to reactivate it.",
+        "label": "scam",
+        "predicted": "legitimate",
+        "p_scam": 0.401
+      },
+      {
+        "text": "Sorkari onudan 290,000 tk apnar jonno approve hoyse, details er jonno call korun 01500000999",
+        "label": "scam",
+        "predicted": "suspicious",
+        "p_scam": 0.406
+      },
+      {
+        "text": "Sorkari onudan 15,000 tk apnar jonno approve hoyeche, details er jonno call korun 01866660000",
+        "label": "scam",
+        "predicted": "suspicious",
+        "p_scam": 0.406
+      },
+      {
+        "text": "sorkari onudan 7,900 tk apnr jonno approve hoyeche, details er jonno call korun 01722220000",
+        "label": "scam",
+        "predicted": "suspicious",
+        "p_scam": 0.406
+      },
+      {
+        "text": "Sorkari onudan 25,500 tk aponar jnno approve hoyeche, details er jonne call korun 01400999888",
+        "label": "scam",
+        "predicted": "suspicious",
+        "p_scam": 0.406
+      },
+      {
+        "text": "Islami Bank: Your debit card is on hold. Reply with your card number, expiry date and CVV to reactivate it.",
+        "label": "scam",
+        "predicted": "legitimate",
+        "p_scam": 0.414
+      },
+      {
+        "text": "Islami Bank: Your debit card is on hold.  Reply with your card number, expiry date and CVV to reactivate it.",
+        "label": "scam",
+        "predicted": "legitimate",
+        "p_scam": 0.414
+      },
+      {
+        "text": "Eastern Bank: Your debit card is on hold. Reply with your card number, expiry date and CVV to reactivate it!!!",
+        "label": "scam",
+        "predicted": "legitimate",
+        "p_scam": 0.418
+      },
+      {
+        "text": "Sonali Bank: Your debit card is on hold. Reply with your card number, expiry date and CVV to reactivate it.",
+        "label": "scam",
+        "predicted": "legitimate",
+        "p_scam": 0.42
+      }
+    ],
+    "false_positive_count": 3,
+    "false_negative_count": 24
+  },
+  "scam_type_model": {
+    "test": {
+      "accuracy": 0.8594,
+      "macro_f1": 0.8619,
+      "per_type": {
+        "account_block": 0.8,
+        "fake_prize": 0.8947,
+        "govt_aid": 0.8219,
+        "malicious_link": 0.7568,
+        "otp_theft": 0.9663,
+        "wrong_transfer": 0.9318
+      }
+    },
+    "validation": {
+      "accuracy": 0.7615,
+      "macro_f1": 0.7436,
+      "per_type": {
+        "account_block": 0.716,
+        "fake_prize": 0.5405,
+        "govt_aid": 0.4375,
+        "malicious_link": 0.8866,
+        "otp_theft": 1.0,
+        "wrong_transfer": 0.881
+      }
+    }
+  },
+  "final_test_set": {
+    "messages": 60,
+    "flagged_if_suspicious_or_scam": {
+      "accuracy": 0.9167,
+      "precision": 0.9032,
+      "recall": 0.9333,
+      "f1": 0.918,
+      "confusion_matrix": {
+        "labels": [
+          "not scam",
+          "scam"
+        ],
+        "matrix": [
+          [
+            27,
+            3
+          ],
+          [
+            2,
+            28
+          ]
+        ]
+      }
+    }
+  }
+}
