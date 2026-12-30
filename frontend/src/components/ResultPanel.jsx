@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { motion } from 'motion/react'
 import { ShieldAlert, ShieldCheck, ShieldX, Lock } from 'lucide-react'
-import RiskGauge, { VERDICT_COLORS } from './RiskGauge'
+import RiskGauge, { VERDICT_COLORS, VERDICT_FILLS } from './RiskGauge'
 import HighlightedMessage from './HighlightedMessage'
 import ReasonCard from './ReasonCard'
 import Helplines from './Helplines'
@@ -77,8 +77,8 @@ export default function ResultPanel({ message, result, onReset }) {
             initial={{ scale: 0.4, opacity: 0, rotate: -6 }}
             animate={{ scale: 1, opacity: 1, rotate: 0 }}
             transition={{ type: 'spring', stiffness: 420, damping: 12, delay: 0.55 }}
-            className="mx-auto mt-3 flex w-fit items-center gap-2 rounded-full px-4 py-2 text-lg font-extrabold text-white"
-            style={{ background: color, color: result.verdict === 'SAFE' || result.verdict === 'SUSPICIOUS' ? '#0d1117' : '#fff' }}
+            className="mx-auto mt-3 flex w-fit items-center gap-2 rounded-full px-4 py-2 text-lg font-extrabold"
+            style={VERDICT_FILLS[result.verdict]}
           >
             <Icon size={22} aria-hidden="true" />
             {result.verdict_label[lang]}

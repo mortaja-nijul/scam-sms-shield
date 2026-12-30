@@ -1,6 +1,6 @@
 import { History, Trash2 } from 'lucide-react'
 import { useApp } from '../context/AppContext'
-import { VERDICT_COLORS } from './RiskGauge'
+import { VERDICT_FILLS } from './RiskGauge'
 import { localDigits } from '../lib/i18n'
 
 export default function HistoryPanel({ items, onOpen, onClear }) {
@@ -17,7 +17,7 @@ export default function HistoryPanel({ items, onOpen, onClear }) {
           <button
             type="button"
             onClick={onClear}
-            className="ml-auto flex h-8 items-center gap-1 rounded-md px-2 text-xs text-muted hover:bg-panel-2 hover:text-accent"
+            className="ml-auto flex h-8 items-center gap-1 rounded-md px-2 text-xs text-muted hover:bg-panel-2 hover:text-accent-ink"
           >
             <Trash2 size={13} aria-hidden="true" /> {t.historyClear}
           </button>
@@ -36,7 +36,7 @@ export default function HistoryPanel({ items, onOpen, onClear }) {
               >
                 <span
                   className="mt-0.5 w-11 shrink-0 rounded-md py-1 text-center text-xs font-bold tabular-nums"
-                  style={{ background: VERDICT_COLORS[item.result.verdict], color: item.result.verdict === 'HIGH RISK SCAM' ? '#fff' : '#0d1117' }}
+                  style={VERDICT_FILLS[item.result.verdict]}
                 >
                   {localDigits(item.result.risk_score, lang)}%
                 </span>

@@ -10,7 +10,7 @@ const TONES = {
   safe: 'border-safe/40 bg-safe-soft',
 }
 
-const ICON_TONES = { high: 'text-accent', medium: 'text-warn', low: 'text-muted', safe: 'text-safe' }
+const ICON_TONES = { high: 'text-accent-ink', medium: 'text-warn', low: 'text-muted', safe: 'text-safe' }
 
 const ReasonCard = forwardRef(function ReasonCard({ reason, index, active }, ref) {
   const { lang, t } = useApp()

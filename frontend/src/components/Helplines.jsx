@@ -12,7 +12,7 @@ export default function Helplines({ helplines }) {
             href={`tel:${h.number}`}
             className="flex min-h-11 items-center gap-2.5 rounded-lg border border-line bg-panel-2 px-3 py-2 hover:border-accent"
           >
-            <Phone size={16} className="shrink-0 text-accent" aria-hidden="true" />
+            <Phone size={16} className="shrink-0 text-accent-ink" aria-hidden="true" />
             <span className="min-w-0 leading-tight">
               <span className="block truncate text-sm text-muted">{lang === 'bn' ? h.name_bn : h.name}</span>
               <span className="block text-lg font-bold tabular-nums">{localDigits(h.number, lang)}</span>

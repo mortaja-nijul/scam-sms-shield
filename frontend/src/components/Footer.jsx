@@ -18,7 +18,7 @@ export default function Footer() {
           <span>{t.footerBuilt}</span>
           <a
             href="https://github.com/mortaja-nijul/scam-sms-shield"
-            className="flex items-center gap-1.5 font-medium text-ink hover:text-accent"
+            className="flex items-center gap-1.5 font-medium text-ink hover:text-accent-ink"
           >
             <GithubMark />
             {t.footerSource}
