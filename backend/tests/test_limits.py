@@ -3,7 +3,7 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 
-def make_client(limit: int = 3, max_body: int = 200) -> TestClient:
+def make_client(limit: int = 3, max_body: int = 200, trust_proxy: bool = True) -> TestClient:
     app = FastAPI()
 
     @app.post("/api/v1/analyze")
@@ -14,7 +14,9 @@ def make_client(limit: int = 3, max_body: int = 200) -> TestClient:
     def other(payload: dict) -> dict:
         return {"ok": True}
 
-    app.add_middleware(GuardMiddleware, max_body_bytes=max_body, limiter=SlidingWindowLimiter(limit))
+    app.add_middleware(
+        GuardMiddleware, max_body_bytes=max_body, limiter=SlidingWindowLimiter(limit), trust_proxy=trust_proxy
+    )
     return TestClient(app)
 
 
@@ -49,8 +51,22 @@ def test_api_returns_429_with_retry_after():
 def test_clients_behind_a_proxy_are_counted_apart():
     client = make_client(limit=1)
     assert client.post("/api/v1/analyze", json={}, headers={"x-forwarded-for": "1.1.1.1"}).status_code == 200
-    assert client.post("/api/v1/analyze", json={}, headers={"x-forwarded-for": "2.2.2.2, 10.0.0.1"}).status_code == 200
+    assert client.post("/api/v1/analyze", json={}, headers={"x-forwarded-for": "2.2.2.2"}).status_code == 200
     assert client.post("/api/v1/analyze", json={}, headers={"x-forwarded-for": "1.1.1.1"}).status_code == 429
+
+
+def test_a_made_up_forwarded_for_entry_does_not_reset_the_limit():
+    # The caller can write anything before the address our proxy adds last.
+    client = make_client(limit=1)
+    first = client.post("/api/v1/analyze", json={}, headers={"x-forwarded-for": "5.5.5.5, 1.1.1.1"})
+    second = client.post("/api/v1/analyze", json={}, headers={"x-forwarded-for": "6.6.6.6, 1.1.1.1"})
+    assert first.status_code == 200 and second.status_code == 429
+
+
+def test_proxy_headers_are_ignored_without_a_trusted_proxy():
+    client = make_client(limit=1, trust_proxy=False)
+    assert client.post("/api/v1/analyze", json={}, headers={"x-forwarded-for": "1.1.1.1"}).status_code == 200
+    assert client.post("/api/v1/analyze", json={}, headers={"x-forwarded-for": "2.2.2.2"}).status_code == 429
 
 
 def test_large_body_is_rejected_before_parsing():
@@ -77,3 +93,4 @@ def test_client_ip_prefers_proxy_headers():
     scope = {"headers": [(b"x-real-ip", b"9.9.9.9")], "client": ("127.0.0.1", 1)}
     assert client_ip(scope) == "9.9.9.9"
     assert client_ip({"headers": [], "client": ("127.0.0.1", 1)}) == "127.0.0.1"
+    assert client_ip(scope, trust_proxy=False) == "127.0.0.1"

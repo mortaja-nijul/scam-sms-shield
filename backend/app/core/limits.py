@@ -20,15 +20,23 @@ from starlette.responses import JSONResponse
 from starlette.types import ASGIApp, Receive, Scope, Send
 
 
-def client_ip(scope: Scope) -> str:
-    """The caller's address. Vercel and Render put it in the proxy headers."""
-    headers = {k.decode("latin-1").lower(): v.decode("latin-1") for k, v in scope.get("headers", [])}
-    real = headers.get("x-real-ip", "").strip()
-    if real:
-        return real
-    forwarded = headers.get("x-forwarded-for", "")
-    if forwarded:
-        return forwarded.split(",")[0].strip()
+def client_ip(scope: Scope, trust_proxy: bool = True) -> str:
+    """The caller's address, used only as a rate-limit key.
+
+    Behind a proxy we trust (Vercel, Render) the proxy writes the address it saw.
+    Vercel sends it as X-Real-IP. Otherwise the last X-Forwarded-For entry is the
+    one our own proxy added: the entries before it come from the caller and can
+    be anything, so they are never used. Without a trusted proxy the socket
+    address is the only honest value.
+    """
+    if trust_proxy:
+        headers = {k.decode("latin-1").lower(): v.decode("latin-1") for k, v in scope.get("headers", [])}
+        real = headers.get("x-real-ip", "").strip()
+        if real:
+            return real
+        hops = [hop.strip() for hop in headers.get("x-forwarded-for", "").split(",") if hop.strip()]
+        if hops:
+            return hops[-1]
     client = scope.get("client")
     return client[0] if client else "unknown"
 
@@ -80,8 +88,10 @@ class GuardMiddleware:
         max_body_bytes: int,
         limiter: SlidingWindowLimiter | None,
         limited_paths: tuple[str, ...] = ("/api/v1/analyze",),
+        trust_proxy: bool = True,
     ) -> None:
         self.app = app
+        self.trust_proxy = trust_proxy
         self.max_body_bytes = max_body_bytes
         self.limiter = limiter
         self.limited_paths = limited_paths
@@ -97,7 +107,7 @@ class GuardMiddleware:
             return
 
         if self.limiter is not None and scope["path"] in self.limited_paths:
-            allowed, remaining, retry = self.limiter.check(client_ip(scope))
+            allowed, remaining, retry = self.limiter.check(client_ip(scope, self.trust_proxy))
             if not allowed:
                 response = JSONResponse(
                     {
