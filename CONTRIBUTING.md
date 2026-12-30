@@ -23,9 +23,9 @@ cd frontend && npm ci && npm test
 
 ## Change the detection engine
 
-1. Add training templates in `data/build_dataset.py`, or a rule in `backend/app/engine/rules.py`.
-2. Rebuild and retrain: `python data/build_dataset.py && python train.py`.
-3. Run `pytest --cov` (coverage must stay at 90% or more) and `python evaluate.py holdout`.
+1. Add training templates in `ml/build_dataset.py`, or a rule in `backend/app/engine/rules.py`.
+2. Rebuild and retrain: `python ml/build_dataset.py && python ml/train.py`.
+3. Run `pytest --cov` (coverage must stay at 90% or more) and `python ml/evaluate.py holdout`.
 4. Do not change rules or templates to fix a message in `data/final_test_sms.csv`. That set stays untouched so its score stays honest. Add new hard cases to `data/holdout_sms.csv` instead.
 
 ## Change the website
