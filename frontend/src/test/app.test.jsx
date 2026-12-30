@@ -57,6 +57,15 @@ describe('Scanner', () => {
     expect(await screen.findByRole('alert')).toHaveProperty('textContent', expect.stringContaining('Could not check the message'))
   })
 
+  it('asks the user to wait when the API is busy', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('{}', { status: 429 }))
+    const user = userEvent.setup()
+    renderApp()
+    await user.type(screen.getByLabelText('Message to check'), 'hello')
+    await user.click(screen.getByRole('button', { name: /check message/i }))
+    expect(await screen.findByRole('alert')).toHaveProperty('textContent', expect.stringContaining('wait a moment'))
+  })
+
   it('switches the whole interface to Bangla', async () => {
     const user = userEvent.setup()
     renderApp()

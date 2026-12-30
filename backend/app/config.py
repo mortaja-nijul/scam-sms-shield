@@ -36,6 +36,8 @@ class Settings:
     openai_api_key: str = ""
     anthropic_api_key: str = ""
     max_message_chars: int = 2000
+    max_body_bytes: int = 16_384
+    rate_limit_per_minute: int = 30
 
 
 def load_settings() -> Settings:
@@ -47,6 +49,7 @@ def load_settings() -> Settings:
         gemini_api_key=os.getenv("GEMINI_API_KEY", ""),
         openai_api_key=os.getenv("OPENAI_API_KEY", ""),
         anthropic_api_key=os.getenv("ANTHROPIC_API_KEY", ""),
+        rate_limit_per_minute=int(os.getenv("RATE_LIMIT_PER_MINUTE") or 30),
     )
 
 

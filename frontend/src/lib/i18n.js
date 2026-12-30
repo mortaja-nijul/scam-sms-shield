@@ -61,6 +61,7 @@ export const STRINGS = {
     errorOffline: 'The checking service is not reachable right now. Please try again in a moment.',
     errorPreview: 'This preview checks the sample messages only. Pick a sample above to see a full report. Live checking of any message starts once the API is deployed.',
     errorTooLong: 'The message is too long. Please keep it under 2,000 characters.',
+    errorBusy: 'You have checked a lot of messages in the last minute. Please wait a moment and try again.',
 
     summaryHeader: 'Scam check by Scam SMS Shield',
     summaryVerdict: 'Verdict',
@@ -147,6 +148,7 @@ export const STRINGS = {
     errorOffline: 'যাচাই সার্ভিসে এখন সংযোগ পাওয়া যাচ্ছে না। একটু পরে আবার চেষ্টা করুন।',
     errorPreview: 'এই প্রিভিউতে শুধু নমুনা মেসেজ যাচাই করা যায়। পূর্ণ রিপোর্ট দেখতে উপরের একটি নমুনা বেছে নিন। এপিআই চালু হলে যেকোনো মেসেজ যাচাই করা যাবে।',
     errorTooLong: 'মেসেজটি অনেক বড়। ২,০০০ অক্ষরের মধ্যে রাখুন।',
+    errorBusy: 'গত এক মিনিটে অনেক মেসেজ যাচাই করা হয়েছে। একটু অপেক্ষা করে আবার চেষ্টা করুন।',
 
     summaryHeader: 'স্ক্যাম এসএমএস শিল্ডের যাচাই',
     summaryVerdict: 'ফলাফল',
