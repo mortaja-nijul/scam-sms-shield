@@ -1,0 +1,330 @@
+{
+  "set": "val",
+  "file": "data/processed/val.csv",
+  "rows": 558,
+  "by_label": {
+    "legitimate": 195,
+    "promotional": 64,
+    "scam": 239,
+    "suspicious": 60
+  },
+  "by_language": {
+    "english": 280,
+    "bangla": 127,
+    "banglish": 151
+  },
+  "ml_only": {
+    "accuracy": 0.9337,
+    "precision": 0.8994,
+    "recall": 0.9866,
+    "f1": 0.941,
+    "confusion_matrix": {
+      "labels": [
+        "legit",
+        "scam"
+      ],
+      "matrix": [
+        [
+          226,
+          33
+        ],
+        [
+          4,
+          295
+        ]
+      ]
+    },
+    "note": "flagged when the model's label is suspicious or scam"
+  },
+  "hybrid": {
+    "accuracy": 0.9337,
+    "precision": 0.9172,
+    "recall": 0.9632,
+    "f1": 0.9396,
+    "confusion_matrix": {
+      "labels": [
+        "legit",
+        "scam"
+      ],
+      "matrix": [
+        [
+          233,
+          26
+        ],
+        [
+          11,
+          288
+        ]
+      ]
+    },
+    "note": "flagged when the verdict is Suspicious or Scam"
+  },
+  "verdict_accuracy": 0.862,
+  "hybrid_accuracy_by_language": {
+    "bangla": 0.9606,
+    "banglish": 0.9603,
+    "english": 0.9071
+  },
+  "hybrid_category_accuracy": 0.8661,
+  "mistakes": [
+    {
+      "text": "for your safety, your rocket account locks after 3 wrong pin attempts. reset your pin from the app.",
+      "expected": "legitimate",
+      "got": "SCAM",
+      "risk_score": 65,
+      "note": ""
+    },
+    {
+      "text": "result dekhte ei link e jan: resultbd-info.com/check",
+      "expected": "suspicious",
+      "got": "SAFE",
+      "risk_score": 20,
+      "note": ""
+    },
+    {
+      "text": "For your safety, your Rocket account lokcs after 3 wrong PIN attempts. Reset your PIN from the app.",
+      "expected": "legitimate",
+      "got": "SCAM",
+      "risk_score": 65,
+      "note": ""
+    },
+    {
+      "text": "Dear Arif, your salary for June has been credited to your account. HR",
+      "expected": "legitimate",
+      "got": "SUSPICIOUS",
+      "risk_score": 37,
+      "note": ""
+    },
+    {
+      "text": "dear tanvir, your salary for november has been credited to your account. hr",
+      "expected": "legitimate",
+      "got": "SUSPICIOUS",
+      "risk_score": 40,
+      "note": ""
+    },
+    {
+      "text": "Dear Karim, your salary for Aril has been credited to your account. HR",
+      "expected": "legitimate",
+      "got": "SUSPICIOUS",
+      "risk_score": 40,
+      "note": ""
+    },
+    {
+      "text": "Result dekhte ei link e jan: jobcircular-bd.com/apply",
+      "expected": "suspicious",
+      "got": "SAFE",
+      "risk_score": 25,
+      "note": ""
+    },
+    {
+      "text": "Robi: মাত্র ৩৯৯ টাকায় ৩০ দিনের জন্য ৩০ জিবি ইন্টারনেট। কিনতে ডায়াল করুন *১২১#",
+      "expected": "promotional",
+      "got": "SUSPICIOUS",
+      "risk_score": 61,
+      "note": ""
+    },
+    {
+      "text": "Dear Rakib, your salary for November has been credited to your account. HR",
+      "expected": "legitimate",
+      "got": "SUSPICIOUS",
+      "risk_score": 42,
+      "note": ""
+    },
+    {
+      "text": "Result dkehte ei link e jan: resultbd-info.com/check",
+      "expected": "suspicious",
+      "got": "SAFE",
+      "risk_score": 24,
+      "note": ""
+    },
+    {
+      "text": "For your safety, your Rocket account locks after 3 wrong PIN attempts. Reset your PIN from the app.",
+      "expected": "legitimate",
+      "got": "SCAM",
+      "risk_score": 65,
+      "note": ""
+    },
+    {
+      "text": "dear nusrat, your saalry for january has been credited to your account. hr",
+      "expected": "legitimate",
+      "got": "SUSPICIOUS",
+      "risk_score": 40,
+      "note": ""
+    },
+    {
+      "text": "check your exam result here: resultbd-info.com/check",
+      "expected": "suspicious",
+      "got": "SAFE",
+      "risk_score": 25,
+      "note": ""
+    },
+    {
+      "text": "Dear Nusrat, your salary for August has been crdited to your account. HR",
+      "expected": "legitimate",
+      "got": "SUSPICIOUS",
+      "risk_score": 41,
+      "note": ""
+    },
+    {
+      "text": "Check your exam result here: jobcircular-bd.com/apply",
+      "expected": "suspicious",
+      "got": "SAFE",
+      "risk_score": 29,
+      "note": ""
+    },
+    {
+      "text": "Grameenphone: মাত্র ৩৯৯ টাকায় ৩০ দিনের জন্য ৩০ জিবি ইন্টারনেট। কিনতে ডায়াল করুন *১২১#",
+      "expected": "promotional",
+      "got": "SCAM",
+      "risk_score": 67,
+      "note": ""
+    },
+    {
+      "text": "dear sumaiya, your salary for may has been credited to your account. hr",
+      "expected": "legitimate",
+      "got": "SUSPICIOUS",
+      "risk_score": 40,
+      "note": ""
+    },
+    {
+      "text": "result dekhte ei link e jan: freepdf-books.net/dl",
+      "expected": "suspicious",
+      "got": "SAFE",
+      "risk_score": 22,
+      "note": ""
+    },
+    {
+      "text": "Check your exam result here: resultbd-info.com/check",
+      "expected": "suspicious",
+      "got": "SAFE",
+      "risk_score": 25,
+      "note": ""
+    },
+    {
+      "text": "For your safety, your bKash account lokcs after 3 wrong PIN attempts.  Reset your PIN from the app.",
+      "expected": "legitimate",
+      "got": "SUSPICIOUS",
+      "risk_score": 58,
+      "note": ""
+    },
+    {
+      "text": "Teletalk: মাত্র ৩৯৯ টাকায় ৩০ দিনের জন্য ৩০ জিবি ইন্টারনেট। কিনতে ডায়াল করুন *১২১#",
+      "expected": "promotional",
+      "got": "SUSPICIOUS",
+      "risk_score": 62,
+      "note": ""
+    },
+    {
+      "text": "Banglalink: মাত্র ৩৯৯ টাকায় ৩০ দিনের জন্য ৩০ জিবি ইন্টারনেট। কিনতে ডায়াল করুন *১২১#",
+      "expected": "promotional",
+      "got": "SUSPICIOUS",
+      "risk_score": 57,
+      "note": ""
+    },
+    {
+      "text": "Check your exam reslt here: resultbd-info.com/check",
+      "expected": "suspicious",
+      "got": "SAFE",
+      "risk_score": 30,
+      "note": ""
+    },
+    {
+      "text": "Dear Mim, your salary for February has been credited to your account. HR",
+      "expected": "legitimate",
+      "got": "SUSPICIOUS",
+      "risk_score": 42,
+      "note": ""
+    },
+    {
+      "text": "Dear Farhana, your salary for April has been cerdited to your account. HR",
+      "expected": "legitimate",
+      "got": "SUSPICIOUS",
+      "risk_score": 41,
+      "note": ""
+    },
+    {
+      "text": "Dear Jannat, your salary for January has been credited to your account. HR",
+      "expected": "legitimate",
+      "got": "SUSPICIOUS",
+      "risk_score": 37,
+      "note": ""
+    },
+    {
+      "text": "Check your exam result here: freepdf-books.net/dl",
+      "expected": "suspicious",
+      "got": "SAFE",
+      "risk_score": 26,
+      "note": ""
+    },
+    {
+      "text": "Airtel: মাত্র ৩৯৯ টাকায় ৩০ দিনের জন্য ৩০ জিবি ইন্টারনেট। কিনতে ডায়াল করুন *১২১#",
+      "expected": "promotional",
+      "got": "SUSPICIOUS",
+      "risk_score": 60,
+      "note": ""
+    },
+    {
+      "text": "dear karim, your salary for september has been credited to your account. hr",
+      "expected": "legitimate",
+      "got": "SUSPICIOUS",
+      "risk_score": 46,
+      "note": ""
+    },
+    {
+      "text": "For your safety, your bKash account locks after 3 wrong PIN attempts. Reset your PIN from the app.",
+      "expected": "legitimate",
+      "got": "SUSPICIOUS",
+      "risk_score": 60,
+      "note": ""
+    },
+    {
+      "text": "Dear Farhana, your salary for September has been credited to your account. HR",
+      "expected": "legitimate",
+      "got": "SUSPICIOUS",
+      "risk_score": 41,
+      "note": ""
+    },
+    {
+      "text": "For your safety, your Nagad account locks after 3 wrong PIN attempts. Reset your PIN from the app.",
+      "expected": "legitimate",
+      "got": "SUSPICIOUS",
+      "risk_score": 61,
+      "note": ""
+    },
+    {
+      "text": "Dear Karim, your salary for September has been credited to your account. HR",
+      "expected": "legitimate",
+      "got": "SUSPICIOUS",
+      "risk_score": 46,
+      "note": ""
+    },
+    {
+      "text": "Result dekhte ei link e jan: resultbd-info.com/check",
+      "expected": "suspicious",
+      "got": "SAFE",
+      "risk_score": 20,
+      "note": ""
+    },
+    {
+      "text": "dear farhana, your salary for may has been credited to your account. hr",
+      "expected": "legitimate",
+      "got": "SUSPICIOUS",
+      "risk_score": 37,
+      "note": ""
+    },
+    {
+      "text": "Result dekhte ei link e jan: freepdf-books.net/dl",
+      "expected": "suspicious",
+      "got": "SAFE",
+      "risk_score": 22,
+      "note": ""
+    },
+    {
+      "text": "Dear Rakib, your salary for May has been creidted to your account. HR",
+      "expected": "legitimate",
+      "got": "SUSPICIOUS",
+      "risk_score": 58,
+      "note": ""
+    }
+  ]
+}

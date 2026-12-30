@@ -1,0 +1,344 @@
+{
+  "set": "test",
+  "file": "data/processed/test.csv",
+  "rows": 565,
+  "by_label": {
+    "promotional": 70,
+    "legitimate": 180,
+    "scam": 256,
+    "suspicious": 59
+  },
+  "by_language": {
+    "banglish": 208,
+    "bangla": 91,
+    "english": 266
+  },
+  "ml_only": {
+    "accuracy": 0.8867,
+    "precision": 0.8535,
+    "recall": 0.9619,
+    "f1": 0.9045,
+    "confusion_matrix": {
+      "labels": [
+        "legit",
+        "scam"
+      ],
+      "matrix": [
+        [
+          198,
+          52
+        ],
+        [
+          12,
+          303
+        ]
+      ]
+    },
+    "note": "flagged when the model's label is suspicious or scam"
+  },
+  "hybrid": {
+    "accuracy": 0.931,
+    "precision": 0.9367,
+    "recall": 0.9397,
+    "f1": 0.9382,
+    "confusion_matrix": {
+      "labels": [
+        "legit",
+        "scam"
+      ],
+      "matrix": [
+        [
+          230,
+          20
+        ],
+        [
+          19,
+          296
+        ]
+      ]
+    },
+    "note": "flagged when the verdict is Suspicious or Scam"
+  },
+  "verdict_accuracy": 0.8867,
+  "hybrid_accuracy_by_language": {
+    "bangla": 0.989,
+    "banglish": 0.851,
+    "english": 0.9737
+  },
+  "hybrid_category_accuracy": 0.8711,
+  "mistakes": [
+    {
+      "text": "Check the number twice before sending money on bKash. Wrong number transfers are hard to get back.",
+      "expected": "legitimate",
+      "got": "SUSPICIOUS",
+      "risk_score": 43,
+      "note": ""
+    },
+    {
+      "text": "hi, apni ki jannat? farmgate er program e dekha hoyechilo, whatsapp e add koren.",
+      "expected": "suspicious",
+      "got": "SAFE",
+      "risk_score": 8,
+      "note": ""
+    },
+    {
+      "text": "Sorry vul kre tomar number e msg ta chole geche, ignore koro.",
+      "expected": "legitimate",
+      "got": "SUSPICIOUS",
+      "risk_score": 55,
+      "note": ""
+    },
+    {
+      "text": "Sorry vul kore tomar number e msg ta chole geche, inore koro.",
+      "expected": "legitimate",
+      "got": "SCAM",
+      "risk_score": 72,
+      "note": ""
+    },
+    {
+      "text": "sorry vul kore tomar number e msg ta chole geche, ignore koro.",
+      "expected": "legitimate",
+      "got": "SUSPICIOUS",
+      "risk_score": 62,
+      "note": ""
+    },
+    {
+      "text": "Srory vul kore tomar number e msg ta chole gese, ignore koro.",
+      "expected": "legitimate",
+      "got": "SUSPICIOUS",
+      "risk_score": 62,
+      "note": ""
+    },
+    {
+      "text": "hi, apni ki karim? gulshan er program e dekha hoyechilo, whatsapp e add koren.",
+      "expected": "suspicious",
+      "got": "SAFE",
+      "risk_score": 8,
+      "note": ""
+    },
+    {
+      "text": "Hi, apni ki Rahim? Mohakhali er program e dekha hoyechilo, whatsapp e add kren.",
+      "expected": "suspicious",
+      "got": "SAFE",
+      "risk_score": 8,
+      "note": ""
+    },
+    {
+      "text": "Sorry vul kore tomar number e msg ta chole gese, ignore koro.",
+      "expected": "legitimate",
+      "got": "SUSPICIOUS",
+      "risk_score": 62,
+      "note": ""
+    },
+    {
+      "text": "hi, apni ki arif? dhanmondi er program e dekha hoyechilo, whatsapp e add koren.",
+      "expected": "suspicious",
+      "got": "SAFE",
+      "risk_score": 9,
+      "note": ""
+    },
+    {
+      "text": "Hi, apni ki Arif? Ashulia er program e dekha hoyechilo, whatsapp e add koren.",
+      "expected": "suspicious",
+      "got": "SAFE",
+      "risk_score": 8,
+      "note": ""
+    },
+    {
+      "text": "Hi, apni ki Farhana? Mirpur er program e dekha hoyechilo, whatsapp e add kren.",
+      "expected": "suspicious",
+      "got": "SAFE",
+      "risk_score": 8,
+      "note": ""
+    },
+    {
+      "text": "Hi, apni ki Mim? Dhanmondi er program e dekha hoyechilo, whatsapp e add koren.",
+      "expected": "suspicious",
+      "got": "SAFE",
+      "risk_score": 10,
+      "note": ""
+    },
+    {
+      "text": "Hi, apni ki Rahim? Ashulia er program e dekha hoyechilo, whatsapp e add koren.",
+      "expected": "suspicious",
+      "got": "SAFE",
+      "risk_score": 8,
+      "note": ""
+    },
+    {
+      "text": "Hi, apni ki Mim? Farmgate er program e dekha hoyechilo, whatsapp e add kren.",
+      "expected": "suspicious",
+      "got": "SAFE",
+      "risk_score": 10,
+      "note": ""
+    },
+    {
+      "text": "Check the number twcie before sending money on bKash. Wrong number transfers are hard to get back.",
+      "expected": "legitimate",
+      "got": "SUSPICIOUS",
+      "risk_score": 43,
+      "note": ""
+    },
+    {
+      "text": "check the number twice before sending money on bkash. wrong number transfers are hard to get back.",
+      "expected": "legitimate",
+      "got": "SUSPICIOUS",
+      "risk_score": 43,
+      "note": ""
+    },
+    {
+      "text": "Hi, apni ki Rahim? Gulshan er program e dekha hoyechilo, whatsapp e add koren.",
+      "expected": "suspicious",
+      "got": "SAFE",
+      "risk_score": 7,
+      "note": ""
+    },
+    {
+      "text": "Sorry vul koira tomar number e msg ta cohle geche, ignore koro.",
+      "expected": "legitimate",
+      "got": "SUSPICIOUS",
+      "risk_score": 41,
+      "note": ""
+    },
+    {
+      "text": "Hi, apni ki Arif? Banani er program e dekha hoyechilo, whatsapp e add koren.",
+      "expected": "suspicious",
+      "got": "SAFE",
+      "risk_score": 9,
+      "note": ""
+    },
+    {
+      "text": "Hi, apni ki Sumaiya? Ashulia er program e dekha hoyechilo, whatsapp e add koren.",
+      "expected": "suspicious",
+      "got": "SAFE",
+      "risk_score": 9,
+      "note": ""
+    },
+    {
+      "text": "Hi, apni ki Rahim? Mirpur er program e dekha hoyechilo, whatspp e add kren.",
+      "expected": "suspicious",
+      "got": "SAFE",
+      "risk_score": 8,
+      "note": ""
+    },
+    {
+      "text": "Read the full story befroe it gets deleted: resultbd-info.com/check",
+      "expected": "suspicious",
+      "got": "SAFE",
+      "risk_score": 34,
+      "note": ""
+    },
+    {
+      "text": "Sorry vul kore tomar number e msg ta chole gese, igore koro.",
+      "expected": "legitimate",
+      "got": "SCAM",
+      "risk_score": 72,
+      "note": ""
+    },
+    {
+      "text": "Sorry vul kore tomar nubmer e msg ta chole gese, ignore koro.",
+      "expected": "legitimate",
+      "got": "SUSPICIOUS",
+      "risk_score": 55,
+      "note": ""
+    },
+    {
+      "text": "Sorry vul kore tomar number e msg ta chole gece, ignore koro.",
+      "expected": "legitimate",
+      "got": "SUSPICIOUS",
+      "risk_score": 62,
+      "note": ""
+    },
+    {
+      "text": "Hi, apni ki Jannat? Banani er program e dekha hoyechilo, whatsapp e add koren.",
+      "expected": "suspicious",
+      "got": "SAFE",
+      "risk_score": 8,
+      "note": ""
+    },
+    {
+      "text": "Check the number twice before sending money on bKash.  Wrong number transfers are hard to get back.",
+      "expected": "legitimate",
+      "got": "SUSPICIOUS",
+      "risk_score": 43,
+      "note": ""
+    },
+    {
+      "text": "Sorry vul kore tomar nambar e msg ta chole geche, ignore koro.",
+      "expected": "legitimate",
+      "got": "SUSPICIOUS",
+      "risk_score": 62,
+      "note": ""
+    },
+    {
+      "text": "hi, apni ki rakib? mirpur er program e dekha hoyechilo, whatsapp e add koren.",
+      "expected": "suspicious",
+      "got": "SAFE",
+      "risk_score": 8,
+      "note": ""
+    },
+    {
+      "text": "Hi, apni ki Jannat? Ashulia er program e dekha hoyechilo, whatsapp e add koren.",
+      "expected": "suspicious",
+      "got": "SAFE",
+      "risk_score": 7,
+      "note": ""
+    },
+    {
+      "text": "Check the number tice before sending money on bKash. Wrong number transfers are hard to get back.",
+      "expected": "legitimate",
+      "got": "SUSPICIOUS",
+      "risk_score": 42,
+      "note": ""
+    },
+    {
+      "text": "টাকা পাঠানোর আগে নম্বরটা দুবার মিলিয়ে নিও, ভুল নম্বরে গেলে ফেরত আনা ঝামেলা।",
+      "expected": "legitimate",
+      "got": "SCAM",
+      "risk_score": 89,
+      "note": ""
+    },
+    {
+      "text": "sorry vul kre tomar number e msg ta chole gese, ignore koro.",
+      "expected": "legitimate",
+      "got": "SUSPICIOUS",
+      "risk_score": 55,
+      "note": ""
+    },
+    {
+      "text": "Read the full story beofre it gets deleted: resultbd-info.com/check",
+      "expected": "suspicious",
+      "got": "SAFE",
+      "risk_score": 34,
+      "note": ""
+    },
+    {
+      "text": "Sorry vul kore tomar number e msg ta chole geche, ignore koro.",
+      "expected": "legitimate",
+      "got": "SUSPICIOUS",
+      "risk_score": 62,
+      "note": ""
+    },
+    {
+      "text": "Hi, apni ki Jannat? Farmgate er program e dekha hoyechilo, whatsapp e add koren.",
+      "expected": "suspicious",
+      "got": "SAFE",
+      "risk_score": 8,
+      "note": ""
+    },
+    {
+      "text": "Sorry vul kore tomar nmbr e msg ta chole geche, ignroe koro.",
+      "expected": "legitimate",
+      "got": "SUSPICIOUS",
+      "risk_score": 62,
+      "note": ""
+    },
+    {
+      "text": "sorry vul kore tomar num e msg ta chole geche, ignore koro.",
+      "expected": "legitimate",
+      "got": "SUSPICIOUS",
+      "risk_score": 54,
+      "note": ""
+    }
+  ]
+}
