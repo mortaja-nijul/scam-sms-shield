@@ -1,0 +1,33 @@
+name: Missed scam
+description: The tool called a scam message safe, or gave it a low score
+labels: ["detection"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks! Before you paste, replace real phone numbers with `01700000000`, remove names and account numbers, and never paste your own OTP or PIN.
+  - type: textarea
+    id: message
+    attributes:
+      label: The message
+      description: Paste the SMS with personal details removed.
+      render: text
+    validations:
+      required: true
+  - type: dropdown
+    id: language
+    attributes:
+      label: Language
+      options: [Bangla, English, Banglish, Mixed]
+    validations:
+      required: true
+  - type: input
+    id: result
+    attributes:
+      label: What the tool said
+      placeholder: "Safe, 12%"
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything else
+      description: Where it came from (SMS, WhatsApp, Messenger) or what the scammer asked for.
