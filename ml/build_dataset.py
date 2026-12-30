@@ -23,8 +23,14 @@ from pathlib import Path
 SEED = 2026
 OUT_PATH = Path(__file__).resolve().parents[1] / "data" / "sms_dataset.csv"
 
-SCAM_ROWS_PER_CATEGORY = 260
-LEGIT_ROWS = 1560
+SCAM_ROWS_PER_CATEGORY = 240
+SUSPICIOUS_ROWS = 360
+PROMOTIONAL_ROWS = 360
+LEGIT_ROWS = 1200
+
+# Each message gets one of four labels. "category" keeps the scam type for
+# scam rows and repeats the label for the others.
+NON_SCAM = ("suspicious", "promotional", "legitimate")
 
 # ---------------------------------------------------------------------------
 # Slot values
@@ -534,6 +540,50 @@ TEMPLATES: dict[str, list[tuple[str, str]]] = {
         ("banglish", "Boyosko vatar list e apnar nam esheche. Olpo processing fee diye confirm korte call korun {num}"),
         ("banglish", "Bidhoba vata ar protibondhi vatar taka pete ajker moddhe {fee} tk pathan {num} e."),
     ],
+    "suspicious": [
+        ("english", "Hello, we tried to reach you about your parcel. Please call back on {num} as soon as possible."),
+        ("english", "Your number has been selected for a short survey with a reward. Reply YES to take part."),
+        ("english", "Instant loan up to Tk {amount} without documents. WhatsApp {num} for details."),
+        ("english", "Hi, is this {name}? We met at the {place} event, add me on WhatsApp please."),
+        ("english", "Check your exam result here: {url}"),
+        ("english", "Dear user, unusual login on your account. Review it at {url}"),
+        ("english", "Join our free signals group and learn how to trade crypto. Contact {num}."),
+        ("english", "Part time work available for students. Message {num} on Telegram."),
+        ("english", "Your SIM card offer is waiting. Call {num} to activate the special package."),
+        ("bangla", "আপনার পার্সেল নিয়ে কথা বলতে চাই। দয়া করে এই নম্বরে ফোন করুন {num}"),
+        ("bangla", "কোনো কাগজ ছাড়াই {bn_amount} টাকা পর্যন্ত ঋণ। বিস্তারিত জানতে হোয়াটসঅ্যাপ করুন {num}"),
+        ("bangla", "আপনার পরীক্ষার ফলাফল দেখতে এই লিংকে যান {url}"),
+        ("bangla", "শিক্ষার্থীদের জন্য পার্ট টাইম কাজ। টেলিগ্রামে যোগাযোগ করুন {num}"),
+        ("bangla", "আপনার একাউন্টে অস্বাভাবিক লগইন হয়েছে। দেখতে এই লিংকে যান {url}"),
+        ("banglish", "Apnar parcel niye kotha bolte chai, ei number e call back korun {num}"),
+        ("banglish", "Kono kagoj chara {amount} tk porjonto loan, whatsapp korun {num}"),
+        ("banglish", "Hi, apni ki {name}? {place} er program e dekha hoyechilo, whatsapp e add koren."),
+        ("banglish", "Result dekhte ei link e jan: {url}"),
+        ("banglish", "Student der jonno part time kaj ache, telegram e msg din {num}"),
+        ("banglish", "Free crypto signal group e join korun, details er jonno {num} e knock din."),
+    ],
+    "promotional": [
+        (
+            "english",
+            "Get up to Tk {small} cashback on bKash payment at {merchant} this week. T&C apply. Details: {official_url}",
+        ),
+        ("english", "Enjoy 5% cashback on mobile recharge with Nagad till 31 Dec. Dial *167# for details."),
+        ("english", "{telco}: Get 30GB internet for 30 days at Tk 399. Dial *121# or use the app to buy."),
+        ("english", "{merchant} winter sale: up to 50% off on selected items till {date}. Shop in the app."),
+        ("english", "{bank}: Enjoy 15% discount at partner restaurants with your credit card this month. T&C apply."),
+        ("english", "Pay your electricity bill with Rocket and get Tk 20 cashback. Offer valid till {date}."),
+        ("english", "New on {merchant}: free delivery on orders above Tk 499 this weekend."),
+        ("english", "{telco} Eid offer: 100 minutes to any number at Tk 98. Dial *123*98#."),
+        ("bangla", "এই সপ্তাহে {merchant} এ বিকাশ পেমেন্টে {bn_small} টাকা পর্যন্ত ক্যাশব্যাক। বিস্তারিত: {official_url}"),
+        ("bangla", "{telco}: মাত্র ৩৯৯ টাকায় ৩০ দিনের জন্য ৩০ জিবি ইন্টারনেট। কিনতে ডায়াল করুন *১২১#"),
+        ("bangla", "{merchant} শীতকালীন সেল: নির্বাচিত পণ্যে ৫০% পর্যন্ত ছাড়, চলবে {bn_date} পর্যন্ত।"),
+        ("bangla", "নগদে মোবাইল রিচার্জে ৫% ক্যাশব্যাক, অফার চলবে মাস শেষ পর্যন্ত। বিস্তারিত অ্যাপে।"),
+        ("bangla", "{bn_bank}: ক্রেডিট কার্ডে পার্টনার রেস্টুরেন্টে ১৫% ছাড়। শর্ত প্রযোজ্য।"),
+        ("banglish", "{merchant} e winter sale cholche, 50% porjonto chhar, app e dekhun."),
+        ("banglish", "{telco} offer: 399 tk te 30 GB internet 30 din, *121# dial korun."),
+        ("banglish", "bKash diye {merchant} e payment korle {small} tk porjonto cashback, offer ei shoptaho."),
+        ("banglish", "Rocket e bidyut bill dile 20 tk cashback, offer {date} porjonto."),
+    ],
     "legitimate": [
         (
             "english",
@@ -658,12 +708,7 @@ TEMPLATES: dict[str, list[tuple[str, str]]] = {
         ),
         ("english", "Use {code} as your {merchant} login code. Do not share this code with anyone."),
         ("english", "{code} is your verification code. It expires in 5 minutes."),
-        # Service and promo messages
-        (
-            "english",
-            "Get up to Tk {small} cashback on bKash payment at {merchant} this week. T&C apply. Details: {official_url}",
-        ),
-        ("english", "Enjoy 5% cashback on mobile recharge with Nagad till 31 Dec. Dial *167# for details."),
+        # Service messages
         ("english", "Your bill of Tk {small} is due on {date}. Please pay through the app or any service point."),
         ("english", "Your {merchant} order #{trx_num} is on the way. The rider will arrive in about 20 minutes."),
         (
@@ -694,7 +739,6 @@ TEMPLATES: dict[str, list[tuple[str, str]]] = {
         ("bangla", "প্রিয় গ্রাহক, আপনার হিসাব XXXX{last4} এ {bn_amount} টাকা জমা হয়েছে। {bn_bank}"),
         ("bangla", "আপনার বিদ্যুৎ বিল {bn_small} টাকা, শেষ তারিখ {bn_date}। অ্যাপ থেকে সহজেই পরিশোধ করুন।"),
         ("bangla", "বাংলাদেশ ব্যাংক: কারো সাথে আপনার পিন বা ওটিপি শেয়ার করবেন না। প্রতারণা থেকে সাবধান থাকুন।"),
-        ("bangla", "এই সপ্তাহে {merchant} এ বিকাশ পেমেন্টে {bn_small} টাকা পর্যন্ত ক্যাশব্যাক। বিস্তারিত: {official_url}"),
         ("bangla", "কাল সকালে ক্লাস আছে, সময়মতো চলে আসিস।"),
         ("bangla", "আম্মু, আমি ঠিকমতো পৌঁছে গেছি। চিন্তা করো না।"),
         ("bangla", "ভাইয়া, বিকেলে বাসায় আসবে? আব্বু ডেকেছে।"),
@@ -803,7 +847,7 @@ def build(rng: random.Random) -> list[dict[str, str]]:
     seen: set[str] = set()
 
     def generate(category: str, target: int) -> None:
-        label = "legit" if category == "legitimate" else "scam"
+        label = category if category in NON_SCAM else "scam"
         templates = TEMPLATES[category]
         attempts = 0
         made = 0
@@ -827,8 +871,10 @@ def build(rng: random.Random) -> list[dict[str, str]]:
             made += 1
 
     for category in TEMPLATES:
-        if category != "legitimate":
+        if category not in NON_SCAM:
             generate(category, SCAM_ROWS_PER_CATEGORY)
+    generate("suspicious", SUSPICIOUS_ROWS)
+    generate("promotional", PROMOTIONAL_ROWS)
     generate("legitimate", LEGIT_ROWS)
 
     rng.shuffle(rows)
