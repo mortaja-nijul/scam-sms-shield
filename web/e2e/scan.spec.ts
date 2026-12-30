@@ -47,5 +47,6 @@ test("a busy API is explained, not shown as a crash", async ({ page }) => {
   );
   await page.goto("/scan");
   await page.getByRole("button", { name: "OTP request (English)" }).click();
-  await expect(page.getByRole("alert")).toContainText("Too many checks in a short time");
+  // Next.js adds its own route announcer with role="alert", so look inside the page content.
+  await expect(page.getByRole("main").getByRole("alert")).toContainText("Too many checks in a short time");
 });

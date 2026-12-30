@@ -13,14 +13,18 @@ for (const path of PAGES) {
   });
 }
 
-test("the scan result is readable in dark mode too", async ({ page }) => {
-  await page.emulateMedia({ colorScheme: "dark" });
-  await page.goto("/scan");
-  await page.getByRole("button", { name: "Account block link (English)" }).click();
-  await expect(page.getByRole("heading", { name: "Likely a scam" })).toBeVisible();
-  const results = await new AxeBuilder({ page }).withTags(["wcag2aa"]).analyze();
-  expect(results.violations.filter((v) => v.id === "color-contrast")).toEqual([]);
-});
+for (const scheme of ["light", "dark"] as const) {
+  test(`a scam result has readable colours in ${scheme} mode`, async ({ page }) => {
+    // The site starts dark; the theme toggle stores "light" to switch.
+    await page.addInitScript((theme) => localStorage.setItem("sss-theme", theme), scheme);
+    await page.goto("/scan");
+    await page.getByRole("button", { name: "Account block link (English)" }).click();
+    await expect(page.getByRole("heading", { name: "Likely a scam" })).toBeVisible();
+    const results = await new AxeBuilder({ page }).withTags(["wcag2aa"]).analyze();
+    const contrast = results.violations.filter((v) => v.id === "color-contrast");
+    expect(contrast.flatMap((v) => v.nodes.map((n) => n.failureSummary))).toEqual([]);
+  });
+}
 
 test("the page fits a phone screen without sideways scrolling", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });

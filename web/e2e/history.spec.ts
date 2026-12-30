@@ -4,13 +4,14 @@ test("a saved scan shows up masked in history and on the dashboard, then can be 
   page,
 }) => {
   await page.goto("/scan");
-  await page.getByRole("switch", { name: "Save to my history" }).click();
+  const saveSwitch = page.getByRole("switch", { name: "Save to my history" });
+  await expect(saveSwitch).not.toBeChecked(); // saving is opt-in
+  await saveSwitch.click();
+  await expect(saveSwitch).toBeChecked();
   await page
     .getByPlaceholder(/Paste a bKash/)
     .fill("Apnar bKash account block hobe. Ekhoni 01712345678 number e call kore OTP 482910 bolun.");
   await page.getByRole("button", { name: "Scan message", exact: true }).click();
-  await expect(page.getByText("Saved to your history.")).toBeVisible();
-
   await page.getByRole("link", { name: "View history" }).click();
   await expect(page).toHaveURL(/\/history$/);
   const list = page.getByRole("main");
@@ -37,7 +38,7 @@ test("nothing is saved while the switch is off", async ({ page }) => {
   await page.goto("/scan");
   await page.getByRole("button", { name: "Lottery fee (Bangla)" }).click();
   await expect(page.getByRole("heading", { name: "Likely a scam" })).toBeVisible();
-  await expect(page.getByText("Saved to your history.")).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "View history" })).toHaveCount(0);
 
   await page.goto("/history");
   await expect(page.getByText("No saved scans yet.")).toBeVisible();
