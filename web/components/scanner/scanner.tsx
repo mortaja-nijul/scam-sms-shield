@@ -1,14 +1,17 @@
 "use client";
 
-import { Eraser, Loader2, ScanSearch } from "lucide-react";
-import { useRef, useState } from "react";
+import { Eraser, History, Loader2, ScanSearch } from "lucide-react";
+import Link from "next/link";
+import { useRef, useState, useSyncExternalStore } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { ApiError, analyzeMessage, MAX_CHARS } from "@/lib/api";
+import { getClientId, getSavePreference, setSavePreference } from "@/lib/client-id";
 import { detectLanguage, LANGUAGE_NAMES } from "@/lib/language";
 import { SAMPLES } from "@/lib/samples";
 import type { AnalyzeResult, LanguageChoice } from "@/lib/types";
@@ -26,6 +29,8 @@ const ERROR_TEXT: Record<string, string> = {
 
 const SAMPLE_DOT = { scam: "bg-scam", suspicious: "bg-suspicious", safe: "bg-safe" } as const;
 
+const noSubscribe = () => () => {};
+
 type State =
   | { status: "idle" }
   | { status: "loading" }
@@ -38,6 +43,9 @@ export function Scanner() {
   const [state, setState] = useState<State>({ status: "idle" });
   const controller = useRef<AbortController | null>(null);
   const resultRef = useRef<HTMLDivElement>(null);
+  const storedSave = useSyncExternalStore(noSubscribe, getSavePreference, () => true);
+  const [saveOverride, setSaveOverride] = useState<boolean | null>(null);
+  const save = saveOverride ?? storedSave;
 
   const detected = detectLanguage(message);
   const length = Array.from(message).length;
@@ -51,7 +59,8 @@ export function Scanner() {
     controller.current = current;
     setState({ status: "loading" });
     try {
-      const result = await analyzeMessage(text, language, { signal: current.signal });
+      const clientId = save ? getClientId() : null;
+      const result = await analyzeMessage(text, language, { signal: current.signal, clientId, save });
       setState({ status: "done", result, message: text });
       requestAnimationFrame(() => resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
     } catch (error) {
@@ -160,9 +169,27 @@ export function Scanner() {
               ))}
             </div>
           </div>
-          <p className="text-muted text-xs">
-            Your message is checked and then forgotten. Nothing you paste is saved.
-          </p>
+          <div className="border-border bg-panel-2/60 flex items-start gap-3 rounded-lg border p-3">
+            <Switch
+              id="save-history"
+              checked={save}
+              onCheckedChange={(checked) => {
+                setSaveOverride(checked);
+                setSavePreference(checked);
+              }}
+              className="mt-0.5"
+            />
+            <div className="text-xs">
+              <label htmlFor="save-history" className="text-foreground font-medium">
+                Save to my history
+              </label>
+              <p className="text-muted mt-0.5">
+                {save
+                  ? "A copy with phone numbers, codes and ids hidden is kept for this browser for 30 days."
+                  : "Off: your message is checked and then forgotten. Nothing is saved."}
+              </p>
+            </div>
+          </div>
         </CardContent>
       </Card>
 
@@ -190,7 +217,20 @@ export function Scanner() {
             <CardContent className="pt-5 text-sm">{state.text}</CardContent>
           </Card>
         )}
-        {state.status === "done" && <ResultView result={state.result} message={state.message} />}
+        {state.status === "done" && (
+          <div className="flex flex-col gap-3">
+            {state.result.saved && (
+              <p className="text-muted flex items-center gap-2 text-sm">
+                <History className="text-brand size-4" aria-hidden />
+                Saved to your history.
+                <Link href="/history" className="text-brand hover:underline">
+                  View history
+                </Link>
+              </p>
+            )}
+            <ResultView result={state.result} message={state.message} />
+          </div>
+        )}
       </div>
     </div>
   );
