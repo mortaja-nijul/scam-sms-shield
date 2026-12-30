@@ -373,3 +373,5 @@ New scam examples are the most useful help. See [CONTRIBUTING.md](CONTRIBUTING.m
 ## License
 
 [MIT](LICENSE) © 2026 Khandokar Mortaja Nijul
+
+This covers the code, the synthetic dataset and the trained model. The fonts and libraries keep their own licences, listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Names such as bKash, Nagad and Rocket belong to their owners. This project is not connected to them.
