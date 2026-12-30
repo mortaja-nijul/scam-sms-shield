@@ -30,7 +30,8 @@ export async function analyzeMessage(message) {
   } catch {
     throw new ApiError('offline', 'The API is not reachable.')
   }
-  if (response.status === 422) throw new ApiError('invalid', 'The message was rejected.')
+  if (response.status === 422 || response.status === 413) throw new ApiError('invalid', 'The message was rejected.')
+  if (response.status === 429) throw new ApiError('busy', 'Too many checks in a short time.')
   if (!response.ok) throw new ApiError('offline', `The API answered ${response.status}.`)
   return response.json()
 }

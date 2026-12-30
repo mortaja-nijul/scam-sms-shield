@@ -32,7 +32,9 @@ export default function Scanner() {
       setHistory((items) => addToHistory(items, body, result))
       requestAnimationFrame(() => resultRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
     } catch (err) {
-      setError(err.code === 'preview' ? t.errorPreview : err.code === 'invalid' ? t.errorTooLong : t.errorOffline)
+      setError(
+        { preview: t.errorPreview, invalid: t.errorTooLong, busy: t.errorBusy }[err.code] || t.errorOffline,
+      )
     } finally {
       setLoading(false)
     }
