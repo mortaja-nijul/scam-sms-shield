@@ -151,3 +151,10 @@ def test_cors_blocks_unknown_origin(client):
     response = client.options("/analyze", headers={"Origin": "https://evil.example.com",
                                                    "Access-Control-Request-Method": "POST"})
     assert "access-control-allow-origin" not in response.headers
+
+
+def test_root_links_to_docs(client):
+    body = client.get("/").json()
+    assert body["docs"] == "/docs" and body["openapi"] == "/openapi.json"
+    assert client.get("/docs").status_code == 200
+    assert "/analyze" in client.get("/openapi.json").json()["paths"]

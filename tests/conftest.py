@@ -1,7 +1,13 @@
+import os
+
 import pytest
 from fastapi.testclient import TestClient
 
-from app.main import app
+# The suite makes many calls from one test client, so the per-minute limit is
+# raised here. tests/test_limits.py checks the limit itself.
+os.environ.setdefault("RATE_LIMIT_PER_MINUTE", "10000")
+
+from app.main import app  # noqa: E402
 
 
 @pytest.fixture(scope="session")
