@@ -23,7 +23,7 @@ ERRORS = {
     summary="Check one SMS for scam signs",
     description="Runs the ML model and the rule engine (and the LLM layer when it is configured) on the message "
     "and explains the verdict. Links in the message are read as text and never opened. With an X-Client-Id header "
-    "and `save` left on, a masked copy and the result are saved to that client's history.",
+    "and `save` set to true, a masked copy and the result are saved to that client's history.",
 )
 def analyze_sms(request: AnalyzeRequest, session: SessionDep, client_id: OptionalClient) -> dict:
     result = analyze(request.message, settings, use_llm=request.use_llm, language=request.language)
