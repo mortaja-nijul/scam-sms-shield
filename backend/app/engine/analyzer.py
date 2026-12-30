@@ -27,8 +27,10 @@ SAFE_BELOW = 35
 HIGH_RISK_FROM = 65
 
 ML_WEIGHT = 0.9          # how far the ML layer alone can push the score
-STRONG_RULE = 0.55       # rules this strong are not softened by safety signals
+STRONG_RULE = 0.55       # asks this strong are not softened by safety signals
+HOOK_ONLY_FACTOR = 0.4   # weight kept by hook rules when nothing is asked
 LINK_FLOOR_KINDS = {"apk", "lookalike", "ip"}
+WEAK_LINK_KINDS = {"unknown", "insecure"}
 
 SAFE_TEXT = {
     "never_share_warning": (
@@ -78,37 +80,50 @@ def score(probabilities: dict[str, float], rules: RuleResult) -> Score:
     """Blend the ML probabilities with the rule hits into a 0-1 risk."""
     ml_scam = 1.0 - probabilities.get(LEGIT, 0.0)
 
-    rule_weights = [hit.weight for hit in rules.hits]
     link_weights: dict[str, float] = {}
     for finding in rules.link_findings:
         link_weights[finding.kind] = LINK_TEXT[finding.kind][4]
-    rule_score = _noisy_or(rule_weights + list(link_weights.values()))
+    # A plain link to an unknown site, or one without https, is a weak sign on
+    # its own (courier and shop messages carry tracking links). The other link
+    # findings are a tap the scam wants from you, so they count as an ask.
+    ask_links = [w for kind, w in link_weights.items() if kind not in WEAK_LINK_KINDS]
+    weak_links = [w for kind, w in link_weights.items() if kind in WEAK_LINK_KINDS]
+    ask_weights = [h.weight for h in rules.hits if h.rule.kind == "ask"] + ask_links
+    hook_weights = [h.weight for h in rules.hits if h.rule.kind != "ask"] + weak_links
+    has_ask = bool(ask_weights)
+
+    # A story with nothing asked of you ("Congratulations on your result",
+    # "the office is closed for a government holiday") is not a scam, so
+    # hooks alone count for little.
+    if not has_ask:
+        hook_weights = [w * HOOK_ONLY_FACTOR for w in hook_weights]
+    rule_score = _noisy_or(ask_weights + hook_weights)
 
     safety = sum(safe_signal_weight(name) for name in rules.safe_signals)
     if rules.official_links and not rules.link_findings:
         safety += 0.3
     safety = min(safety, 0.6)
 
-    # Almost every scam trips at least one rule. When none fires, the ML layer
-    # alone needs to be quite sure before it can raise the score, which keeps
-    # ordinary chat from being flagged on vague wording.
-    ml_term = ml_scam * ML_WEIGHT if rule_score > 0 else (ml_scam ** 2) * ML_WEIGHT
+    # Almost every scam asks for something. When nothing is asked, the ML
+    # layer alone needs to be quite sure before it can raise the score, which
+    # keeps ordinary chat from being flagged on vague wording.
+    ml_term = ml_scam * ML_WEIGHT if has_ask else (ml_scam ** 2) * ML_WEIGHT
     risk = 1.0 - (1.0 - ml_term) * (1.0 - rule_score)
-    strongest = max(rule_weights + list(link_weights.values()), default=0.0)
-    if strongest < STRONG_RULE:
+    if max(ask_weights, default=0.0) < STRONG_RULE:
         risk *= 1.0 - safety
 
     if any(hit.rule.id == "otp_request" for hit in rules.hits):
         risk = max(risk, 0.8)
     if LINK_FLOOR_KINDS & set(link_weights):
         risk = max(risk, 0.68)
-    if len(rules.hits) + len(link_weights) >= 3:
+    if has_ask and len(rules.hits) + len(link_weights) >= 3:
         risk = max(risk, 0.7)
 
     # Category: ML probability plus the weight of rules that point at it.
     votes = {c: p for c, p in probabilities.items() if c != LEGIT}
     for hit in rules.hits:
-        votes[hit.rule.category] = votes.get(hit.rule.category, 0.0) + hit.weight
+        if hit.rule.category:
+            votes[hit.rule.category] = votes.get(hit.rule.category, 0.0) + hit.weight
     if link_weights:
         votes["malicious_link"] = votes.get("malicious_link", 0.0) + 0.6 * max(link_weights.values())
     category = max(votes, key=votes.get) if votes else "account_block"

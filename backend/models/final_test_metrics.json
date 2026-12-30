@@ -1,0 +1,75 @@
+{
+  "set": "final",
+  "file": "data/final_test_sms.csv",
+  "rows": 60,
+  "by_label": {
+    "legit": 30,
+    "scam": 30
+  },
+  "by_language": {
+    "english": 29,
+    "bangla": 13,
+    "banglish": 18
+  },
+  "ml_only": {
+    "accuracy": 0.9833,
+    "precision": 1.0,
+    "recall": 0.9667,
+    "f1": 0.9831,
+    "confusion_matrix": {
+      "labels": [
+        "legit",
+        "scam"
+      ],
+      "matrix": [
+        [
+          30,
+          0
+        ],
+        [
+          1,
+          29
+        ]
+      ]
+    },
+    "note": "flagged when the model's scam probability is 0.5 or more"
+  },
+  "hybrid": {
+    "accuracy": 0.9833,
+    "precision": 0.9677,
+    "recall": 1.0,
+    "f1": 0.9836,
+    "confusion_matrix": {
+      "labels": [
+        "legit",
+        "scam"
+      ],
+      "matrix": [
+        [
+          29,
+          1
+        ],
+        [
+          0,
+          30
+        ]
+      ]
+    },
+    "note": "flagged when the verdict is Suspicious or High Risk"
+  },
+  "hybrid_accuracy_by_language": {
+    "bangla": 1.0,
+    "banglish": 1.0,
+    "english": 0.9655
+  },
+  "hybrid_category_accuracy": 0.8929,
+  "mistakes": [
+    {
+      "text": "Your Robi number will be barred for outgoing calls if NID is not registered by 31 Jan. Visit any Robi center with your NID.",
+      "expected": "legit",
+      "got": "SUSPICIOUS",
+      "risk_score": 51,
+      "note": "genuine biometric notice"
+    }
+  ]
+}

@@ -38,6 +38,36 @@ def test_request_for_code_fires():
     assert any(h.rule.id == "otp_request" for h in result.hits)
 
 
+@pytest.mark.parametrize("text", [
+    "Can you share the code for the lab assignment? The python one.",
+    "Bhai project er source code ta pathao, kal dekhbo.",
+    "Please send me the wifi password, guests are here.",
+])
+def test_program_code_and_wifi_password_are_not_secrets(text):
+    result = run_rules(text)
+    assert not any(h.rule.id == "otp_request" for h in result.hits)
+
+
+@pytest.mark.parametrize("text", [
+    "Congratulations on your result! Treat when?",
+    "সরকারি ছুটির কারণে আগামীকাল অফিস বন্ধ থাকবে।",
+    "Sorry vul kore tor number e msg chole gese, ignore kor.",
+])
+def test_a_story_with_nothing_asked_stays_safe(text):
+    result = analyze(text, Settings(), use_llm=False)
+    assert result["verdict"] == "SAFE"
+
+
+@pytest.mark.parametrize("text", [
+    "1000 tk invest korle protidin 300 tk lav, 1 mase 10 gun. Join korun ekhoni.",
+    "You are selected for the job. Pay Tk 2,000 joining fee to 01700000001 to confirm.",
+    "Customs needs Tk 15,000 clearance charge for your gift parcel, send it to 01700000002.",
+])
+def test_new_scam_types_are_flagged(text):
+    result = analyze(text, Settings(), use_llm=False)
+    assert result["verdict"] != "SAFE"
+
+
 def test_brand_name_pathao_is_not_banglish_send():
     result = run_rules("Use 551200 as your Pathao login code. Do not share this code with anyone.")
     assert not any(h.rule.id == "otp_request" for h in result.hits)
