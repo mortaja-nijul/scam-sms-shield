@@ -33,3 +33,6 @@ Thumbs.db
 
 # Deployment
 .vercel/
+
+# Bundled results for the standalone preview build only
+frontend/src/lib/preview-data.json
