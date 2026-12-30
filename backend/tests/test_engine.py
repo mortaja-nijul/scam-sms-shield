@@ -28,6 +28,14 @@ def test_normalize_masks_numbers_and_keeps_link_words():
     assert "urltoken" in out and "bkash" in out and "gift" in out
 
 
+def test_normalize_joins_banglish_spellings():
+    assert normalize("Apner acount block hoise, ekhuni call krn plz") == normalize(
+        "apnar account block hoyeche, ekhoni call korun please"
+    )
+    # Only whole words change: "vai" becomes "bhai", but "vaiting" stays.
+    assert normalize("vai vaiting") == "bhai vaiting"
+
+
 def test_warning_is_not_a_request():
     # "Never share your PIN" must not trigger the OTP rule.
     result = run_rules("bKash never asks for your PIN. Never share your PIN or OTP with anyone.")
