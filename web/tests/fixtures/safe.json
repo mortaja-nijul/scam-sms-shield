@@ -1,0 +1,98 @@
+{
+  "verdict": "SAFE",
+  "verdict_label": {
+    "en": "Safe",
+    "bn": "নিরাপদ"
+  },
+  "risk_score": 0,
+  "confidence": {
+    "level": "high",
+    "note": {
+      "en": "The model and the rules agree, and the score is well inside its band.",
+      "bn": "মডেল ও নিয়ম দুটোই একমত, এবং স্কোর তার সীমার ভেতরে ভালোভাবে আছে।"
+    }
+  },
+  "category": {
+    "id": "legitimate",
+    "en": "Legitimate",
+    "bn": "বৈধ মেসেজ"
+  },
+  "language": {
+    "id": "english",
+    "en": "English",
+    "bn": "ইংরেজি"
+  },
+  "reasons": [
+    {
+      "id": "safe_never_share_warning",
+      "source": "rules",
+      "severity": "safe",
+      "weight": 0.0,
+      "title": {
+        "en": "Contains a \"never share this code\" warning",
+        "bn": "\"কোড কাউকে দেবেন না\" সতর্কবার্তা আছে"
+      },
+      "explanation": {
+        "en": "Genuine OTP messages from bKash, Nagad and banks warn you not to share the code. Scam messages ask you to share it.",
+        "bn": "বিকাশ, নগদ ও ব্যাংকের আসল ওটিপি মেসেজে কোড শেয়ার না করার সতর্কতা থাকে। প্রতারকরা উল্টো কোড চায়।"
+      },
+      "evidence": []
+    }
+  ],
+  "highlights": [],
+  "links": [],
+  "advice": {
+    "en": ["This looks like a normal message. Still, never share a PIN or OTP, even with people you know."],
+    "bn": ["এটি সাধারণ মেসেজ মনে হচ্ছে। তবুও পিন বা ওটিপি কাউকে দেবেন না, পরিচিত হলেও না।"]
+  },
+  "helplines": [
+    {
+      "name": "bKash",
+      "name_bn": "বিকাশ",
+      "number": "16247",
+      "id": "bkash"
+    },
+    {
+      "name": "Bangladesh Bank",
+      "name_bn": "বাংলাদেশ ব্যাংক",
+      "number": "16236",
+      "id": "bangladesh_bank"
+    }
+  ],
+  "layers": {
+    "ml": {
+      "model": "logistic_regression",
+      "scam_probability": 0.0046,
+      "scam_threshold": 0.81,
+      "label": "legitimate",
+      "probabilities": {
+        "legitimate": 0.9946,
+        "scam": 0.0046,
+        "promotional": 0.0004,
+        "suspicious": 0.0004
+      },
+      "scam_type": "otp_theft"
+    },
+    "rules": {
+      "score": 0.0,
+      "fired": [],
+      "safety_signals": ["never_share_warning"]
+    },
+    "llm": {
+      "enabled": false,
+      "used": false,
+      "provider": null,
+      "model": null
+    }
+  },
+  "privacy": {
+    "en": "Your message was analyzed in memory and was not stored on the server.",
+    "bn": "আপনার মেসেজটি শুধু মেমোরিতে বিশ্লেষণ করা হয়েছে, সার্ভারে সংরক্ষণ করা হয়নি।"
+  },
+  "disclaimer": {
+    "en": "This is an AI-assisted check, not a guarantee. When in doubt, call the official helpline.",
+    "bn": "এটি এআই-সহায়ক যাচাই, নিশ্চয়তা নয়। সন্দেহ হলে অফিসিয়াল হেল্পলাইনে ফোন করুন।"
+  },
+  "engine_version": "2.0.0",
+  "processing_ms": 12.0
+}
