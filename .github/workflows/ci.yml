@@ -53,6 +53,8 @@ jobs:
   e2e:
     name: Browser tests (desktop, tablet, phone)
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     needs: [backend, frontend]
     defaults:
       run:
@@ -80,9 +82,21 @@ jobs:
         run: |
           sudo apt-get install -y -qq ffmpeg > /dev/null
           cd ../docs/screenshots
-          ffmpeg -loglevel error -y -i demo.webm -vf "fps=12,scale=900:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=128[p];[b][p]paletteuse=dither=bayer:bayer_scale=4" demo.gif
+          ffmpeg -loglevel error -y -i demo.webm -vf "fps=10,scale=860:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=96:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle" demo.gif
           rm demo.webm
           ls -la
+      - name: Publish the pictures to the readme-media branch
+        # Only on pull requests from this repository: the pictures land on a
+        # branch of their own, and a maintainer copies them into the README.
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        working-directory: docs/screenshots
+        run: |
+          git init -q -b readme-media
+          git config user.name "Khandokar Mortaja Nijul"
+          git config user.email "nijul23105101250@diu.edu.bd"
+          git add .
+          git commit -q -m "README screenshots from run ${{ github.run_id }}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" readme-media
       - uses: actions/upload-artifact@v4
         with:
           name: readme-media
