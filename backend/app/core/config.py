@@ -55,16 +55,17 @@ def load_settings() -> Settings:
         openai_api_key=os.getenv("OPENAI_API_KEY", ""),
         anthropic_api_key=os.getenv("ANTHROPIC_API_KEY", ""),
         rate_limit_per_minute=int(os.getenv("RATE_LIMIT_PER_MINUTE") or 30),
-        database_url=os.getenv("DATABASE_URL") or _default_database_url(),
+        database_url=os.getenv("DATABASE_URL") or os.getenv("POSTGRES_URL") or _default_database_url(),
         history_days=int(os.getenv("HISTORY_DAYS") or 30),
         history_max_per_client=int(os.getenv("HISTORY_MAX_PER_CLIENT") or 200),
     )
 
 
 def _default_database_url() -> str:
-    # Serverless hosts such as Vercel only allow writes under /tmp, so the demo
-    # database lives there and starts empty after a cold start. Set
-    # DATABASE_URL to a PostgreSQL URL to keep the data.
+    # Serverless hosts such as Vercel only allow writes under /tmp, and each
+    # running copy of the function gets its own /tmp. SQLite there is only a
+    # fallback: set DATABASE_URL (or connect a Postgres store, which sets
+    # POSTGRES_URL) so every copy shares one database.
     if os.getenv("VERCEL"):
         return "sqlite:////tmp/scam_sms_shield.db"
     return "sqlite:///scam_sms_shield.db"
