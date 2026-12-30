@@ -35,6 +35,10 @@ class Rule:
     why_bn: str
     patterns: tuple[re.Pattern[str], ...]
     negatable: bool = False
+    # "ask" rules catch what a scam wants from you (a code, money, a call, a
+    # tap on a link). "hook" rules catch the story told to get it (a prize, a
+    # deadline, a mistake). A hook alone counts for little.
+    kind: str = "hook"
     requires: tuple[re.Pattern[str], ...] = ()
 
 
@@ -56,9 +60,15 @@ class RuleHit:
 # Shared vocabularies
 # ---------------------------------------------------------------------------
 
-SECRET_EN = r"(?:otp|o\.t\.p|pin|pin\s*(?:number|no)|verification\s*code|security\s*code|secret\s*code|password|code)"
+# A bare "code" is only a secret when nothing says it is program code, a
+# promo code or similar ("share the code for the lab assignment").
+_PLAIN_CODE = (
+    r"(?<!source\s)(?<!python\s)(?<!java\s)(?<!promo\s)(?<!coupon\s)(?<!discount\s)(?<!referral\s)(?<!qr\s)(?<!lab\s)(?<!zip\s)(?<!post\s)(?<!dress\s)"
+    r"code(?!\s+(?:for|of)\s+(?:the\s+|my\s+|your\s+|this\s+|that\s+|our\s+)?(?:lab|assignment|project|homework|program|app|website|task|problem|class|course|bug|function))"
+)
+SECRET_EN = rf"(?:otp|o\.t\.p|pin|pin\s*(?:number|no)|verification\s*code|security\s*code|secret\s*code|password|{_PLAIN_CODE})"
 SECRET_BN = r"(?:ওটিপি|পিন|পিন\s*নম্বর|কোড|কোডটি|কোডটা|ভেরিফিকেশন\s*কোড|গোপন\s*কোড|পাসওয়ার্ড)"
-GIVE_EN = r"(?:share|send|tell|give|provide|forward|reply|confirm|submit|enter|bolun|bolen|bolo|din|den|dao|pathan|(?<!your\s)pathao(?!\s+(?:login|ride|food|parcel|courier|order|app))|janan|share\s*koren|share\s*korun|reply\s*den)"
+GIVE_EN = r"(?:share|sharing|send|sending|tell|telling|give|provide|providing|forward|forwarding|reply|replying|confirm|submit|enter|bolun|bolen|bolo|din|den|dao|pathan|(?<!your\s)pathao(?!\s+(?:login|ride|food|parcel|courier|order|app))|janan|share\s*koren|share\s*korun|reply\s*den)"
 GIVE_BN = r"(?:বলুন|বলেন|বলো|দিন|দেন|দাও|পাঠান|পাঠাও|জানান|শেয়ার\s*করুন|শেয়ার\s*করেন|রিপ্লাই\s*দিন|জমা\s*দিন)"
 
 BRAND_RE = r"(?:bkash|b-kash|bikash|nagad|rocket|dbbl|dutch[-\s]?bangla|upay|tap|বিকাশ|নগদ|রকেট|ব্যাংক|bank)"
@@ -67,6 +77,7 @@ CALL_RE = r"(?:call|contact|phone|dial|whatsapp|imo|jogajog|kol|call\s*korun|cal
 RULES: tuple[Rule, ...] = (
     Rule(
         id="otp_request",
+        kind="ask",
         category="otp_theft",
         weight=0.85,
         title_en="Asks for your OTP, PIN or secret code",
@@ -83,7 +94,8 @@ RULES: tuple[Rule, ...] = (
     ),
     Rule(
         id="personal_number_contact",
-        category="account_block",
+        kind="ask",
+        category="",
         weight=0.45,
         title_en="Tells you to contact a personal mobile number",
         title_bn="ব্যক্তিগত মোবাইল নম্বরে যোগাযোগ করতে বলা হয়েছে",
@@ -132,6 +144,7 @@ RULES: tuple[Rule, ...] = (
     ),
     Rule(
         id="double_money",
+        kind="ask",
         category="fake_prize",
         weight=0.7,
         title_en="Offers to double your money",
@@ -139,12 +152,15 @@ RULES: tuple[Rule, ...] = (
         why_en="Nobody can double money you send. This is one of the oldest mobile money scams in Bangladesh.",
         why_bn="পাঠানো টাকা কেউ দ্বিগুণ করে দিতে পারে না। এটি বাংলাদেশের সবচেয়ে পুরনো মোবাইল টাকার প্রতারণাগুলোর একটি।",
         patterns=(
-            _rx(r"\b(?:double\s+(?:your\s+)?money|double\s+taka|taka\s+digun|digun\s+taka|double\s+back|100%\s+guaranteed)\b"),
+            _rx(r"\b(?:double\s+(?:your\s+)?money|double\s+taka|taka\s+digun|digun\s+taka|double\s+back|100%\s+(?:guaranteed|sure|profit))"),
+            _rx(r"\b\d[\d,]*\s*(?:dile|pathale|invest\s+korle)\b[^.!?\n]{0,25}?\b\d[\d,]*\s*(?:hoy|hobe|paben|pabe)\b"),
+            _rx(r"\b(?:\d+\s*(?:gun|guna|times)|triple|double)\s+(?:profit|lav|labh|lab|return)\b"),
             _rx(r"(?:দ্বিগুণ|ডাবল\s*টাকা)"),
         ),
     ),
     Rule(
         id="advance_fee",
+        kind="ask",
         category="fake_prize",
         weight=0.6,
         title_en="Asks you to pay a fee to receive money",
@@ -152,7 +168,9 @@ RULES: tuple[Rule, ...] = (
         why_en="Real prizes, refunds and government payments never ask for a processing, registration or verification fee first.",
         why_bn="আসল পুরস্কার, ফেরত বা সরকারি টাকা পেতে কখনো আগে প্রসেসিং, নিবন্ধন বা ভেরিফিকেশন ফি দিতে হয় না।",
         patterns=(
-            _rx(r"\b(?:processing|registration|verification|delivery|activation|service)\s+(?:fee|charge)\b"),
+            _rx(r"\b(?:processing|registration|verification|delivery|activation|service|shipping|customs|clearance|tax|joining|release)\s+(?:fee|charge)s?\b"),
+            _rx(r"\bsecurity\s+deposit\b"),
+            _rx(r"\bfee\b[^.!?\n]{0,20}?\b(?:bkash|nagad|rocket)\s*(?:korun|koren|kore\s+din|den|din)\b"),
             _rx(r"\b(?:pay|send)\s+(?:tk|taka|bdt)?\s*[\d,]+[^.!?\n]{0,30}?\b(?:to\s+(?:claim|receive|release|activate|unlock)|fee)\b"),
             _rx(r"\b(?:fee|charge)\s+(?:diye|din|pathan|pathao|dite)\b"),
             _rx(r"ফি\s*(?:পাঠান|পাঠাও|দিন|দিয়ে|দিতে)|(?:প্রসেসিং\s*ফি|নিবন্ধন\s*ফি|রেজিস্ট্রেশন\s*ফি|ভেরিফিকেশন\s*ফি|ডেলিভারি\s*চার্জ|সামান্য\s*প্রসেসিং\s*ফি)"),
@@ -161,17 +179,46 @@ RULES: tuple[Rule, ...] = (
     Rule(
         id="wrong_transfer_refund",
         category="wrong_transfer",
-        weight=0.6,
-        title_en="Says money was sent to you by mistake and asks for it back",
-        title_bn="ভুল করে টাকা গেছে বলে ফেরত চাওয়া হয়েছে",
-        why_en="Scammers send a fake \"Cash In\" SMS and then beg for a refund. Check your real balance in the app first. If money really came, the sender can ask the company to reverse it.",
-        why_bn="প্রতারকরা ভুয়া \"ক্যাশ ইন\" এসএমএস পাঠিয়ে টাকা ফেরত চায়। আগে অ্যাপে আসল ব্যালেন্স দেখুন। সত্যি টাকা এলে প্রেরক কোম্পানির মাধ্যমে ফেরত নিতে পারবেন।",
+        weight=0.4,
+        title_en="Says money was sent to you by mistake",
+        title_bn="ভুল করে টাকা পাঠানোর গল্প বলা হয়েছে",
+        why_en="Scammers send a fake \"Cash In\" SMS and then claim it was a mistake. Check your real balance in the app first.",
+        why_bn="প্রতারকরা ভুয়া \"ক্যাশ ইন\" এসএমএস পাঠিয়ে বলে ভুল করে গেছে। আগে অ্যাপে আসল ব্যালেন্স দেখুন।",
         patterns=(
-            _rx(r"\b(?:by\s+mistake|mistakenly|wrongly\s+sent|sent\s+wrongly|was\s+sent\s+wrongly|wrong\s+(?:number|transaction|transfer)|instead\s+of\s+mine)\b"),
-            _rx(r"\b(?:send\s+it\s+back|return\s+(?:it|the\s+money)|please\s+refund|refund\s+to\s+the\s+same)\b"),
+            _rx(r"\b(?:by\s+mistake|mistakenly|wrongly\s+sent|sent\s+wrongly|was\s+sent\s+wrongly|wrong\s+(?:number|transaction|transfer)|instead\s+of\s+mine|(?:made|sent)\s+in\s+error)\b"),
             _rx(r"\b(?:vul\s+kore|bhul\s+kore|vulvoshoto|mistake\s+kore)\b"),
-            _rx(r"\b(?:ferot\s+(?:din|den|dite|pathan|pathale|na\s+dile)|back\s+koren)\b"),
-            _rx(r"(?:ভুল\s*করে|ভুলবশত|ফেরত\s*(?:দিন|দেন|পাঠান|পাঠালে|না\s*দিলে))"),
+            _rx(r"(?:ভুল\s*করে|ভুলবশত)"),
+        ),
+    ),
+    Rule(
+        id="refund_request",
+        kind="ask",
+        category="wrong_transfer",
+        weight=0.5,
+        title_en="Asks you to send money back",
+        title_bn="টাকা ফেরত পাঠাতে বলা হয়েছে",
+        why_en="Never send money back yourself. If money really arrived by mistake, the sender can ask bKash, Nagad or Rocket to reverse it.",
+        why_bn="নিজে কখনো টাকা ফেরত পাঠাবেন না। সত্যি ভুল করে টাকা এলে প্রেরক বিকাশ, নগদ বা রকেটের মাধ্যমে ফেরত নিতে পারবেন।",
+        patterns=(
+            _rx(r"\b(?:send\s+(?:it|the\s+(?:money|amount|same\s+amount))\s+back|send\s+back|return\s+(?:it|the\s+money)|please\s+refund|refund\s+to\s+the\s+same)\b"),
+            _rx(r"\b(?:ferot\s+(?:din|den|dite|pathan|pathale|na\s+dile|diben|diyen)|back\s+(?:koren|dite|den|din)|pathiye\s+den)\b"),
+            _rx(r"(?:ফেরত\s*(?:দিন|দেন|পাঠান|পাঠালে|না\s*দিলে|দিবেন)|সেন্ড\s*মানি\s*করে\s*(?:দিন|দেন|ফেরত))"),
+        ),
+    ),
+    Rule(
+        id="money_request",
+        kind="ask",
+        category="",
+        weight=0.45,
+        title_en="Asks you to send money",
+        title_bn="টাকা পাঠাতে বলা হয়েছে",
+        why_en="A message from someone you don't know that asks you to send money is the core of almost every SMS scam.",
+        why_bn="অচেনা কেউ টাকা পাঠাতে বললে সেটাই প্রায় সব এসএমএস প্রতারণার মূল উদ্দেশ্য।",
+        patterns=(
+            _rx(r"\b(?:send|pay|transfer)\s+(?:me\s+)?(?:tk|taka|bdt)\s*[\d,]+"),
+            _rx(r"\b[\d,]+\s*(?:tk|taka)\s+(?:bkash|nagad|rocket|send)\s*(?:korun|koren|kore\s+din|den|din|korte\s+hobe)\b"),
+            _rx(r"\b(?:taka|tk)\s+(?:pathan|pathiye\s+din|send\s+korun)\b"),
+            _rx(r"টাকা\s*(?:পাঠান|পাঠাও|দিয়ে\s*মীমাংসা)"),
         ),
     ),
     Rule(
@@ -190,6 +237,7 @@ RULES: tuple[Rule, ...] = (
     ),
     Rule(
         id="identity_request",
+        kind="ask",
         category="otp_theft",
         weight=0.35,
         title_en="Asks for your NID or personal details",
@@ -204,6 +252,7 @@ RULES: tuple[Rule, ...] = (
     ),
     Rule(
         id="fake_app",
+        kind="ask",
         category="malicious_link",
         weight=0.5,
         title_en="Asks you to install an app from a link",
