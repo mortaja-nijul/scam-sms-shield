@@ -169,7 +169,9 @@ def test_too_long_message_rejected(client):
 
 def test_cors_allows_vercel_and_localhost(client):
     for origin in ("https://scam-sms-shield.vercel.app", "http://localhost:5173"):
-        response = client.options("/api/v1/analyze", headers={"Origin": origin, "Access-Control-Request-Method": "POST"})
+        response = client.options(
+            "/api/v1/analyze", headers={"Origin": origin, "Access-Control-Request-Method": "POST"}
+        )
         assert response.headers.get("access-control-allow-origin") == origin
 
 
