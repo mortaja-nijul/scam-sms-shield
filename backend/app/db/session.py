@@ -27,9 +27,15 @@ def make_engine(url: str) -> Engine:
             cursor.close()
 
         return engine
-    if url.startswith("postgres://"):  # the form some hosts give out
-        url = "postgresql://" + url[len("postgres://") :]
-    return create_engine(url, pool_pre_ping=True)
+    return create_engine(normalize_url(url), pool_pre_ping=True, pool_size=2, max_overflow=2)
+
+
+def normalize_url(url: str) -> str:
+    """Use the psycopg 3 driver for PostgreSQL URLs, whatever form the host gives."""
+    for prefix in ("postgres://", "postgresql://"):
+        if url.startswith(prefix):
+            return "postgresql+psycopg://" + url[len(prefix) :]
+    return url
 
 
 @lru_cache(maxsize=1)
