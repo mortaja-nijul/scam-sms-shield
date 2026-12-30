@@ -18,7 +18,7 @@ from concurrent.futures import ThreadPoolExecutor
 from concurrent.futures import TimeoutError as FutureTimeout
 from dataclasses import dataclass
 
-from ..config import Settings
+from ..core.config import Settings
 from .catalog import CATEGORIES
 
 log = logging.getLogger("scam_sms_shield.llm")
