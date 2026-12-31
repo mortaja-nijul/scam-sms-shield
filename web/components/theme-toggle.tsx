@@ -3,6 +3,7 @@
 import { Moon, Sun } from "lucide-react";
 import { useSyncExternalStore } from "react";
 
+import { useT } from "@/components/lang-toggle";
 import { Button } from "@/components/ui/button";
 import { THEME_STORAGE_KEY } from "@/lib/theme";
 
@@ -20,6 +21,7 @@ function isDark() {
 
 export function ThemeToggle() {
   const dark = useSyncExternalStore(subscribe, isDark, () => true);
+  const t = useT();
 
   function toggle() {
     const next = !dark;
@@ -36,7 +38,9 @@ export function ThemeToggle() {
       variant="ghost"
       size="icon"
       onClick={toggle}
-      aria-label={dark ? "Switch to light theme" : "Switch to dark theme"}
+      aria-label={
+        dark ? t("Switch to light theme", "লাইট থিমে যান") : t("Switch to dark theme", "ডার্ক থিমে যান")
+      }
     >
       {dark ? <Sun /> : <Moon />}
     </Button>

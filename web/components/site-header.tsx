@@ -5,31 +5,34 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 
+import { LangToggle, useT } from "@/components/lang-toggle";
+import { L } from "@/components/l";
 import { Logo } from "@/components/logo";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 export const NAV_LINKS = [
-  { href: "/scan", label: "Scanner" },
-  { href: "/dashboard", label: "Dashboard" },
-  { href: "/history", label: "History" },
-  { href: "/learn", label: "Learn" },
-  { href: "/about", label: "About" },
+  { href: "/scan", label: "Scanner", bn: "স্ক্যানার" },
+  { href: "/dashboard", label: "Dashboard", bn: "ড্যাশবোর্ড" },
+  { href: "/history", label: "History", bn: "ইতিহাস" },
+  { href: "/learn", label: "Learn", bn: "শিখুন" },
+  { href: "/about", label: "About", bn: "প্রকল্প সম্পর্কে" },
 ] as const;
 
 export function SiteHeader() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const t = useT();
 
   return (
     <header className="border-border bg-background/85 sticky top-0 z-40 border-b backdrop-blur">
       <div className="mx-auto flex h-14 max-w-6xl items-center gap-4 px-4 sm:px-6">
         <Link href="/" className="flex items-center gap-2 font-semibold" onClick={() => setOpen(false)}>
           <Logo />
-          <span>Scam SMS Shield</span>
+          <L en="Scam SMS Shield" bn="স্ক্যাম এসএমএস শিল্ড" />
         </Link>
-        <nav aria-label="Main" className="ml-auto hidden items-center gap-1 md:flex">
+        <nav aria-label={t("Main", "প্রধান")} className="ml-auto hidden items-center gap-1 md:flex">
           {NAV_LINKS.map((link) => (
             <Link
               key={link.href}
@@ -40,17 +43,18 @@ export function SiteHeader() {
                 pathname === link.href && "bg-panel-2 text-foreground",
               )}
             >
-              {link.label}
+              <L en={link.label} bn={link.bn} />
             </Link>
           ))}
         </nav>
         <div className="ml-auto flex items-center gap-1 md:ml-2">
+          <LangToggle />
           <ThemeToggle />
           <Button
             variant="ghost"
             size="icon"
             className="md:hidden"
-            aria-label={open ? "Close menu" : "Open menu"}
+            aria-label={open ? t("Close menu", "মেনু বন্ধ করুন") : t("Open menu", "মেনু খুলুন")}
             aria-expanded={open}
             aria-controls="mobile-nav"
             onClick={() => setOpen((v) => !v)}
@@ -60,7 +64,11 @@ export function SiteHeader() {
         </div>
       </div>
       {open && (
-        <nav id="mobile-nav" aria-label="Main" className="border-border border-t px-4 py-2 md:hidden">
+        <nav
+          id="mobile-nav"
+          aria-label={t("Main", "প্রধান")}
+          className="border-border border-t px-4 py-2 md:hidden"
+        >
           {NAV_LINKS.map((link) => (
             <Link
               key={link.href}
@@ -72,7 +80,7 @@ export function SiteHeader() {
                 pathname === link.href ? "bg-panel-2 text-foreground" : "text-muted",
               )}
             >
-              {link.label}
+              <L en={link.label} bn={link.bn} />
             </Link>
           ))}
         </nav>
