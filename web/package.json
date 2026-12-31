@@ -23,6 +23,7 @@
     "@radix-ui/react-tabs": "^1.2.8",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
+    "html-to-image": "^2.3.101",
     "lucide-react": "^1.97.0",
     "next": "16.5.3",
     "react": "19.3.1",
