@@ -6,12 +6,12 @@
 
 Paste an SMS. Find out if it is a scam, and why.
 
-A web app that checks text messages for fake bKash, Nagad, Rocket and bank alerts, OTP theft, prize and lottery tricks, phishing links and fake government aid. Every answer explains itself: a verdict, a risk score, how sure the engine is, the exact words that gave the message away, any links it found (never opened), and what to do next, in English and Bangla.
+A web app that checks text messages for fake bKash, Nagad, Rocket and bank alerts, OTP theft, prize and lottery tricks, phishing links and fake government aid. Every answer explains itself: a verdict, a risk score, how sure the engine is, the exact words that gave the message away, any links it found (never opened), and what to do next. The whole site switches between English and Bangla, and any result can be saved as a picture to share.
 
-[![Live demo](https://img.shields.io/badge/Live_demo-Open_app-0E7490?style=for-the-badge&logo=vercel&logoColor=white&labelColor=555555)](https://scam-sms-shield-v2.vercel.app)
-[![CI](https://img.shields.io/github/actions/workflow/status/mortaja-nijul/scam-sms-shield/ci.yml?branch=v2&style=for-the-badge&label=CI)](https://github.com/mortaja-nijul/scam-sms-shield/actions/workflows/ci.yml)
+[![Live demo](https://img.shields.io/badge/Live_demo-Open_app-0E7490?style=for-the-badge&logo=vercel&logoColor=white&labelColor=555555)](https://scam-sms-shield.vercel.app)
+[![CI](https://img.shields.io/github/actions/workflow/status/mortaja-nijul/scam-sms-shield/ci.yml?branch=main&style=for-the-badge&label=CI)](https://github.com/mortaja-nijul/scam-sms-shield/actions/workflows/ci.yml)
 [![Coverage](https://img.shields.io/badge/Coverage-96%25-3FB950?style=for-the-badge&labelColor=555555)](pyproject.toml)
-[![Tests](https://img.shields.io/badge/Tests-103_backend_·_39_unit_·_32_browser-3FB950?style=for-the-badge&labelColor=555555)](#tests)
+[![Tests](https://img.shields.io/badge/Tests-103_backend_·_48_unit_·_46_browser-3FB950?style=for-the-badge&labelColor=555555)](#tests)
 [![License](https://img.shields.io/badge/License-MIT-17191C?style=for-the-badge&labelColor=555555)](LICENSE)
 
 ![Python](https://img.shields.io/badge/Python-3.12-3776AB?style=for-the-badge&logo=python&logoColor=white)
@@ -41,7 +41,7 @@ Scam SMS Shield checks a message in all three and explains each trick in plain w
 
 ## Try it
 
-Open the [live demo](https://scam-sms-shield-v2.vercel.app/scan), paste a message or press one of the eight sample buttons. Six samples are scams in Bangla, English and Banglish, and two are genuine bKash and Nagad messages, which should come back as **Looks safe**.
+Open the [live demo](https://scam-sms-shield.vercel.app/scan), paste a message or press one of the eight sample buttons. Six samples are scams in Bangla, English and Banglish, and two are genuine bKash and Nagad messages, which should come back as **Looks safe**.
 
 <p align="center">
   <img src="docs/screenshots/demo.gif" alt="Typing a fake bKash prize message with a link, getting a Likely a scam verdict with highlighted words and the link listed as text, then checking a real bKash OTP that comes back safe" width="860">
@@ -56,6 +56,8 @@ Open the [live demo](https://scam-sms-shield-v2.vercel.app/scan), paste a messag
 | ![The dashboard with totals, the risk histogram, scans per day and scam types](docs/screenshots/desktop-dashboard-dark.png) | ![Saved scans with phone numbers and codes replaced by placeholders](docs/screenshots/desktop-history-dark.png) |
 | **Landing page** | **Security education center** |
 | ![The landing page](docs/screenshots/desktop-landing-dark.png) | ![Guides to bKash, Nagad, OTP and phishing scams](docs/screenshots/desktop-learn-dark.png) |
+| **The whole site in Bangla** | **A result saved as a picture** |
+| ![The scanner and a Likely a scam result with the interface in Bangla](docs/screenshots/desktop-scan-scam-bn.png) | ![A 1080 by 1350 report card in Bangla with the risk score, scam type, top reasons and helplines](docs/screenshots/report-card-bn.png) |
 
 <p align="center">
   <img src="docs/screenshots/phone-landing-dark.png" alt="The landing page on a phone" width="260">
@@ -74,6 +76,8 @@ Every picture is taken from the running app by `web/e2e/screenshots.spec.ts`, wh
 - **Scan history, off until you turn it on:** a masked copy (phone numbers, codes, ids, emails and link paths replaced) is kept for 30 days under a random browser id. Filter, delete one, or clear all.
 - **Security dashboard:** totals, a risk histogram with the 35 and 65 cut-offs, scans per day, languages and scam types, for your own scans or everyone's, all from the database. Every chart can be shown as a table.
 - **Security education center:** how bKash, Nagad and OTP scams, phishing links and fake prizes work, with real-looking examples and what to do.
+- **Full Bangla interface:** one switch in the header turns every page, result, error, chart and date into Bangla or back. The choice is kept in the browser and applied before the first paint, so the page never flashes the other language.
+- **Save as image:** any result becomes a 1080 x 1350 picture (the verdict, score, scam type, top reasons and helplines) in the chosen language, ready to send to family on WhatsApp or Facebook.
 - **Dark and light mode, phone to desktop,** keyboard and screen reader friendly (checked with axe in CI).
 
 ## How it works
@@ -276,16 +280,16 @@ Each risk, what stops it and the test that checks it are in [docs/security-revie
 
 ```bash
 pytest --cov                                   # 103 backend tests, fails under 90% coverage (now 96%)
-cd web && npm test                             # 39 unit tests (Vitest and Testing Library)
+cd web && npm test                             # 48 unit tests (Vitest and Testing Library)
 npx playwright install chromium                # once
-npm run build && npm run e2e                   # 32 browser tests on desktop and phone, with the API running
+npm run build && npm run e2e                   # 46 browser tests on desktop and phone, with the API running
 ```
 
 CI (`.github/workflows/ci.yml`) runs on every pull request:
 
 - **Backend:** ruff, pytest with coverage against SQLite and a real PostgreSQL 16, and both hand-written test sets.
 - **Website:** ESLint, TypeScript, Prettier, Vitest and a production build.
-- **Browser tests:** Playwright on a desktop and a Pixel 7 against the real API: scanning samples and pasted text, masked history and delete, the dashboard, opt-in saving, a busy API, no sideways scrolling, security headers, and axe accessibility checks on every page in light and dark mode.
+- **Browser tests:** Playwright on a desktop and a Pixel 7 against the real API: scanning samples and pasted text, masked history and delete, the dashboard, opt-in saving, a busy API, the Bangla switch, the saved picture, no sideways scrolling, security headers, and axe accessibility checks on every page in light and dark mode and in Bangla.
 - **Docker:** builds both images, starts PostgreSQL, the API and the website with docker compose, and checks that a saved scan reaches the database masked.
 - **Dependency audit:** `pip-audit` and `npm audit`.
 
@@ -347,6 +351,11 @@ The work went in through pull requests, one per phase, each with small commits:
 7. Security review fixes, security headers and browser tests (#17)
 8. Docker, docker compose and Render (#18)
 9. This README and the screenshots (#19)
+10. The full Bangla interface, and a fix for the saved light theme (#20)
+11. Save a result as a picture (#21)
+12. Version 2 becomes the main version (#22, #23)
+
+Version 1 (React and Vite, the first engine) is kept on the [`v1`](https://github.com/mortaja-nijul/scam-sms-shield/tree/v1) branch.
 
 ## Limitations
 

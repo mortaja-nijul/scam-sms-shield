@@ -20,7 +20,7 @@ services:
           name: scam-sms-shield-db
           property: connectionString
       - key: ALLOWED_ORIGINS
-        value: https://scam-sms-shield-v2.vercel.app
+        value: https://scam-sms-shield.vercel.app
       - key: TRUST_PROXY_HEADERS
         value: "true"
       - key: LLM_PROVIDER

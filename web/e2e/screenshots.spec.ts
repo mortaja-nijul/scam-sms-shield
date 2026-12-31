@@ -77,6 +77,19 @@ test.describe("desktop pictures", () => {
     await page.screenshot({ path: `${OUT}/desktop-scan-safe-light.png`, fullPage: true });
   });
 
+  test("the Bangla interface and the report picture", async ({ page }) => {
+    await theme(page, "dark");
+    await page.addInitScript(() => localStorage.setItem("sss-lang", "bn"));
+    await page.goto("/scan");
+    await scanSample(page, "লিংকসহ পুরস্কার (বাংলিশ)", /সম্ভবত প্রতারণা/);
+    await toTop(page);
+    await page.screenshot({ path: `${OUT}/desktop-scan-scam-bn.png` });
+
+    const download = page.waitForEvent("download");
+    await page.getByRole("button", { name: "ছবি হিসেবে রাখুন" }).click();
+    await (await download).saveAs(`${OUT}/report-card-bn.png`);
+  });
+
   test("demo recording", async ({ browser }) => {
     const context = await browser.newContext({
       viewport: { width: 1200, height: 760 },

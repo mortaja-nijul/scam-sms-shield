@@ -169,6 +169,8 @@ def test_too_long_message_rejected(client):
 
 def test_cors_allows_the_site_its_previews_and_localhost(client):
     for origin in (
+        "https://scam-sms-shield.vercel.app",
+        "https://scam-sms-shield-git-main-nijul.vercel.app",
         "https://scam-sms-shield-v2.vercel.app",
         "https://scam-sms-shield-v2-git-v2-nijul.vercel.app",
         "https://scam-sms-shield-v2-a1b2c3d4e-nijul.vercel.app",
@@ -185,6 +187,8 @@ def test_cors_blocks_unknown_origins(client):
         "https://evil.example.com",
         "https://evil.vercel.app",  # someone else's Vercel site
         "https://scam-sms-shield-v2-copy.vercel.app",  # a look-alike outside the team
+        "https://scam-sms-shield-copy.vercel.app",
+        "https://scam-sms-shield.vercel.app.evil.com",
         "https://scam-sms-shield-v2.vercel.app.evil.com",
     ):
         response = client.options(
