@@ -11,7 +11,7 @@ A web app that checks text messages for fake bKash, Nagad, Rocket and bank alert
 [![Live demo](https://img.shields.io/badge/Live_demo-Open_app-0E7490?style=for-the-badge&logo=vercel&logoColor=white&labelColor=555555)](https://scam-sms-shield.vercel.app)
 [![CI](https://img.shields.io/github/actions/workflow/status/mortaja-nijul/scam-sms-shield/ci.yml?branch=main&style=for-the-badge&label=CI)](https://github.com/mortaja-nijul/scam-sms-shield/actions/workflows/ci.yml)
 [![Coverage](https://img.shields.io/badge/Coverage-96%25-3FB950?style=for-the-badge&labelColor=555555)](pyproject.toml)
-[![Tests](https://img.shields.io/badge/Tests-103_backend_·_48_unit_·_46_browser-3FB950?style=for-the-badge&labelColor=555555)](#tests)
+[![Tests](https://img.shields.io/badge/Tests-107_backend_·_53_unit_·_46_browser-3FB950?style=for-the-badge&labelColor=555555)](#tests)
 [![License](https://img.shields.io/badge/License-MIT-17191C?style=for-the-badge&labelColor=555555)](LICENSE)
 
 ![Python](https://img.shields.io/badge/Python-3.12-3776AB?style=for-the-badge&logo=python&logoColor=white)
@@ -216,9 +216,12 @@ Without `DATABASE_URL` the API uses a SQLite file, `scam_sms_shield.db`. All set
 python ml/build_dataset.py     # writes data/sms_dataset.csv (fixed seed, same file every time)
 python ml/split.py             # template-grouped train, validation and test splits
 python ml/train.py             # compares the models, writes backend/models/ and ml/reports/model_report.md
+                               # and exports the chosen model to backend/models/sms_model_v2.json
 python ml/evaluate.py holdout  # scores the hand-written sets
 python ml/evaluate.py final
 ```
+
+The API reads the exported JSON model with a small pure-Python reader (`backend/app/engine/linear_model.py`), so it runs without scikit-learn, SciPy or NumPy. A fresh server starts in about half a second instead of installing those libraries first, and `backend/tests/test_model_export.py` checks that the JSON model gives the same probabilities as the scikit-learn one on every message in the data sets. Training needs `backend/requirements-ml.txt`, which `requirements-dev.txt` includes.
 
 ## API
 
@@ -279,8 +282,8 @@ Each risk, what stops it and the test that checks it are in [docs/security-revie
 ## Tests
 
 ```bash
-pytest --cov                                   # 103 backend tests, fails under 90% coverage (now 96%)
-cd web && npm test                             # 48 unit tests (Vitest and Testing Library)
+pytest --cov                                   # 107 backend tests, fails under 90% coverage (now 96%)
+cd web && npm test                             # 53 unit tests (Vitest and Testing Library)
 npx playwright install chromium                # once
 npm run build && npm run e2e                   # 46 browser tests on desktop and phone, with the API running
 ```
@@ -312,6 +315,7 @@ For a fork, set `ALLOWED_ORIGIN_REGEX` (or `ALLOWED_ORIGINS`) to your own websit
 │   ├── build_dataset.py     # writes the dataset from templates
 │   ├── split.py             # template-grouped splits
 │   ├── train.py             # compares models, trains, writes metrics
+│   ├── export_model.py      # writes the model as JSON for the API
 │   ├── evaluate.py          # scores the engine on any set
 │   ├── reports/             # dataset and model reports
 │   └── tests/               # no leaks between splits
@@ -323,7 +327,7 @@ For a fork, set `ALLOWED_ORIGIN_REGEX` (or `ALLOWED_ORIGINS`) to your own websit
 │   │   ├── engine/          # preprocessing, language, model, rules, LLM, analyzer
 │   │   ├── schemas/         # Pydantic request and answer models
 │   │   └── services/        # history and masking
-│   ├── models/              # trained model and metrics
+│   ├── models/              # trained model (joblib and JSON) and metrics
 │   ├── tests/               # pytest
 │   └── Dockerfile
 ├── web/
