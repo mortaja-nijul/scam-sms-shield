@@ -50,6 +50,7 @@ from sklearn.svm import LinearSVC
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend"))
 
+import export_model  # noqa: E402
 from app.engine.preprocess import normalize_all  # noqa: E402
 
 DATA_DIR = ROOT / "data" / "processed"
@@ -405,6 +406,7 @@ def main() -> None:
         MODEL_PATH,
         compress=3,
     )
+    export_model.export(MODEL_PATH)
     METRICS_PATH.write_text(json.dumps(metrics, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
     REPORT_PATH.write_text(write_report(metrics), encoding="utf-8")

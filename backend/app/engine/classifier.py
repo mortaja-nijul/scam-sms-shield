@@ -1,12 +1,13 @@
 """Layer 1: the trained text classifier (version 2 model).
 
-The model file holds two scikit-learn pipelines made by `ml/train.py`:
+The model file holds two models made by `ml/train.py` and exported to JSON by
+`ml/export_model.py`, so the API runs them without scikit-learn:
 
 * ``label_model`` gives probabilities for legitimate, promotional,
   suspicious and scam;
 * ``type_model`` names the most likely kind of scam.
 
-Both pipelines clean the text themselves, so they take the raw message.
+Both models take the text cleaned by `preprocess.normalize`.
 """
 
 from __future__ import annotations
@@ -15,9 +16,10 @@ from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
 
-import joblib
+from .linear_model import LinearTextModel, load_bundle
+from .preprocess import normalize
 
-MODEL_PATH = Path(__file__).resolve().parents[2] / "models" / "sms_model_v2.joblib"
+MODEL_PATH = Path(__file__).resolve().parents[2] / "models" / "sms_model_v2.json"
 LEGIT = "legitimate"
 PROMO = "promotional"
 SUSPICIOUS = "suspicious"
@@ -67,22 +69,23 @@ class SmsClassifier:
     def __init__(self, path: Path = MODEL_PATH) -> None:
         if not path.exists():
             raise FileNotFoundError(
-                f"Model file not found at {path}. Run `python ml/train.py` from the repo root first."
+                f"Model file not found at {path}. Run `python ml/train.py` and `python ml/export_model.py` from the repo root first."
             )
-        bundle = joblib.load(path)
-        self.label_model = bundle["label_model"]
-        self.type_model = bundle["type_model"]
+        bundle = load_bundle(path)
+        self.label_model = LinearTextModel(bundle["label_model"])
+        self.type_model = LinearTextModel(bundle["type_model"])
         self.threshold: float = float(bundle["scam_threshold"])
         self.model_name: str = bundle.get("model_name", "")
         self.setting: str = bundle.get("setting", "")
         self.trained_at: str = bundle.get("trained_at", "")
         self.sklearn_version: str = bundle.get("sklearn_version", "")
-        self.classes: list[str] = [str(c) for c in self.label_model.classes_]
-        self.scam_types: list[str] = [str(c) for c in self.type_model.classes_]
+        self.classes: list[str] = self.label_model.classes
+        self.scam_types: list[str] = self.type_model.classes
 
     def predict(self, text: str) -> Prediction:
-        labels = self.label_model.predict_proba([text])[0]
-        types = self.type_model.predict_proba([text])[0]
+        clean = normalize(text)
+        labels = self.label_model.predict_proba(clean)
+        types = self.type_model.predict_proba(clean)
         return Prediction(
             probabilities={c: float(p) for c, p in zip(self.classes, labels, strict=True)},
             scam_types={c: float(p) for c, p in zip(self.scam_types, types, strict=True)},
