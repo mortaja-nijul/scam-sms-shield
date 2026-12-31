@@ -1,8 +1,8 @@
 "use client";
 
-import { Eraser, History, Loader2, ScanSearch } from "lucide-react";
+import { Eraser, History, Loader2, RotateCcw, ScanSearch } from "lucide-react";
 import Link from "next/link";
-import { useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import { L } from "@/components/l";
 import { useT } from "@/components/lang-toggle";
@@ -12,7 +12,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
-import { ApiError, analyzeMessage, MAX_CHARS } from "@/lib/api";
+import { ApiError, analyzeMessage, MAX_CHARS, warmUp } from "@/lib/api";
 import { getClientId, getSavePreference, setSavePreference } from "@/lib/client-id";
 import { detectLanguage, LANGUAGE_NAMES } from "@/lib/language";
 import { SAMPLES } from "@/lib/samples";
@@ -30,6 +30,10 @@ const ERROR_TEXT: Record<string, { en: string; bn: string }> = {
     en: `The message is too long. Paste up to ${MAX_CHARS} characters.`,
     bn: `মেসেজটি অনেক বড়। সর্বোচ্চ ${MAX_CHARS} অক্ষর পেস্ট করুন।`,
   },
+  timeout: {
+    en: "The check took too long. The service may have been starting up, so try again.",
+    bn: "যাচাইয়ে অনেক সময় লেগেছে। সার্ভিসটি হয়তো চালু হচ্ছিল, আবার চেষ্টা করুন।",
+  },
   invalid: { en: "Paste a message to check.", bn: "যাচাই করতে একটি মেসেজ পেস্ট করুন।" },
   busy: {
     en: "Too many checks in a short time. Wait a minute and try again.",
@@ -41,15 +45,21 @@ const ERROR_TEXT: Record<string, { en: string; bn: string }> = {
   },
 };
 
+/** Codes where trying the same message again can work. */
+const RETRYABLE = new Set(["offline", "timeout", "server", "busy"]);
+
+/** After this long, the loading card explains that the first scan can be slower. */
+const SLOW_AFTER_MS = 3_000;
+
 const SAMPLE_DOT = { scam: "bg-scam", suspicious: "bg-suspicious", safe: "bg-safe" } as const;
 
 const noSubscribe = () => () => {};
 
 type State =
   | { status: "idle" }
-  | { status: "loading" }
+  | { status: "loading"; slow: boolean }
   | { status: "done"; result: AnalyzeResult; message: string }
-  | { status: "error"; code: string };
+  | { status: "error"; code: string; text: string };
 
 export function Scanner() {
   const [message, setMessage] = useState("");
@@ -62,6 +72,10 @@ export function Scanner() {
   const [saveOverride, setSaveOverride] = useState<boolean | null>(null);
   const save = saveOverride ?? storedSave;
 
+  useEffect(() => {
+    void warmUp();
+  }, []);
+
   const detected = detectLanguage(message);
   const length = Array.from(message).length;
   const tooLong = length > MAX_CHARS;
@@ -72,7 +86,11 @@ export function Scanner() {
     controller.current?.abort();
     const current = new AbortController();
     controller.current = current;
-    setState({ status: "loading" });
+    setState({ status: "loading", slow: false });
+    const slowTimer = setTimeout(() => {
+      if (!current.signal.aborted)
+        setState((s) => (s.status === "loading" ? { status: "loading", slow: true } : s));
+    }, SLOW_AFTER_MS);
     try {
       const clientId = save ? getClientId() : null;
       const result = await analyzeMessage(text, language, { signal: current.signal, clientId, save });
@@ -81,7 +99,9 @@ export function Scanner() {
     } catch (error) {
       if (error instanceof DOMException && error.name === "AbortError") return;
       const code = error instanceof ApiError ? error.code : "server";
-      setState({ status: "error", code: code in ERROR_TEXT ? code : "server" });
+      setState({ status: "error", code: code in ERROR_TEXT ? code : "server", text });
+    } finally {
+      clearTimeout(slowTimer);
     }
   }
 
@@ -243,8 +263,15 @@ export function Scanner() {
           <Card className="min-h-64 overflow-hidden" aria-busy="true">
             <div className="bg-brand h-0.5 w-full animate-pulse" />
             <CardContent className="flex flex-col gap-3 pt-5">
-              <p className="text-muted text-sm">
-                <L en="Checking the message…" bn="মেসেজটি যাচাই হচ্ছে…" />
+              <p className="text-muted text-sm" aria-live="polite">
+                {state.slow ? (
+                  <L
+                    en="Still checking. The first scan after a quiet spell can take a few seconds while the service starts."
+                    bn="এখনো যাচাই হচ্ছে। কিছুক্ষণ ব্যবহার না হলে প্রথম যাচাইয়ে সার্ভিস চালু হতে কয়েক সেকেন্ড লাগতে পারে।"
+                  />
+                ) : (
+                  <L en="Checking the message…" bn="মেসেজটি যাচাই হচ্ছে…" />
+                )}
               </p>
               <div className="bg-panel-2 h-6 w-1/2 animate-pulse rounded" />
               <div className="bg-panel-2 h-2.5 w-full animate-pulse rounded" />
@@ -254,8 +281,16 @@ export function Scanner() {
         )}
         {state.status === "error" && (
           <Card role="alert" className="border-scam/50">
-            <CardContent className="pt-5 text-sm">
-              <L en={ERROR_TEXT[state.code].en} bn={ERROR_TEXT[state.code].bn} />
+            <CardContent className="flex flex-col items-start gap-3 pt-5 text-sm">
+              <p>
+                <L en={ERROR_TEXT[state.code].en} bn={ERROR_TEXT[state.code].bn} />
+              </p>
+              {RETRYABLE.has(state.code) && (
+                <Button variant="outline" size="sm" onClick={() => void scan(state.text)}>
+                  <RotateCcw />
+                  <L en="Try again" bn="আবার চেষ্টা করুন" />
+                </Button>
+              )}
             </CardContent>
           </Card>
         )}

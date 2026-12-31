@@ -1,4 +1,4 @@
--r requirements.txt
+-r requirements-ml.txt
 pandas==3.0.5
 pytest==9.1.1
 httpx==0.29.0
