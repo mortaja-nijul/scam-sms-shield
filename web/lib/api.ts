@@ -3,7 +3,10 @@ import type { AnalyzeResult, ApiErrorBody, HistoryPage, LanguageChoice, Statisti
 
 export const MAX_CHARS = 2000;
 
-export type ApiErrorCode = "offline" | "too_long" | "invalid" | "busy" | "not_found" | "server";
+export type ApiErrorCode = "offline" | "timeout" | "too_long" | "invalid" | "busy" | "not_found" | "server";
+
+/** How long a scan may take before the site stops waiting and offers a retry. */
+export const ANALYZE_TIMEOUT_MS = 20_000;
 
 export class ApiError extends Error {
   constructor(
@@ -19,6 +22,8 @@ interface CallOptions {
   signal?: AbortSignal;
   fetcher?: typeof fetch;
   clientId?: string | null;
+  /** Give up after this many milliseconds and report a timeout. */
+  timeoutMs?: number;
 }
 
 function codeForStatus(status: number): ApiErrorCode {
@@ -33,12 +38,32 @@ async function call<T>(path: string, init: RequestInit, options: CallOptions = {
   const fetcher = options.fetcher ?? fetch;
   const headers = new Headers(init.headers);
   if (options.clientId) headers.set("X-Client-Id", options.clientId);
+  // One signal that fires when the caller aborts or the time limit passes.
+  const controller = new AbortController();
+  let timedOut = false;
+  const onAbort = () => controller.abort();
+  if (options.signal?.aborted) controller.abort();
+  options.signal?.addEventListener("abort", onAbort, { once: true });
+  const timer = options.timeoutMs
+    ? setTimeout(() => {
+        timedOut = true;
+        controller.abort();
+      }, options.timeoutMs)
+    : undefined;
   let response: Response;
   try {
-    response = await fetcher(`${apiBaseUrl()}/api/v1${path}`, { ...init, headers, signal: options.signal });
+    response = await fetcher(`${apiBaseUrl()}/api/v1${path}`, {
+      ...init,
+      headers,
+      signal: controller.signal,
+    });
   } catch (error) {
+    if (timedOut) throw new ApiError("timeout", "The checking service took too long to answer.");
     if (error instanceof DOMException && error.name === "AbortError") throw error;
     throw new ApiError("offline", "The checking service could not be reached.");
+  } finally {
+    clearTimeout(timer);
+    options.signal?.removeEventListener("abort", onAbort);
   }
   if (!response.ok) {
     let text = `The checking service answered ${response.status}.`;
@@ -64,8 +89,22 @@ export function analyzeMessage(
   return call<AnalyzeResult>(
     "/analyze",
     { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) },
-    options,
+    { timeoutMs: ANALYZE_TIMEOUT_MS, ...options },
   );
+}
+
+/**
+ * Wake the API when the scanner opens. A hosted server that has been idle needs
+ * a moment to start, and this lets that happen while the person is still
+ * pasting their message. Failures are ignored: the scan itself reports them.
+ */
+export function warmUp(fetcher: typeof fetch = fetch): Promise<void> {
+  return fetcher(`${apiBaseUrl()}/api/v1/health`, { method: "GET", cache: "no-store" })
+    .then((response) => response.text()) // read the body so the request closes
+    .then(
+      () => undefined,
+      () => undefined,
+    );
 }
 
 export function fetchHistory(

@@ -1,12 +1,14 @@
 import { describe, expect, it, vi } from "vitest";
 
 import {
+  ANALYZE_TIMEOUT_MS,
   ApiError,
   analyzeMessage,
   clearHistory,
   deleteHistoryItem,
   fetchHistory,
   fetchStatistics,
+  warmUp,
 } from "@/lib/api";
 
 function reply(status: number, body: unknown) {
@@ -83,5 +85,51 @@ describe("history and statistics calls", () => {
       fetcher: reply(404, { error: { message: "No" } }),
     }).catch((e: unknown) => e);
     expect((error as ApiError).code).toBe("not_found");
+  });
+});
+
+describe("timeouts and warm-up", () => {
+  it("reports a scan that takes too long as a timeout", async () => {
+    vi.useFakeTimers();
+    try {
+      const fetcher = vi.fn(
+        (_url: string, init: RequestInit) =>
+          new Promise<Response>((_resolve, reject) => {
+            init.signal?.addEventListener("abort", () => reject(new DOMException("Aborted", "AbortError")));
+          }),
+      );
+      const pending = analyzeMessage("Share your OTP", "auto", {
+        fetcher: fetcher as unknown as typeof fetch,
+      });
+      const check = expect(pending).rejects.toMatchObject({ code: "timeout" });
+      await vi.advanceTimersByTimeAsync(ANALYZE_TIMEOUT_MS + 1);
+      await check;
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("still lets the caller cancel a scan", async () => {
+    const outer = new AbortController();
+    const fetcher = vi.fn(
+      (_url: string, init: RequestInit) =>
+        new Promise<Response>((_resolve, reject) => {
+          init.signal?.addEventListener("abort", () => reject(new DOMException("Aborted", "AbortError")));
+        }),
+    );
+    const pending = analyzeMessage("Share your OTP", "auto", {
+      fetcher: fetcher as unknown as typeof fetch,
+      signal: outer.signal,
+    });
+    outer.abort();
+    await expect(pending).rejects.toMatchObject({ name: "AbortError" });
+  });
+
+  it("wakes the service with a health check and ignores failures", async () => {
+    const ok = vi.fn().mockResolvedValue(new Response("{}"));
+    await warmUp(ok as unknown as typeof fetch);
+    expect(ok.mock.calls[0][0]).toMatch(/\/api\/v1\/health$/);
+    const down = vi.fn().mockRejectedValue(new TypeError("Failed to fetch"));
+    await expect(warmUp(down as unknown as typeof fetch)).resolves.toBeUndefined();
   });
 });
