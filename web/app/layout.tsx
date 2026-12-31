@@ -2,7 +2,8 @@ import type { Metadata, Viewport } from "next";
 
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
-import { THEME_SCRIPT } from "@/components/theme-toggle";
+
+import { THEME_SCRIPT } from "@/lib/theme";
 
 import "./globals.css";
 
