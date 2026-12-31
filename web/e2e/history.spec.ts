@@ -24,9 +24,9 @@ test("a saved scan shows up masked in history and on the dashboard, then can be 
   await page.goto("/dashboard");
   await expect(page.getByText("Messages analyzed")).toBeVisible();
   const totals = page.getByRole("region", { name: "Totals" });
-  await expect(totals.getByText("Messages analyzed").locator("xpath=following-sibling::p[1]")).toHaveText(
-    "1",
-  );
+  await expect(
+    totals.getByText("Messages analyzed").locator("xpath=ancestor::p[1]/following-sibling::p[1]"),
+  ).toHaveText("1");
 
   await page.goto("/history");
   await page

@@ -60,7 +60,13 @@ def save_scan(session: Session, settings: Settings, client_id: str, text: str, r
         category=result["category"]["id"],
         language=result["language"]["id"],
         reasons=[
-            {"id": r["id"], "source": r["source"], "severity": r["severity"], "title": r["title"]["en"]}
+            {
+                "id": r["id"],
+                "source": r["source"],
+                "severity": r["severity"],
+                "title": r["title"]["en"],
+                "title_bn": r["title"].get("bn"),
+            }
             for r in result["reasons"]
         ],
         link_count=len(result["links"]),

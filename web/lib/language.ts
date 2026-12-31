@@ -29,8 +29,8 @@ export function detectLanguage(text: string): Language | null {
   return hits >= 2 && hits / words.length >= 0.18 ? "banglish" : "english";
 }
 
-export const LANGUAGE_NAMES: Record<Language, string> = {
-  bangla: "Bangla",
-  english: "English",
-  banglish: "Banglish",
+export const LANGUAGE_NAMES: Record<Language, { en: string; bn: string }> = {
+  bangla: { en: "Bangla", bn: "বাংলা" },
+  english: { en: "English", bn: "ইংরেজি" },
+  banglish: { en: "Banglish", bn: "বাংলিশ" },
 };

@@ -4,6 +4,8 @@ import { ChevronDown, Loader2, ScanSearch, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 
+import { L } from "@/components/l";
+import { useLang, useT } from "@/components/lang-toggle";
 import { VERDICT_TEXT, VERDICT_TONE } from "@/components/scanner/verdict";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -16,12 +18,20 @@ import type { HistoryItem, HistoryPage, Verdict } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 const PAGE = 20;
-const FILTERS: { value: Verdict | null; label: string }[] = [
-  { value: null, label: "All" },
-  { value: "SCAM", label: "Scam" },
-  { value: "SUSPICIOUS", label: "Suspicious" },
-  { value: "SAFE", label: "Safe" },
+const FILTERS: { value: Verdict | null; label: string; bn: string }[] = [
+  { value: null, label: "All", bn: "সব" },
+  { value: "SCAM", label: "Scam", bn: "প্রতারণা" },
+  { value: "SUSPICIOUS", label: "Suspicious", bn: "সন্দেহজনক" },
+  { value: "SAFE", label: "Safe", bn: "নিরাপদ" },
 ];
+
+type ErrorKey = "offline" | "load" | "delete" | "clear";
+const ERRORS: Record<ErrorKey, { en: string; bn: string }> = {
+  offline: { en: "The service could not be reached.", bn: "সার্ভিসে সংযোগ পাওয়া যায়নি।" },
+  load: { en: "History could not be loaded.", bn: "ইতিহাস লোড করা যায়নি।" },
+  delete: { en: "That scan could not be deleted. Try again.", bn: "যাচাইটি মোছা যায়নি। আবার চেষ্টা করুন।" },
+  clear: { en: "History could not be cleared. Try again.", bn: "ইতিহাস মোছা যায়নি। আবার চেষ্টা করুন।" },
+};
 
 type Load = "loading" | "ready" | "error";
 
@@ -34,7 +44,9 @@ export function HistoryList() {
   const [total, setTotal] = useState(0);
   const [verdict, setVerdict] = useState<Verdict | null>(null);
   const [status, setStatus] = useState<Load>("loading");
-  const [error, setError] = useState("");
+  const [error, setError] = useState<ErrorKey | null>(null);
+  const lang = useLang();
+  const t = useT();
   const [busyId, setBusyId] = useState<string | null>(null);
   const [confirmClear, setConfirmClear] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -46,11 +58,7 @@ export function HistoryList() {
   }, []);
 
   const fail = useCallback((e: unknown) => {
-    setError(
-      e instanceof ApiError && e.code === "offline"
-        ? "The service could not be reached."
-        : "History could not be loaded.",
-    );
+    setError(e instanceof ApiError && e.code === "offline" ? "offline" : "load");
     setStatus("error");
   }, []);
 
@@ -80,7 +88,7 @@ export function HistoryList() {
       setItems((current) => current.filter((item) => item.id !== id));
       setTotal((n) => n - 1);
     } catch {
-      setError("That scan could not be deleted. Try again.");
+      setError("delete");
     } finally {
       setBusyId(null);
     }
@@ -95,7 +103,7 @@ export function HistoryList() {
       setTotal(0);
       setConfirmClear(false);
     } catch {
-      setError("History could not be cleared. Try again.");
+      setError("clear");
     } finally {
       setBusyId(null);
     }
@@ -112,7 +120,10 @@ export function HistoryList() {
     return (
       <Card>
         <CardContent className="text-muted pt-5 text-sm">
-          This browser blocks local storage, so there is no history to show. Scans still work.
+          <L
+            en="This browser blocks local storage, so there is no history to show. Scans still work."
+            bn="এই ব্রাউজার লোকাল স্টোরেজ বন্ধ রেখেছে, তাই দেখানোর মতো ইতিহাস নেই। যাচাই তবুও কাজ করবে।"
+          />
         </CardContent>
       </Card>
     );
@@ -121,7 +132,11 @@ export function HistoryList() {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div role="group" aria-label="Filter by verdict" className="flex flex-wrap gap-1.5">
+        <div
+          role="group"
+          aria-label={t("Filter by verdict", "ফলাফল অনুযায়ী বাছাই")}
+          className="flex flex-wrap gap-1.5"
+        >
           {FILTERS.map((filter) => (
             <Button
               key={filter.label}
@@ -133,7 +148,7 @@ export function HistoryList() {
                 setVerdict(filter.value);
               }}
             >
-              {filter.label}
+              <L en={filter.label} bn={filter.bn} />
             </Button>
           ))}
         </div>
@@ -141,9 +156,11 @@ export function HistoryList() {
           <div className="flex items-center gap-2">
             {confirmClear ? (
               <>
-                <span className="text-sm">Delete all {total} saved scans?</span>
+                <span className="text-sm">
+                  <L en={`Delete all ${total} saved scans?`} bn={`সংরক্ষিত ${total}টি যাচাই সব মুছবেন?`} />
+                </span>
                 <Button size="sm" variant="outline" onClick={() => setConfirmClear(false)}>
-                  Cancel
+                  <L en="Cancel" bn="বাতিল" />
                 </Button>
                 <Button
                   size="sm"
@@ -152,13 +169,13 @@ export function HistoryList() {
                   disabled={busyId === "all"}
                 >
                   {busyId === "all" && <Loader2 className="animate-spin" />}
-                  Delete all
+                  <L en="Delete all" bn="সব মুছুন" />
                 </Button>
               </>
             ) : (
               <Button size="sm" variant="outline" onClick={() => setConfirmClear(true)}>
                 <Trash2 />
-                Clear history
+                <L en="Clear history" bn="ইতিহাস মুছুন" />
               </Button>
             )}
           </div>
@@ -167,12 +184,16 @@ export function HistoryList() {
 
       {error && status === "ready" && (
         <p role="alert" className="text-scam text-sm">
-          {error}
+          <L en={ERRORS[error].en} bn={ERRORS[error].bn} />
         </p>
       )}
 
       {status === "loading" && (
-        <div className="flex flex-col gap-3" aria-busy="true" aria-label="Loading history">
+        <div
+          className="flex flex-col gap-3"
+          aria-busy="true"
+          aria-label={t("Loading history", "ইতিহাস লোড হচ্ছে")}
+        >
           {[0, 1, 2].map((n) => (
             <div key={n} className="border-border bg-panel h-24 animate-pulse rounded-xl border" />
           ))}
@@ -182,9 +203,9 @@ export function HistoryList() {
       {status === "error" && (
         <Card role="alert" className="border-scam/50">
           <CardContent className="flex flex-wrap items-center justify-between gap-3 pt-5 text-sm">
-            {error}
+            {error && <L en={ERRORS[error].en} bn={ERRORS[error].bn} />}
             <Button size="sm" variant="outline" onClick={() => clientId && void load(clientId, verdict, 0)}>
-              Try again
+              <L en="Try again" bn="আবার চেষ্টা করুন" />
             </Button>
           </CardContent>
         </Card>
@@ -193,11 +214,18 @@ export function HistoryList() {
       {status === "ready" && items.length === 0 && (
         <Card className="border-dashed">
           <CardContent className="text-muted flex flex-col items-center gap-3 pt-6 text-center text-sm">
-            {verdict ? `No ${VERDICT_TEXT[verdict].toLowerCase()} scans saved.` : "No saved scans yet."}
+            {verdict ? (
+              <L
+                en={`No ${FILTERS.find((f) => f.value === verdict)?.label.toLowerCase()} scans saved.`}
+                bn={`কোনো ${FILTERS.find((f) => f.value === verdict)?.bn} যাচাই সংরক্ষিত নেই।`}
+              />
+            ) : (
+              <L en="No saved scans yet." bn="এখনো কোনো যাচাই সংরক্ষিত নেই।" />
+            )}
             <Button asChild size="sm">
               <Link href="/scan">
                 <ScanSearch />
-                Check a message
+                <L en="Check a message" bn="মেসেজ যাচাই করুন" />
               </Link>
             </Button>
           </CardContent>
@@ -207,7 +235,10 @@ export function HistoryList() {
       {status === "ready" && items.length > 0 && (
         <>
           <p className="text-muted text-sm">
-            {total} saved scan{total === 1 ? "" : "s"}. Phone numbers, codes and ids are hidden.
+            <L
+              en={`${total} saved scan${total === 1 ? "" : "s"}. Phone numbers, codes and ids are hidden.`}
+              bn={`${total}টি সংরক্ষিত যাচাই। ফোন নম্বর, কোড ও আইডি লুকানো আছে।`}
+            />
           </p>
           <ul className="flex flex-col gap-3">
             {items.map((item) => {
@@ -217,17 +248,24 @@ export function HistoryList() {
                   <Card>
                     <CardContent className="flex flex-col gap-3 pt-4">
                       <div className="flex flex-wrap items-center gap-2">
-                        <Badge tone={tone}>{VERDICT_TEXT[item.verdict]}</Badge>
+                        <Badge tone={tone}>
+                          <L en={VERDICT_TEXT[item.verdict].en} bn={VERDICT_TEXT[item.verdict].bn} />
+                        </Badge>
                         <span className="font-mono text-sm">{item.risk_score}/100</span>
-                        <span className="text-muted text-sm">{categoryName(item.category)}</span>
+                        <span className="text-muted text-sm">
+                          <L en={categoryName(item.category).en} bn={categoryName(item.category).bn} />
+                        </span>
                         <time dateTime={item.created_at} className="text-muted ml-auto text-xs">
-                          {formatDateTime(item.created_at)}
+                          {formatDateTime(item.created_at, lang)}
                         </time>
                         <Button
                           size="icon"
                           variant="ghost"
                           className="size-8"
-                          aria-label={`Delete the scan from ${formatDateTime(item.created_at)}`}
+                          aria-label={t(
+                            `Delete the scan from ${formatDateTime(item.created_at)}`,
+                            `${formatDateTime(item.created_at, "bn")} এর যাচাই মুছুন`,
+                          )}
                           disabled={busyId === item.id}
                           onClick={() => void remove(item.id)}
                         >
@@ -242,7 +280,10 @@ export function HistoryList() {
                               className="size-4 transition-transform group-open:rotate-180"
                               aria-hidden
                             />
-                            {item.reasons.length} reason{item.reasons.length === 1 ? "" : "s"}
+                            <L
+                              en={`${item.reasons.length} reason${item.reasons.length === 1 ? "" : "s"}`}
+                              bn={`${item.reasons.length}টি কারণ`}
+                            />
                           </summary>
                           <ul className="mt-2 flex flex-col gap-1 pl-5">
                             {item.reasons.map((reason) => (
@@ -258,9 +299,13 @@ export function HistoryList() {
                                   )}
                                   aria-hidden
                                 />
-                                {reason.title}
+                                <L en={reason.title} bn={reason.title_bn ?? reason.title} />
                                 <span className="text-muted text-xs">
-                                  {reason.source === "ml" ? "ML model" : "Security rule"}
+                                  {reason.source === "ml" ? (
+                                    <L en="ML model" bn="এমএল মডেল" />
+                                  ) : (
+                                    <L en="Security rule" bn="নিরাপত্তা নিয়ম" />
+                                  )}
                                 </span>
                               </li>
                             ))}
@@ -281,7 +326,7 @@ export function HistoryList() {
               disabled={loadingMore}
             >
               {loadingMore && <Loader2 className="animate-spin" />}
-              Show more
+              <L en="Show more" bn="আরও দেখুন" />
             </Button>
           )}
         </>

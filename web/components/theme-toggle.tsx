@@ -3,11 +3,11 @@
 import { Moon, Sun } from "lucide-react";
 import { useSyncExternalStore } from "react";
 
+import { useT } from "@/components/lang-toggle";
 import { Button } from "@/components/ui/button";
+import { THEME_STORAGE_KEY } from "@/lib/theme";
 
-const STORAGE_KEY = "sss-theme";
-
-// The class on <html> is the source of truth. A small script in the layout
+// The class on <html> is the source of truth. THEME_SCRIPT in lib/theme.ts
 // sets it before the page paints, so the page never flashes the wrong theme.
 function subscribe(onChange: () => void) {
   const observer = new MutationObserver(onChange);
@@ -19,16 +19,15 @@ function isDark() {
   return document.documentElement.classList.contains("dark");
 }
 
-export const THEME_SCRIPT = `try{var t=localStorage.getItem("${STORAGE_KEY}");if(t==="light"){document.documentElement.classList.remove("dark")}}catch(e){}`;
-
 export function ThemeToggle() {
   const dark = useSyncExternalStore(subscribe, isDark, () => true);
+  const t = useT();
 
   function toggle() {
     const next = !dark;
     document.documentElement.classList.toggle("dark", next);
     try {
-      localStorage.setItem(STORAGE_KEY, next ? "dark" : "light");
+      localStorage.setItem(THEME_STORAGE_KEY, next ? "dark" : "light");
     } catch {
       // Private browsing can block storage; the switch still works for now.
     }
@@ -39,7 +38,9 @@ export function ThemeToggle() {
       variant="ghost"
       size="icon"
       onClick={toggle}
-      aria-label={dark ? "Switch to light theme" : "Switch to dark theme"}
+      aria-label={
+        dark ? t("Switch to light theme", "লাইট থিমে যান") : t("Switch to dark theme", "ডার্ক থিমে যান")
+      }
     >
       {dark ? <Sun /> : <Moon />}
     </Button>

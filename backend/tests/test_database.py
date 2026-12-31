@@ -35,7 +35,14 @@ RESULT = {
     "confidence": {"level": "high"},
     "category": {"id": "otp_theft"},
     "language": {"id": "english"},
-    "reasons": [{"id": "otp_request", "source": "rules", "severity": "high", "title": {"en": "Asks for an OTP"}}],
+    "reasons": [
+        {
+            "id": "otp_request",
+            "source": "rules",
+            "severity": "high",
+            "title": {"en": "Asks for an OTP", "bn": "ওটিপি চাওয়া হয়েছে"},
+        }
+    ],
     "links": [],
     "engine_version": "2.0.0",
 }

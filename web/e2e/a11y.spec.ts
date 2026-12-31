@@ -18,6 +18,9 @@ for (const scheme of ["light", "dark"] as const) {
     // The site starts dark; the theme toggle stores "light" to switch.
     await page.addInitScript((theme) => localStorage.setItem("sss-theme", theme), scheme);
     await page.goto("/scan");
+    // The stored theme must be applied before the page paints.
+    if (scheme === "light") await expect(page.locator("html")).not.toHaveClass(/\bdark\b/);
+    else await expect(page.locator("html")).toHaveClass(/\bdark\b/);
     await page.getByRole("button", { name: "Account block link (English)" }).click();
     await expect(page.getByRole("heading", { name: "Likely a scam" })).toBeVisible();
     const results = await new AxeBuilder({ page }).withTags(["wcag2aa"]).analyze();

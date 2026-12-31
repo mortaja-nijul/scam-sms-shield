@@ -4,6 +4,8 @@ import { Eraser, History, Loader2, ScanSearch } from "lucide-react";
 import Link from "next/link";
 import { useRef, useState, useSyncExternalStore } from "react";
 
+import { L } from "@/components/l";
+import { useT } from "@/components/lang-toggle";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -19,12 +21,24 @@ import { cn } from "@/lib/utils";
 
 import { ResultView } from "./result-view";
 
-const ERROR_TEXT: Record<string, string> = {
-  offline: "The checking service could not be reached. Check your connection and try again.",
-  too_long: `The message is too long. Paste up to ${MAX_CHARS} characters.`,
-  invalid: "Paste a message to check.",
-  busy: "Too many checks in a short time. Wait a minute and try again.",
-  server: "The checking service had a problem. Try again in a moment.",
+const ERROR_TEXT: Record<string, { en: string; bn: string }> = {
+  offline: {
+    en: "The checking service could not be reached. Check your connection and try again.",
+    bn: "যাচাই সার্ভিসে সংযোগ পাওয়া যায়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।",
+  },
+  too_long: {
+    en: `The message is too long. Paste up to ${MAX_CHARS} characters.`,
+    bn: `মেসেজটি অনেক বড়। সর্বোচ্চ ${MAX_CHARS} অক্ষর পেস্ট করুন।`,
+  },
+  invalid: { en: "Paste a message to check.", bn: "যাচাই করতে একটি মেসেজ পেস্ট করুন।" },
+  busy: {
+    en: "Too many checks in a short time. Wait a minute and try again.",
+    bn: "অল্প সময়ে অনেকবার যাচাই করা হয়েছে। এক মিনিট অপেক্ষা করে আবার চেষ্টা করুন।",
+  },
+  server: {
+    en: "The checking service had a problem. Try again in a moment.",
+    bn: "যাচাই সার্ভিসে সমস্যা হয়েছে। একটু পরে আবার চেষ্টা করুন।",
+  },
 };
 
 const SAMPLE_DOT = { scam: "bg-scam", suspicious: "bg-suspicious", safe: "bg-safe" } as const;
@@ -35,12 +49,13 @@ type State =
   | { status: "idle" }
   | { status: "loading" }
   | { status: "done"; result: AnalyzeResult; message: string }
-  | { status: "error"; text: string };
+  | { status: "error"; code: string };
 
 export function Scanner() {
   const [message, setMessage] = useState("");
   const [language, setLanguage] = useState<LanguageChoice>("auto");
   const [state, setState] = useState<State>({ status: "idle" });
+  const t = useT();
   const controller = useRef<AbortController | null>(null);
   const resultRef = useRef<HTMLDivElement>(null);
   const storedSave = useSyncExternalStore(noSubscribe, getSavePreference, () => false);
@@ -66,7 +81,7 @@ export function Scanner() {
     } catch (error) {
       if (error instanceof DOMException && error.name === "AbortError") return;
       const code = error instanceof ApiError ? error.code : "server";
-      setState({ status: "error", text: ERROR_TEXT[code] });
+      setState({ status: "error", code: code in ERROR_TEXT ? code : "server" });
     }
   }
 
@@ -89,11 +104,14 @@ export function Scanner() {
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <label htmlFor="sms" className="font-medium">
-                Paste the SMS
+                <L en="Paste the SMS" bn="এসএমএস পেস্ট করুন" />
               </label>
               {detected && language === "auto" && (
                 <Badge tone="brand" aria-live="polite">
-                  Detected: {LANGUAGE_NAMES[detected]}
+                  <L
+                    en={`Detected: ${LANGUAGE_NAMES[detected].en}`}
+                    bn={`শনাক্ত: ${LANGUAGE_NAMES[detected].bn}`}
+                  />
                 </Badge>
               )}
             </div>
@@ -101,7 +119,10 @@ export function Scanner() {
               id="sms"
               rows={7}
               value={message}
-              placeholder="Paste a bKash, Nagad, Rocket, bank or any other SMS here…"
+              placeholder={t(
+                "Paste a bKash, Nagad, Rocket, bank or any other SMS here…",
+                "বিকাশ, নগদ, রকেট, ব্যাংক বা যেকোনো এসএমএস এখানে পেস্ট করুন…",
+              )}
               aria-describedby="sms-count"
               aria-invalid={tooLong || undefined}
               onChange={(event) => setMessage(event.target.value)}
@@ -115,17 +136,17 @@ export function Scanner() {
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2">
                 <span id="language-label" className="text-muted text-sm">
-                  Language
+                  <L en="Language" bn="ভাষা" />
                 </span>
                 <Select value={language} onValueChange={(value) => setLanguage(value as LanguageChoice)}>
                   <SelectTrigger aria-labelledby="language-label" className="w-36">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="auto">Auto-detect</SelectItem>
-                    <SelectItem value="bangla">Bangla</SelectItem>
-                    <SelectItem value="english">English</SelectItem>
-                    <SelectItem value="banglish">Banglish</SelectItem>
+                    <SelectItem value="auto">{t("Auto-detect", "নিজে থেকে")}</SelectItem>
+                    <SelectItem value="bangla">{t("Bangla", "বাংলা")}</SelectItem>
+                    <SelectItem value="english">{t("English", "ইংরেজি")}</SelectItem>
+                    <SelectItem value="banglish">{t("Banglish", "বাংলিশ")}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -136,7 +157,11 @@ export function Scanner() {
             <div className="flex gap-2">
               <Button type="submit" className="flex-1" disabled={!canScan}>
                 {state.status === "loading" ? <Loader2 className="animate-spin" /> : <ScanSearch />}
-                {state.status === "loading" ? "Checking…" : "Scan message"}
+                {state.status === "loading" ? (
+                  <L en="Checking…" bn="যাচাই হচ্ছে…" />
+                ) : (
+                  <L en="Scan message" bn="মেসেজ যাচাই করুন" />
+                )}
               </Button>
               <Button
                 type="button"
@@ -145,13 +170,15 @@ export function Scanner() {
                 disabled={!message && state.status === "idle"}
               >
                 <Eraser />
-                Clear
+                <L en="Clear" bn="মুছুন" />
               </Button>
             </div>
           </form>
 
           <div>
-            <p className="text-muted mb-2 text-sm">Or try a sample</p>
+            <p className="text-muted mb-2 text-sm">
+              <L en="Or try a sample" bn="অথবা একটি নমুনা দেখুন" />
+            </p>
             <div className="flex flex-wrap gap-2">
               {SAMPLES.map((sample) => (
                 <button
@@ -164,7 +191,7 @@ export function Scanner() {
                   className="border-border bg-panel-2 hover:border-brand focus-visible:ring-brand inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs focus-visible:ring-2 focus-visible:outline-none"
                 >
                   <span className={cn("size-1.5 rounded-full", SAMPLE_DOT[sample.kind])} aria-hidden />
-                  {sample.label}
+                  <L en={sample.label} bn={sample.labelBn} />
                 </button>
               ))}
             </div>
@@ -181,12 +208,20 @@ export function Scanner() {
             />
             <div className="text-xs">
               <label htmlFor="save-history" className="text-foreground font-medium">
-                Save to my history
+                <L en="Save to my history" bn="আমার ইতিহাসে রাখুন" />
               </label>
               <p className="text-muted mt-0.5">
-                {save
-                  ? "A copy with phone numbers, codes and ids hidden is kept for this browser for 30 days."
-                  : "Off: your message is checked and then forgotten. Nothing is saved."}
+                {save ? (
+                  <L
+                    en="A copy with phone numbers, codes and ids hidden is kept for this browser for 30 days."
+                    bn="ফোন নম্বর, কোড ও আইডি লুকিয়ে একটি কপি এই ব্রাউজারের জন্য ৩০ দিন রাখা হবে।"
+                  />
+                ) : (
+                  <L
+                    en="Off: your message is checked and then forgotten. Nothing is saved."
+                    bn="বন্ধ: মেসেজ যাচাইয়ের পর ভুলে যাওয়া হয়। কিছুই সংরক্ষণ হয় না।"
+                  />
+                )}
               </p>
             </div>
           </div>
@@ -197,7 +232,10 @@ export function Scanner() {
         {state.status === "idle" && (
           <Card className="flex min-h-64 items-center justify-center border-dashed">
             <p className="text-muted max-w-xs p-6 text-center text-sm">
-              The verdict, the risky words and what to do next will show here.
+              <L
+                en="The verdict, the risky words and what to do next will show here."
+                bn="ফলাফল, ঝুঁকিপূর্ণ শব্দ আর এরপর কী করবেন, তা এখানে দেখা যাবে।"
+              />
             </p>
           </Card>
         )}
@@ -205,7 +243,9 @@ export function Scanner() {
           <Card className="min-h-64 overflow-hidden" aria-busy="true">
             <div className="bg-brand h-0.5 w-full animate-pulse" />
             <CardContent className="flex flex-col gap-3 pt-5">
-              <p className="text-muted text-sm">Checking the message…</p>
+              <p className="text-muted text-sm">
+                <L en="Checking the message…" bn="মেসেজটি যাচাই হচ্ছে…" />
+              </p>
               <div className="bg-panel-2 h-6 w-1/2 animate-pulse rounded" />
               <div className="bg-panel-2 h-2.5 w-full animate-pulse rounded" />
               <div className="bg-panel-2 h-20 w-full animate-pulse rounded" />
@@ -214,7 +254,9 @@ export function Scanner() {
         )}
         {state.status === "error" && (
           <Card role="alert" className="border-scam/50">
-            <CardContent className="pt-5 text-sm">{state.text}</CardContent>
+            <CardContent className="pt-5 text-sm">
+              <L en={ERROR_TEXT[state.code].en} bn={ERROR_TEXT[state.code].bn} />
+            </CardContent>
           </Card>
         )}
         {state.status === "done" && (
@@ -222,9 +264,9 @@ export function Scanner() {
             {state.result.saved && (
               <p className="text-muted flex items-center gap-2 text-sm">
                 <History className="text-brand size-4" aria-hidden />
-                Saved to your history.
+                <L en="Saved to your history." bn="আপনার ইতিহাসে রাখা হয়েছে।" />
                 <Link href="/history" className="text-brand hover:underline">
-                  View history
+                  <L en="View history" bn="ইতিহাস দেখুন" />
                 </Link>
               </p>
             )}

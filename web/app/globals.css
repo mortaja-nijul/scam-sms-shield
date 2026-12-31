@@ -67,3 +67,13 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Interface language: <L> renders both languages and only one is shown. */
+html:not([data-lang="bn"]) [data-l="bn"],
+html[data-lang="bn"] [data-l="en"] {
+  display: none !important;
+}
+
+html[data-lang="bn"] body {
+  font-family: "Hind Siliguri", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+}

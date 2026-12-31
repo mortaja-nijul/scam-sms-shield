@@ -1,5 +1,7 @@
-export function formatDateTime(iso: string): string {
-  return new Intl.DateTimeFormat("en-GB", {
+import { dateLocale, type Lang } from "./i18n";
+
+export function formatDateTime(iso: string, lang: Lang = "en"): string {
+  return new Intl.DateTimeFormat(dateLocale(lang), {
     day: "numeric",
     month: "short",
     year: "numeric",
@@ -8,8 +10,10 @@ export function formatDateTime(iso: string): string {
   }).format(new Date(iso));
 }
 
-export function formatDay(iso: string): string {
-  return new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "UTC" }).format(
-    new Date(iso),
-  );
+export function formatDay(iso: string, lang: Lang = "en"): string {
+  return new Intl.DateTimeFormat(dateLocale(lang), {
+    day: "numeric",
+    month: "short",
+    timeZone: "UTC",
+  }).format(new Date(iso));
 }

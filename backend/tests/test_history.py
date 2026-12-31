@@ -41,6 +41,8 @@ def test_a_scan_is_saved_with_masked_text(client, client_id):
     assert "482910" not in item["masked_text"] and "[code]" in item["masked_text"]
     assert "/login" not in item["masked_text"] and "bkash-kyc.xyz" in item["masked_text"]
     assert {r["id"] for r in item["reasons"]} == {r["id"] for r in result["reasons"]}
+    titles = {r["id"]: r["title"] for r in result["reasons"]}
+    assert all(r["title"] == titles[r["id"]]["en"] and r["title_bn"] == titles[r["id"]]["bn"] for r in item["reasons"])
 
 
 def test_nothing_is_saved_without_a_client_id_or_with_save_off(client, client_id):
