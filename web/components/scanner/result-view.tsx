@@ -21,6 +21,7 @@ import { cn } from "@/lib/utils";
 
 import { HighlightedMessage } from "./highlighted-message";
 import { RiskMeter } from "./risk-meter";
+import { SaveImage } from "./save-image";
 import { VERDICT_TEXT, VERDICT_TONE } from "./verdict";
 
 const VERDICT_ICON = { SAFE: ShieldCheck, SUSPICIOUS: AlertTriangle, SCAM: ShieldAlert } as const;
@@ -163,6 +164,7 @@ export function ResultView({ result, message }: { result: AnalyzeResult; message
           <p className="text-muted text-sm">
             <L en={result.confidence.note.en} bn={result.confidence.note.bn} />
           </p>
+          <SaveImage result={result} message={message} />
         </CardContent>
       </Card>
 
