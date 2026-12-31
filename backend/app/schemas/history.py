@@ -15,6 +15,9 @@ class SavedReason(BaseModel):
     source: str
     severity: str
     title: str
+    title_bn: str | None = Field(
+        default=None, description="The Bangla title. Scans saved before it was kept have none."
+    )
 
 
 class HistoryItem(BaseModel):
