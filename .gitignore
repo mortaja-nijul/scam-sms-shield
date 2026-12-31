@@ -13,7 +13,6 @@ env/
 
 # Node
 node_modules/
-frontend/dist/
 *.log
 npm-debug.log*
 
@@ -21,9 +20,6 @@ npm-debug.log*
 .env
 .env.*
 !.env.example
-frontend/.env
-frontend/.env.*
-!frontend/.env.example
 
 # Editors and OS
 .vscode/
@@ -34,12 +30,12 @@ Thumbs.db
 # Deployment
 .vercel/
 
-# Bundled results for the standalone preview build only
-frontend/src/lib/preview-data.json
-
-# Playwright
-frontend/test-results/
-frontend/playwright-report/
-frontend/blob-report/
+# Test output
 coverage.xml
-.coverage
+playwright-report/
+test-results/
+blob-report/
+
+# Local databases
+*.db
+*.sqlite3

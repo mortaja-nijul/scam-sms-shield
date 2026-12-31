@@ -103,8 +103,10 @@ RULES: tuple[Rule, ...] = (
         why_bn="আসল প্রতিষ্ঠান ১৬২৪৭ (বিকাশ) বা ১৬১৬৭ (নগদ) এর মতো অফিসিয়াল হটলাইন ব্যবহার করে, কখনো সাধারণ ১১ সংখ্যার মোবাইল নম্বর নয়।",
         patterns=(
             _rx(rf"{CALL_RE}[^.!?।\n]{{0,40}}?(?:\+?88)?01[3-9]\d{{8}}"),
-            _rx(rf"(?:\+?88)?01[3-9]\d{{8}}[^.!?।\n]{{0,12}}?(?:নম্বরে\s*)?(?:কল|call|যোগাযোগ)"),
-            _rx(r"(?:agent|প্রতিনিধি|customer\s*care|customer\s*service|office|অফিস)[^.!?।\n]{0,40}?(?:\+?88)?01[3-9]\d{8}"),
+            _rx(r"(?:\+?88)?01[3-9]\d{8}[^.!?।\n]{0,12}?(?:নম্বরে\s*)?(?:কল|call|যোগাযোগ)"),
+            _rx(
+                r"(?:agent|প্রতিনিধি|customer\s*care|customer\s*service|office|অফিস)[^.!?।\n]{0,40}?(?:\+?88)?01[3-9]\d{8}"
+            ),
         ),
     ),
     Rule(
@@ -116,10 +118,14 @@ RULES: tuple[Rule, ...] = (
         why_en="Scammers rush you so you act before you think. A real account problem can always be checked by calling the official hotline.",
         why_bn="প্রতারকরা তাড়াহুড়া করায় যাতে আপনি ভাবার সময় না পান। আসল সমস্যা হলে অফিসিয়াল হটলাইনে ফোন করে সবসময় যাচাই করা যায়।",
         patterns=(
-            _rx(r"\b(?:will\s+be\s+)?(?:blocked|suspended|deactivated|locked|closed\s+permanently|permanently\s+closed|terminated)\b"),
+            _rx(
+                r"\b(?:will\s+be\s+)?(?:blocked|suspended|deactivated|locked|closed\s+permanently|permanently\s+closed|terminated)\b"
+            ),
             _rx(r"\bwithin\s+\d+\s*(?:minutes?|mins?|hours?|hrs?)\b"),
             _rx(r"\b(?:blocked|suspended|deactivated|closed|locked)\s+in\s+\d+\s*(?:minutes?|mins?|hours?|hrs?)\b"),
-            _rx(r"\b(?:urgent|immediately|final\s+warning|last\s+warning|last\s+chance|act\s+now|right\s+now|asap|before\s+it\s+expires)\b"),
+            _rx(
+                r"\b(?:urgent|immediately|final\s+warning|last\s+warning|last\s+chance|act\s+now|right\s+now|asap|before\s+it\s+expires)\b"
+            ),
             _rx(r"\b(?:block|bondho|lock)\s+(?:hoye|kora|hobe|hoise|hoyeche)\b(?:\s+jabe)?"),
             _rx(r"\b\d+\s*(?:minute|ghonta|ghontar)\s*(?:er)?\s*moddhe\b"),
             _rx(r"\b(?:ekhoni|ekhuni)\b"),
@@ -137,7 +143,9 @@ RULES: tuple[Rule, ...] = (
         why_en="You cannot win a lottery you never entered. bKash, Nagad and Rocket do not run SMS lotteries that ask you to call or pay.",
         why_bn="যে লটারিতে আপনি অংশই নেননি, সেটা জেতা সম্ভব না। বিকাশ, নগদ বা রকেট এসএমএসে লটারি জিতিয়ে ফোন করতে বা টাকা দিতে বলে না।",
         patterns=(
-            _rx(r"\b(?:congratulations|congrats|you\s+(?:have\s+)?won|winner|lucky\s+draw|lottery|jackpot|prize\s+money|cash\s+reward|mega\s+offer|gift\s+bonus)\b"),
+            _rx(
+                r"\b(?:congratulations|congrats|you\s+(?:have\s+)?won|winner|lucky\s+draw|lottery|jackpot|prize\s+money|cash\s+reward|mega\s+offer|gift\s+bonus)\b"
+            ),
             _rx(r"\b(?:ovinondon|jitese|jitechen|jitecen|puroskar|bijoyi|lottery|winner\s+hoyechen)\b"),
             _rx(r"(?:অভিনন্দন|জিতেছে|জিতেছেন|লটারি|পুরস্কার|বিজয়ী|লাকি\s*ড্র|মেগা\s*অফার)"),
         ),
@@ -152,7 +160,9 @@ RULES: tuple[Rule, ...] = (
         why_en="Nobody can double money you send. This is one of the oldest mobile money scams in Bangladesh.",
         why_bn="পাঠানো টাকা কেউ দ্বিগুণ করে দিতে পারে না। এটি বাংলাদেশের সবচেয়ে পুরনো মোবাইল টাকার প্রতারণাগুলোর একটি।",
         patterns=(
-            _rx(r"\b(?:double\s+(?:your\s+)?money|double\s+taka|taka\s+digun|digun\s+taka|double\s+back|100%\s+(?:guaranteed|sure|profit))"),
+            _rx(
+                r"\b(?:double\s+(?:your\s+)?money|double\s+taka|taka\s+digun|digun\s+taka|double\s+back|100%\s+(?:guaranteed|sure|profit))"
+            ),
             _rx(r"\b\d[\d,]*\s*(?:dile|pathale|invest\s+korle)\b[^.!?\n]{0,25}?\b\d[\d,]*\s*(?:hoy|hobe|paben|pabe)\b"),
             _rx(r"\b(?:\d+\s*(?:gun|guna|times)|triple|double)\s+(?:profit|lav|labh|lab|return)\b"),
             _rx(r"(?:দ্বিগুণ|ডাবল\s*টাকা)"),
@@ -168,12 +178,18 @@ RULES: tuple[Rule, ...] = (
         why_en="Real prizes, refunds and government payments never ask for a processing, registration or verification fee first.",
         why_bn="আসল পুরস্কার, ফেরত বা সরকারি টাকা পেতে কখনো আগে প্রসেসিং, নিবন্ধন বা ভেরিফিকেশন ফি দিতে হয় না।",
         patterns=(
-            _rx(r"\b(?:processing|registration|verification|delivery|activation|service|shipping|customs|clearance|tax|joining|release)\s+(?:fee|charge)s?\b"),
+            _rx(
+                r"\b(?:processing|registration|verification|delivery|activation|service|shipping|customs|clearance|tax|joining|release)\s+(?:fee|charge)s?\b"
+            ),
             _rx(r"\bsecurity\s+deposit\b"),
             _rx(r"\bfee\b[^.!?\n]{0,20}?\b(?:bkash|nagad|rocket)\s*(?:korun|koren|kore\s+din|den|din)\b"),
-            _rx(r"\b(?:pay|send)\s+(?:tk|taka|bdt)?\s*[\d,]+[^.!?\n]{0,30}?\b(?:to\s+(?:claim|receive|release|activate|unlock)|fee)\b"),
+            _rx(
+                r"\b(?:pay|send)\s+(?:tk|taka|bdt)?\s*[\d,]+[^.!?\n]{0,30}?\b(?:to\s+(?:claim|receive|release|activate|unlock)|fee)\b"
+            ),
             _rx(r"\b(?:fee|charge)\s+(?:diye|din|pathan|pathao|dite)\b"),
-            _rx(r"ফি\s*(?:পাঠান|পাঠাও|দিন|দিয়ে|দিতে)|(?:প্রসেসিং\s*ফি|নিবন্ধন\s*ফি|রেজিস্ট্রেশন\s*ফি|ভেরিফিকেশন\s*ফি|ডেলিভারি\s*চার্জ|সামান্য\s*প্রসেসিং\s*ফি)"),
+            _rx(
+                r"ফি\s*(?:পাঠান|পাঠাও|দিন|দিয়ে|দিতে)|(?:প্রসেসিং\s*ফি|নিবন্ধন\s*ফি|রেজিস্ট্রেশন\s*ফি|ভেরিফিকেশন\s*ফি|ডেলিভারি\s*চার্জ|সামান্য\s*প্রসেসিং\s*ফি)"
+            ),
         ),
     ),
     Rule(
@@ -182,10 +198,12 @@ RULES: tuple[Rule, ...] = (
         weight=0.4,
         title_en="Says money was sent to you by mistake",
         title_bn="ভুল করে টাকা পাঠানোর গল্প বলা হয়েছে",
-        why_en="Scammers send a fake \"Cash In\" SMS and then claim it was a mistake. Check your real balance in the app first.",
-        why_bn="প্রতারকরা ভুয়া \"ক্যাশ ইন\" এসএমএস পাঠিয়ে বলে ভুল করে গেছে। আগে অ্যাপে আসল ব্যালেন্স দেখুন।",
+        why_en='Scammers send a fake "Cash In" SMS and then claim it was a mistake. Check your real balance in the app first.',
+        why_bn='প্রতারকরা ভুয়া "ক্যাশ ইন" এসএমএস পাঠিয়ে বলে ভুল করে গেছে। আগে অ্যাপে আসল ব্যালেন্স দেখুন।',
         patterns=(
-            _rx(r"\b(?:by\s+mistake|mistakenly|wrongly\s+sent|sent\s+wrongly|was\s+sent\s+wrongly|wrong\s+(?:number|transaction|transfer)|instead\s+of\s+mine|(?:made|sent)\s+in\s+error)\b"),
+            _rx(
+                r"\b(?:by\s+mistake|mistakenly|wrongly\s+sent|sent\s+wrongly|was\s+sent\s+wrongly|wrong\s+(?:number|transaction|transfer)|instead\s+of\s+mine|(?:made|sent)\s+in\s+error)\b"
+            ),
             _rx(r"\b(?:vul\s+kore|bhul\s+kore|vulvoshoto|mistake\s+kore)\b"),
             _rx(r"(?:ভুল\s*করে|ভুলবশত)"),
         ),
@@ -200,8 +218,12 @@ RULES: tuple[Rule, ...] = (
         why_en="Never send money back yourself. If money really arrived by mistake, the sender can ask bKash, Nagad or Rocket to reverse it.",
         why_bn="নিজে কখনো টাকা ফেরত পাঠাবেন না। সত্যি ভুল করে টাকা এলে প্রেরক বিকাশ, নগদ বা রকেটের মাধ্যমে ফেরত নিতে পারবেন।",
         patterns=(
-            _rx(r"\b(?:send\s+(?:it|the\s+(?:money|amount|same\s+amount))\s+back|send\s+back|return\s+(?:it|the\s+money)|please\s+refund|refund\s+to\s+the\s+same)\b"),
-            _rx(r"\b(?:ferot\s+(?:din|den|dite|pathan|pathale|na\s+dile|diben|diyen)|back\s+(?:koren|dite|den|din)|pathiye\s+den)\b"),
+            _rx(
+                r"\b(?:send\s+(?:it|the\s+(?:money|amount|same\s+amount))\s+back|send\s+back|return\s+(?:it|the\s+money)|please\s+refund|refund\s+to\s+the\s+same)\b"
+            ),
+            _rx(
+                r"\b(?:ferot\s+(?:din|den|dite|pathan|pathale|na\s+dile|diben|diyen)|back\s+(?:koren|dite|den|din)|pathiye\s+den)\b"
+            ),
             _rx(r"(?:ফেরত\s*(?:দিন|দেন|পাঠান|পাঠালে|না\s*দিলে|দিবেন)|সেন্ড\s*মানি\s*করে\s*(?:দিন|দেন|ফেরত))"),
         ),
     ),
@@ -216,7 +238,9 @@ RULES: tuple[Rule, ...] = (
         why_bn="অচেনা কেউ টাকা পাঠাতে বললে সেটাই প্রায় সব এসএমএস প্রতারণার মূল উদ্দেশ্য।",
         patterns=(
             _rx(r"\b(?:send|pay|transfer)\s+(?:me\s+)?(?:tk|taka|bdt)\s*[\d,]+"),
-            _rx(r"\b[\d,]+\s*(?:tk|taka)\s+(?:bkash|nagad|rocket|send)\s*(?:korun|koren|kore\s+din|den|din|korte\s+hobe)\b"),
+            _rx(
+                r"\b[\d,]+\s*(?:tk|taka)\s+(?:bkash|nagad|rocket|send)\s*(?:korun|koren|kore\s+din|den|din|korte\s+hobe)\b"
+            ),
             _rx(r"\b(?:taka|tk)\s+(?:pathan|pathiye\s+din|send\s+korun)\b"),
             _rx(r"টাকা\s*(?:পাঠান|পাঠাও|দিয়ে\s*মীমাংসা)"),
         ),
@@ -230,7 +254,9 @@ RULES: tuple[Rule, ...] = (
         why_en="Government allowances are paid through official lists and offices. They never ask for a fee, your PIN or a call to a personal number by SMS.",
         why_bn="সরকারি ভাতা অফিসিয়াল তালিকা ও অফিসের মাধ্যমে দেওয়া হয়। এসএমএসে কখনো ফি, পিন বা ব্যক্তিগত নম্বরে ফোন করতে বলা হয় না।",
         patterns=(
-            _rx(r"\b(?:government|govt|prime\s+minister'?s?\s+office|ministry\s+of|relief\s+fund|allowance|stipend|grant\s+(?:is\s+)?approved|cash\s+support)\b"),
+            _rx(
+                r"\b(?:government|govt|prime\s+minister'?s?\s+office|ministry\s+of|relief\s+fund|allowance|stipend|grant\s+(?:is\s+)?approved|cash\s+support)\b"
+            ),
             _rx(r"\b(?:sorkari|onudan|vata|bhata|upobritti|prodhanmontri\w*)\b"),
             _rx(r"(?:সরকারি|অনুদান|ভাতা|উপবৃত্তি|প্রধানমন্ত্রী|মন্ত্রণালয়|সহায়তা)"),
         ),
@@ -272,10 +298,12 @@ RULES: tuple[Rule, ...] = (
         weight=0.4,
         title_en="Promises easy income, free data or a viral video",
         title_bn="সহজ আয়, ফ্রি ইন্টারনেট বা ভাইরাল ভিডিওর লোভ",
-        why_en="\"Earn from home\", \"free 50GB\" and \"shocking video\" are classic bait to get you to open a harmful link.",
-        why_bn="\"ঘরে বসে আয়\", \"ফ্রি ৫০ জিবি\" বা \"ভাইরাল ভিডিও\" হলো ক্ষতিকর লিংকে ঢোকানোর পুরনো ফাঁদ।",
+        why_en='"Earn from home", "free 50GB" and "shocking video" are classic bait to get you to open a harmful link.',
+        why_bn='"ঘরে বসে আয়", "ফ্রি ৫০ জিবি" বা "ভাইরাল ভিডিও" হলো ক্ষতিকর লিংকে ঢোকানোর পুরনো ফাঁদ।',
         patterns=(
-            _rx(r"\b(?:earn\s+(?:tk|taka)?\s*[\d,]*\s*(?:daily|per\s+day|from\s+home)|free\s+\d+\s*gb|shocking\s+video|going\s+viral|share\s+with\s+\d+\s+friends)\b"),
+            _rx(
+                r"\b(?:earn\s+(?:tk|taka)?\s*[\d,]*\s*(?:daily|per\s+day|from\s+home)|free\s+\d+\s*gb|shocking\s+video|going\s+viral|share\s+with\s+\d+\s+friends)\b"
+            ),
             _rx(r"\b(?:ghore\s+bose|protidin\s+[\d,]+\s*(?:tk|taka)?\s*income|free\s+\d+\s*gb)\b"),
             _rx(r"(?:ঘরে\s*বসে|প্রতিদিন\s*[\d,০-৯]+\s*টাকা\s*আয়|ফ্রি\s*[\d০-৯]+\s*জিবি|ভাইরাল\s*ভিডিও)"),
         ),
@@ -287,17 +315,59 @@ RULES: tuple[Rule, ...] = (
 # ---------------------------------------------------------------------------
 
 OFFICIAL_DOMAINS = (
-    "bkash.com", "bka.sh", "nagad.com.bd", "dutchbanglabank.com", "rocket.com.bd", "bb.org.bd", "gov.bd",
-    "bracbank.com", "ebl.com.bd", "citybankplc.com", "islamibankbd.com", "sonalibank.com.bd",
-    "grameenphone.com", "robi.com.bd", "banglalink.net", "teletalk.com.bd",
-    "play.google.com", "apps.apple.com", "daraz.com.bd", "pathao.com", "foodpanda.com.bd",
+    "bkash.com",
+    "bka.sh",
+    "nagad.com.bd",
+    "dutchbanglabank.com",
+    "rocket.com.bd",
+    "bb.org.bd",
+    "gov.bd",
+    "bracbank.com",
+    "ebl.com.bd",
+    "citybankplc.com",
+    "islamibankbd.com",
+    "sonalibank.com.bd",
+    "grameenphone.com",
+    "robi.com.bd",
+    "banglalink.net",
+    "teletalk.com.bd",
+    "play.google.com",
+    "apps.apple.com",
+    "daraz.com.bd",
+    "pathao.com",
+    "foodpanda.com.bd",
 )
 SHORTENERS = (
-    "bit.ly", "tinyurl.com", "cutt.ly", "rb.gy", "t.co", "is.gd", "shorturl.at", "goo.gl", "ow.ly",
-    "tiny.cc", "s.id", "rebrand.ly", "t.ly", "bitly.com",
+    "bit.ly",
+    "tinyurl.com",
+    "cutt.ly",
+    "rb.gy",
+    "t.co",
+    "is.gd",
+    "shorturl.at",
+    "goo.gl",
+    "ow.ly",
+    "tiny.cc",
+    "s.id",
+    "rebrand.ly",
+    "t.ly",
+    "bitly.com",
 )
 CHEAP_TLDS = (".xyz", ".top", ".online", ".site", ".info", ".live", ".click", ".link", ".shop", ".icu", ".buzz", ".cc")
-BRAND_WORDS = ("bkash", "b-kash", "bikash", "nagad", "rocket", "dbbl", "dutchbangla", "upay", "bangladeshbank", "gov", "sorkari", "vata")
+BRAND_WORDS = (
+    "bkash",
+    "b-kash",
+    "bikash",
+    "nagad",
+    "rocket",
+    "dbbl",
+    "dutchbangla",
+    "upay",
+    "bangladeshbank",
+    "gov",
+    "sorkari",
+    "vata",
+)
 
 LINK_TEXT = {
     "shortener": (
@@ -409,19 +479,25 @@ def analyze_links(text: str) -> tuple[list[LinkFinding], list[Match]]:
 # ---------------------------------------------------------------------------
 
 SAFE_SIGNALS = (
-    ("never_share_warning", 0.55, (
-        _rx(r"\b(?:never|do\s*not|don'?t)\s+(?:share|disclose|give)\b[^.!?\n]{0,30}?\b(?:code|otp|pin|anyone)\b"),
-        _rx(r"\b(?:will\s+)?never\s+ask\s+for\s+your\s+(?:pin|otp|code|password)"),
-        _rx(r"(?:কাউকে|কারো\s*সাথে)\s*(?:দিবেন|দেবেন|বলবেন|শেয়ার\s*করবেন)\s*না"),
-        _rx(r"কখনো\s*আপনার\s*পিন"),
-    )),
-    ("transaction_receipt", 0.3, (
-        _rx(r"\b(?:trxid|txnid|trx\s*id|txn\s*id|transaction\s*id)\s*:?\s*[a-z0-9]{6,}"),
-    )),
-    ("balance_line", 0.15, (
-        _rx(r"\b(?:balance|avl\s*bal|available\s*balance)\s*:?\s*(?:tk|bdt)\s*[\d,]+"),
-        _rx(r"ব্যালেন্স\s*[\d,০-৯]+"),
-    )),
+    (
+        "never_share_warning",
+        0.55,
+        (
+            _rx(r"\b(?:never|do\s*not|don'?t)\s+(?:share|disclose|give)\b[^.!?\n]{0,30}?\b(?:code|otp|pin|anyone)\b"),
+            _rx(r"\b(?:will\s+)?never\s+ask\s+for\s+your\s+(?:pin|otp|code|password)"),
+            _rx(r"(?:কাউকে|কারো\s*সাথে)\s*(?:দিবেন|দেবেন|বলবেন|শেয়ার\s*করবেন)\s*না"),
+            _rx(r"কখনো\s*আপনার\s*পিন"),
+        ),
+    ),
+    ("transaction_receipt", 0.3, (_rx(r"\b(?:trxid|txnid|trx\s*id|txn\s*id|transaction\s*id)\s*:?\s*[a-z0-9]{6,}"),)),
+    (
+        "balance_line",
+        0.15,
+        (
+            _rx(r"\b(?:balance|avl\s*bal|available\s*balance)\s*:?\s*(?:tk|bdt)\s*[\d,]+"),
+            _rx(r"ব্যালেন্স\s*[\d,০-৯]+"),
+        ),
+    ),
 )
 
 
@@ -440,7 +516,7 @@ NEG_AFTER = _rx(r"^\W*(?:with\s+anyone|to\s+anyone|না|na\b|diben\s+na|korben
 
 def _negated(text: str, start: int, end: int) -> bool:
     """True when the phrase is a warning ("never share your PIN") not a request."""
-    return bool(NEG_BEFORE.search(text[max(0, start - 30):start]) or NEG_AFTER.search(text[end:end + 20]))
+    return bool(NEG_BEFORE.search(text[max(0, start - 30) : start]) or NEG_AFTER.search(text[end : end + 20]))
 
 
 def run_rules(text: str) -> RuleResult:
@@ -456,20 +532,25 @@ def run_rules(text: str) -> RuleResult:
             for m in pattern.finditer(work):
                 if rule.negatable and _negated(work, m.start(), m.end()):
                     continue
-                matches.append(Match(m.start(), m.end(), text[m.start():m.end()]))
+                matches.append(Match(m.start(), m.end(), text[m.start() : m.end()]))
         if matches:
             hits.append(RuleHit(rule=rule, matches=_merge(matches, text), weight=rule.weight))
 
     link_findings, official_links = analyze_links(work)
     for finding in link_findings:
-        finding.match.text = text[finding.match.start:finding.match.end]
+        finding.match.text = text[finding.match.start : finding.match.end]
     for m in official_links:
-        m.text = text[m.start:m.end]
+        m.text = text[m.start : m.end]
 
     safe = [name for name, _w, patterns in SAFE_SIGNALS if any(p.search(work) for p in patterns)]
-    numbers = [Match(m.start(), m.end(), text[m.start():m.end()]) for m in PHONE_RE.finditer(work)]
-    return RuleResult(hits=hits, link_findings=link_findings, official_links=official_links,
-                      safe_signals=safe, personal_numbers=numbers)
+    numbers = [Match(m.start(), m.end(), text[m.start() : m.end()]) for m in PHONE_RE.finditer(work)]
+    return RuleResult(
+        hits=hits,
+        link_findings=link_findings,
+        official_links=official_links,
+        safe_signals=safe,
+        personal_numbers=numbers,
+    )
 
 
 def safe_signal_weight(name: str) -> float:

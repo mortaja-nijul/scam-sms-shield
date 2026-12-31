@@ -2,369 +2,379 @@
 
 # Scam SMS Shield
 
-**Bangladesh Edition**
+**Bangla, Banglish and English SMS scam detection for Bangladesh**
 
 Paste an SMS. Find out if it is a scam, and why.
 
-A web app that checks Bangla, English and Banglish (Romanized Bangla) text messages for fake bKash, Nagad, Rocket, bank, prize and OTP scams. It gives a verdict, a risk score from 0 to 100%, the type of scam, the exact words that gave it away, and what to do next, in English and Bangla.
+A web app that checks text messages for fake bKash, Nagad, Rocket and bank alerts, OTP theft, prize and lottery tricks, phishing links and fake government aid. Every answer explains itself: a verdict, a risk score, how sure the engine is, the exact words that gave the message away, any links it found (never opened), and what to do next. The whole site switches between English and Bangla, and any result can be saved as a picture to share.
 
-[![Live demo](https://img.shields.io/badge/Live_demo-Open_app-E24B4A?style=for-the-badge&logo=vercel&logoColor=white&labelColor=555555)](https://scam-sms-shield.vercel.app)
+[![Live demo](https://img.shields.io/badge/Live_demo-Open_app-0E7490?style=for-the-badge&logo=vercel&logoColor=white&labelColor=555555)](https://scam-sms-shield.vercel.app)
 [![CI](https://img.shields.io/github/actions/workflow/status/mortaja-nijul/scam-sms-shield/ci.yml?branch=main&style=for-the-badge&label=CI)](https://github.com/mortaja-nijul/scam-sms-shield/actions/workflows/ci.yml)
-[![Coverage](https://img.shields.io/badge/Coverage-92%25-3FB950?style=for-the-badge&labelColor=555555)](.coveragerc)
-[![Tests](https://img.shields.io/badge/Tests-56_backend_·_11_unit_·_33_browser-3FB950?style=for-the-badge&labelColor=555555)](#tests)
+[![Coverage](https://img.shields.io/badge/Coverage-96%25-3FB950?style=for-the-badge&labelColor=555555)](pyproject.toml)
+[![Tests](https://img.shields.io/badge/Tests-103_backend_·_48_unit_·_46_browser-3FB950?style=for-the-badge&labelColor=555555)](#tests)
 [![License](https://img.shields.io/badge/License-MIT-17191C?style=for-the-badge&labelColor=555555)](LICENSE)
 
 ![Python](https://img.shields.io/badge/Python-3.12-3776AB?style=for-the-badge&logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.170-009688?style=for-the-badge&logo=fastapi&logoColor=white)
 ![scikit-learn](https://img.shields.io/badge/scikit--learn-1.10-F7931E?style=for-the-badge&logo=scikitlearn&logoColor=white)
-![React](https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react&logoColor=black)
-![Vite](https://img.shields.io/badge/Vite-8-646CFF?style=for-the-badge&logo=vite&logoColor=white)
+![SQLAlchemy](https://img.shields.io/badge/SQLAlchemy-2.0-D71F00?style=for-the-badge&logo=sqlalchemy&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)
+![Next.js](https://img.shields.io/badge/Next.js-16-000000?style=for-the-badge&logo=nextdotjs&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)
 ![Playwright](https://img.shields.io/badge/Playwright-browser_tests-2EAD33?style=for-the-badge&logo=playwright&logoColor=white)
-![Vercel](https://img.shields.io/badge/Vercel-hosting-000000?style=for-the-badge&logo=vercel&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-compose-2496ED?style=for-the-badge&logo=docker&logoColor=white)
 
 </div>
 
 ---
 
-## Why
+## The problem
 
 Almost everyone in Bangladesh who uses mobile money has received an SMS like this:
 
 > অভিনন্দন! আপনার বিকাশ নম্বরটি লাকি ড্র তে ৫০,০০০ টাকা জিতেছে। পুরস্কার পেতে ৫০০ টাকা প্রসেসিং ফি পাঠান…
 
-Most people know it is fake. Many do not, especially older family members, and the tricks keep changing: a code "sent by mistake", a "wrong transfer" to send back, a stipend that needs a small fee, an account that will be "blocked in 30 minutes". Scam SMS Shield explains each trick in plain words, so the next one is easier to spot.
+Many people know it is fake. Many do not, especially older family members, and the tricks keep changing: a code "sent by mistake", a "wrong transfer" to send back, a stipend that needs a small fee, an account that will be "blocked in 30 minutes". These messages arrive in Bangla, in English and in Banglish (Bangla written in Latin letters), often mixed in one sentence, so a plain English spam filter misses most of them.
+
+Scam SMS Shield checks a message in all three and explains each trick in plain words, so the next one is easier to spot.
 
 ## Try it
 
-Open the [live demo](https://scam-sms-shield.vercel.app), paste a message or press one of the eight sample buttons. Six samples are scams in Bangla, English and Banglish, and two are genuine bKash and Nagad messages, which should come back as **Safe**.
+Open the [live demo](https://scam-sms-shield.vercel.app/scan), paste a message or press one of the eight sample buttons. Six samples are scams in Bangla, English and Banglish, and two are genuine bKash and Nagad messages, which should come back as **Looks safe**.
 
 <p align="center">
-  <img src="docs/screenshots/demo.gif" alt="Pasting a fake bKash OTP message, getting a High Risk Scam verdict with highlighted words, then checking a real bKash OTP and switching the interface to Bangla" width="860">
+  <img src="docs/screenshots/demo.gif" alt="Typing a fake bKash prize message with a link, getting a Likely a scam verdict with highlighted words and the link listed as text, then checking a real bKash OTP that comes back safe" width="860">
 </p>
 
 ## Screenshots
 
-| Desktop, dark | Desktop, light |
+| Scanner, scam result | Scanner, safe result (light) |
 |---|---|
-| ![High Risk Scam result for a fake bKash OTP message](docs/screenshots/desktop-result-dark.png) | ![Safe result for a real Nagad message](docs/screenshots/desktop-safe-light.png) |
-| **Bangla interface** | **Safety tips in Bangla** |
-| ![The scanner in Bangla with a lottery scam result](docs/screenshots/desktop-result-bangla.png) | ![The safety tips page in Bangla](docs/screenshots/desktop-tips-bangla.png) |
+| ![A Likely a scam result for a fake account block message with a link](docs/screenshots/desktop-scan-scam-dark.png) | ![A Looks safe result for a real Nagad message in light mode](docs/screenshots/desktop-scan-safe-light.png) |
+| **Security dashboard** | **Scan history (masked)** |
+| ![The dashboard with totals, the risk histogram, scans per day and scam types](docs/screenshots/desktop-dashboard-dark.png) | ![Saved scans with phone numbers and codes replaced by placeholders](docs/screenshots/desktop-history-dark.png) |
+| **Landing page** | **Security education center** |
+| ![The landing page](docs/screenshots/desktop-landing-dark.png) | ![Guides to bKash, Nagad, OTP and phishing scams](docs/screenshots/desktop-learn-dark.png) |
+| **The whole site in Bangla** | **A result saved as a picture** |
+| ![The scanner and a Likely a scam result with the interface in Bangla](docs/screenshots/desktop-scan-scam-bn.png) | ![A 1080 by 1350 report card in Bangla with the risk score, scam type, top reasons and helplines](docs/screenshots/report-card-bn.png) |
 
 <p align="center">
-  <img src="docs/screenshots/phone-home-dark.png" alt="The scanner on a phone" width="260">
-  <img src="docs/screenshots/phone-result-dark.png" alt="A scam result on a phone" width="260">
-  <img src="docs/screenshots/phone-result-bangla.png" alt="A Bangla result on a phone" width="260">
+  <img src="docs/screenshots/phone-landing-dark.png" alt="The landing page on a phone" width="260">
+  <img src="docs/screenshots/phone-scan-scam-dark.png" alt="A Bangla lottery scam result on a phone" width="260">
+  <img src="docs/screenshots/phone-dashboard-dark.png" alt="The dashboard on a phone" width="260">
 </p>
 
-All pictures are taken from the real app by the browser tests in CI (`frontend/e2e/screenshots.spec.js`).
+Every picture is taken from the running app by `web/e2e/screenshots.spec.ts`, which CI runs again on every pull request.
 
 ## Features
 
-| | |
-|---|---|
-| **Verdict** | `SAFE`, `SUSPICIOUS` or `HIGH RISK SCAM`, with a risk score from 0 to 100%. |
-| **Scam type** | Fake Prize / Lottery, OTP / PIN Theft, Fake Cash-In / Wrong Transfer, Urgent Account Block Threat, Malicious Link / Fake App, Fake Govt Aid / Stipend, or Legitimate. |
-| **Highlighted words** | The exact phrases that triggered the alert are marked in the message. Tap one to jump to its reason. |
-| **Reasons in two languages** | Every reason is explained in English and in Bangla, whatever the interface language. |
-| **What to do now** | Advice for that type of scam and the official helplines: bKash 16247, Nagad 16167, Rocket 16216, Bangladesh Bank 16236 and National Emergency 999. |
-| **Language badge** | Bangla, English or Banglish is detected while you type. |
-| **Bangla interface** | One button switches the whole interface between English and Bangla, including the digits. |
-| **Share a warning** | Copy a short warning to paste into a family group, or save the report as a 1080 × 1350 image. |
-| **History** | The last 20 checks are kept in your browser only, with a button to clear them. |
-| **Safety tips** | A page with the six common tricks, their red flags, an example of each and what to do. |
-| **Dark and light** | A security dashboard look in dark mode, with a light mode one click away. |
-| **Private** | Messages are checked in memory and never stored or logged on the server. |
-| **Safe for a public API** | Bodies over 16 KB are refused, messages are capped at 2,000 characters, and each client can make 30 checks a minute. |
-| **Accessible** | Checked with axe in dark and light mode on desktop, tablet and phone sizes, with no serious or critical problems. |
+- **Scanner:** paste or type a message, pick the language or let it be detected, see the character count, and scan with a button or Ctrl+Enter.
+- **Three verdicts, never more certain than the evidence:** Safe, Suspicious or Scam, a risk score from 0 to 100, and a confidence level (high, medium or low) that drops when the model and the rules disagree or the score sits close to a verdict boundary.
+- **Explanations:** the risky words are highlighted in the message, each reason says whether it came from the ML model, a rule or the link check, in English and Bangla, and the advice names the official helplines (bKash 16247, Nagad 16167, Rocket 16216, Bangladesh Bank 16236, 999).
+- **Links are found, never opened:** shorteners, look-alike domains, raw IP addresses, APK files and cheap domains are flagged from the address alone, and the website shows them as plain text, not as links.
+- **Scan history, off until you turn it on:** a masked copy (phone numbers, codes, ids, emails and link paths replaced) is kept for 30 days under a random browser id. Filter, delete one, or clear all.
+- **Security dashboard:** totals, a risk histogram with the 35 and 65 cut-offs, scans per day, languages and scam types, for your own scans or everyone's, all from the database. Every chart can be shown as a table.
+- **Security education center:** how bKash, Nagad and OTP scams, phishing links and fake prizes work, with real-looking examples and what to do.
+- **Full Bangla interface:** one switch in the header turns every page, result, error, chart and date into Bangla or back. The choice is kept in the browser and applied before the first paint, so the page never flashes the other language.
+- **Save as image:** any result becomes a 1080 x 1350 picture (the verdict, score, scam type, top reasons and helplines) in the chosen language, ready to send to family on WhatsApp or Facebook.
+- **Dark and light mode, phone to desktop,** keyboard and screen reader friendly (checked with axe in CI).
 
 ## How it works
 
-Three layers look at every message. The first two always run and need no API key. The third is optional.
-
 ```mermaid
 flowchart LR
-    A[SMS text] --> B[Clean up and detect language]
-    B --> C[Layer 1<br/>TF-IDF + Logistic Regression]
-    B --> D[Layer 2<br/>Rule and link engine]
-    B -. optional .-> E[Layer 3<br/>LLM second opinion]
-    C --> F[Combine scores]
-    D --> F
-    E -.-> F
-    F --> G[Verdict, risk score, scam type,<br/>highlighted words, advice]
+    U[Browser] --> W[Next.js website<br/>Vercel]
+    W -- "REST /api/v1" --> A[FastAPI<br/>Vercel or Render]
+    A --> P[Clean up and<br/>detect language]
+    P --> M[Layer 1<br/>TF-IDF + Logistic Regression]
+    P --> R[Layer 2<br/>rules and link checks]
+    P -. optional .-> L[Layer 3<br/>LLM second opinion]
+    M --> C[Combine: verdict, risk,<br/>confidence, reasons]
+    R --> C
+    L -.-> C
+    C -- "only if saving is on" --> K[Mask phones, codes, ids]
+    K --> D[(PostgreSQL<br/>SQLite locally)]
+    D --> S[History and<br/>statistics endpoints]
 ```
 
-### Layer 1: the ML model
+**Layer 1, the ML model.** TF-IDF on word 1-2 grams and character 2-5 grams, then Logistic Regression over four labels: legitimate, promotional, suspicious and scam. Character n-grams matter here, because the same word is spelled many ways in Banglish (`vul`, `bhul`) and Bangla joins words without spaces. Phone numbers, links and amounts are replaced by placeholder tokens first, so the model learns the shape of a scam and not one number (`backend/app/engine/preprocess.py`). A second small model names the scam type.
 
-A scikit-learn pipeline: TF-IDF on word 1-2 grams and character 2-5 grams, then multinomial Logistic Regression with balanced class weights. Character n-grams matter here, because the same word is spelled many ways in Banglish (`vul`, `bhul`, `vul kore`) and Bangla has no spaces inside compound words. Before the model sees a message, phone numbers, links and amounts are replaced by placeholder tokens, so it learns the shape of a scam and not the exact numbers in it (`backend/app/engine/preprocess.py`).
+**Layer 2, the rules.** Each rule is either an **ask**, the thing a scam wants from you (an OTP, money, a refund, a fee, your NID, an app install), or a **hook**, the story told to get it (a prize, urgency, a wrong transfer, government aid). Almost every scam has an ask, so a hook with nothing asked counts for little: "Congratulations on your result!" stays safe (`backend/app/engine/rules.py`).
 
-### Layer 2: the rule engine
+**Combining.** The rule weights are joined with a noisy-OR and then with the model's scam probability. A request for an OTP or PIN is always at least 80. Safe signs, such as the "never share this code" warning or an official domain, lower the score unless a strong rule fired. 0 to 34 is Safe, 35 to 64 Suspicious, 65 to 100 Scam (`backend/app/engine/analyzer.py`).
 
-Thirteen rules, each for one trick, with regular expressions in English, Bangla and Banglish (`backend/app/engine/rules.py`). Each rule is either an **ask**, the thing a scam wants from you, or a **hook**, the story told to get it. Almost every scam has an ask. A hook with nothing asked counts for little, so "Congratulations on your result!" or "the office is closed for a government holiday" stays safe.
+**Layer 3, optional.** Set `LLM_PROVIDER` to `gemini`, `openai` or `anthropic` with a key, and an LLM gives a second opinion that counts for 30%. If it fails or takes more than 12 seconds, layers 1 and 2 decide alone.
 
-| Rule | Kind | Looks for |
+## Tech stack
+
+| Part | Choice | Why |
 |---|---|---|
-| OTP request | ask | "share / tell / send the code", "কোডটি বলুন", "code ta bolen", but not "never share this code", program code or a wifi password |
-| Personal number | ask | "call 017…" in a message that claims to be from a company |
-| Money request | ask | "send Tk 2,000", "taka pathan", "টাকা পাঠান" |
-| Refund request | ask | "send it back", "ferot din", "ফেরত দিন" |
-| Double money | ask | "double your money", "দ্বিগুণ", "1000 dile 3000 paben" |
-| Advance fee | ask | processing, customs, joining or security fee, "ফি পাঠান", "fee diye" |
-| Identity request | ask | NID or card details asked for |
-| Fake app | ask | "download the app", `.apk` |
-| Urgency | hook | "blocked within 30 minutes", "এখনই", "bondho hoye jabe" |
-| Prize or lottery | hook | "congratulations, you won", "অভিনন্দন", "jitechen" |
-| Wrong transfer | hook | "sent by mistake", "ভুল করে", "vul kore" |
-| Government aid | hook | allowance, stipend, "উপবৃত্তি", "vata" |
-| Easy income | hook | "earn from home", "free 50GB", "shocking video" |
+| Website | Next.js 16, TypeScript, Tailwind CSS 4, shadcn/ui on Radix, Lucide icons | Typed, fast static pages, accessible components |
+| API | FastAPI, Pydantic 2 | Typed requests and answers, OpenAPI docs for free |
+| ML | scikit-learn (TF-IDF, Logistic Regression, Linear SVM for comparison) | Small, explainable, trains in seconds, no GPU |
+| Database | SQLAlchemy 2, SQLite locally, PostgreSQL in production | One code path, a file locally and a real database live |
+| Tests | pytest, Vitest, Testing Library, Playwright with axe | Each layer tested where it lives, plus the whole app in a browser |
+| Running | Docker and docker compose, GitHub Actions, Vercel, Render | One command locally, every change checked |
 
-Links are checked separately, without ever opening them: URL shorteners, look-alike domains (`bkash-kyc-update.xyz`, `bkash.com.cashback-offer.online`), raw IP addresses, APK files and cheap domains count as an ask, a plain link to an unknown site as a hook, while official domains such as `bkash.com`, `nagad.com.bd` and `bb.org.bd` count as a safe sign. So do the "never share this code" warning and a real transaction ID.
+A transformer such as BanglaBERT was considered and left for later: the TF-IDF model already scores well on these tests, explains itself through n-gram weights, and runs on a free server in milliseconds. See the roadmap.
 
-### Combining the layers
+## Dataset
 
-The rule weights are joined with a noisy-OR and then with the model's scam probability (`backend/app/engine/analyzer.py`). A few rules set a minimum score: a request for an OTP or PIN is always at least 80%. When nothing is asked, hooks keep only 40% of their weight and the model alone has to be quite sure before it can raise the score, which keeps normal chat such as "Kal class e asbi?" from being flagged. Safe signs lower the score unless a strong rule has fired.
+`data/sms_dataset.csv` has **3,360 synthetic messages**: 1,440 scams (240 for each of six types), 360 suspicious, 360 promotional and 1,200 legitimate, in English, Banglish and Bangla. `ml/build_dataset.py` writes them from 285 hand-written templates with random amounts, dates, transaction IDs and dummy phone numbers. **No message is real**, and the data has not been checked against real SMS traffic. The full card, with its limits, is in [data/DATASET.md](data/DATASET.md).
 
-| Risk score | Verdict |
-|---|---|
-| 0 to 34 | Safe |
-| 35 to 64 | Suspicious |
-| 65 to 100 | High Risk Scam |
+The split is 70 / 15 / 15, and **all messages from one template stay in one split**, so validation and test only hold phrasings the model never saw. A test fails if a template or a message appears in two splits.
 
-### Layer 3: optional LLM
+## Model evaluation
 
-Set `LLM_PROVIDER` to `gemini`, `openai` or `anthropic` and add that provider's key in `backend/.env`. The LLM is asked for a risk score and an explanation in both languages, and its score counts for 30% of the result. If the call fails or takes longer than 12 seconds, the result of layers 1 and 2 is used. The provider SDK is only needed for the provider you pick (`backend/requirements-llm.txt`).
+All numbers come from `ml/train.py` and `ml/evaluate.py` and are written to `backend/models/` and `ml/reports/`. Scam is the positive class, and a message counts as flagged when the verdict is Suspicious or Scam.
 
-## Dataset and results
+### Choosing the model (validation set, 558 messages)
 
-### Training data
+| Model | Setting | Accuracy | Precision | Recall | F1 | ROC-AUC |
+|---|---|---:|---:|---:|---:|---:|
+| Logistic Regression | C=1 | 92.11 | 87.07 | 95.82 | 91.24 | 97.09 |
+| Logistic Regression | C=4 | 91.94 | 87.02 | 95.40 | 91.02 | 97.54 |
+| **Logistic Regression** | **C=16** | **92.11** | **87.36** | **95.40** | **91.20** | **97.54** |
+| Linear SVM | C=0.1 | 91.58 | 86.36 | 95.40 | 90.66 | 96.32 |
+| Linear SVM | C=1 | 91.58 | 86.36 | 95.40 | 90.66 | 97.52 |
 
-`data/sms_dataset.csv` has 3,120 messages: 1,560 genuine and 260 for each of the six scam types, in English (1,529), Banglish (839) and Bangla (752). They are **synthetic**. `data/build_dataset.py` writes them from 248 templates based on the wording of real scam and real transaction SMS in Bangladesh, with random amounts, dates and transaction IDs. Banglish rows get random everyday spellings (`apnar`, `apner`, `apnr`) and some rows get a thumb typo, so the model learns words and not one spelling of them. All phone numbers are dummy numbers like `01700000000`, and all links are made up.
+Recall was put first, then precision: of the settings that caught at least 95% of scams, Logistic Regression with C=16 had the best precision. The models were close, and Logistic Regression also gives real probabilities, which the confidence level needs. Its scam threshold (0.81) was picked on validation.
 
-### Three ways the engine is measured
+### Test set (565 messages, never used for choices)
 
-| Test | What it is | Messages |
-|---|---|---:|
-| Cross-validation | 5 folds of the training data, **every message from the same template kept in one fold**, so each fold tests phrasings the model has never seen | 3,120 |
-| Development set | Hand-written, apart from the templates: tricky genuine messages (bank OTPs, real Cash In alerts, courier notices, chat that mentions codes or money) and scams in new words. Its mistakes were read and used to improve the engine | 115 |
-| Final test set | Hand-written after all that work and **never used to change anything**. This is the honest score | 60 |
-
-### Results
-
-Scam is the positive class. A message counts as flagged when it is Suspicious or High Risk. Values are percentages.
-
-| Engine | Test | Accuracy | Precision | Recall | F1 |
-|---|---|---:|---:|---:|---:|
-| ML model alone | Cross-validation | 92.76 | 93.65 | 91.73 | 92.68 |
-| ML model + rules | Cross-validation | 97.79 | 96.16 | 99.55 | 97.83 |
-| ML model + rules, first version | Development set | 82.61 | 75.36 | 94.55 | 83.87 |
-| ML model + rules, now | Development set | 100.00 | 100.00 | 100.00 | 100.00 |
-| ML model alone | **Final test set** | **98.33** | **100.00** | **96.67** | **98.31** |
-| **ML model + rules** | **Final test set** | **98.33** | **96.77** | **100.00** | **98.36** |
-
-Confusion matrices (rows are the truth, columns what the engine said):
-
-| | Cross-validation, ML + rules | | Final test set, ML + rules | |
+| Engine | Accuracy | Precision | Recall | F1 |
 |---|---:|---:|---:|---:|
-| | **said genuine** | **said scam** | **said genuine** | **said scam** |
-| **genuine** | 1,498 | 62 | 29 | 1 |
-| **scam** | 7 | 1,553 | 0 | 30 |
+| ML model alone (scam vs rest) | 95.22 | 98.72 | 90.62 | 94.50 |
+| ML model + rules (flagged) | 93.10 | 93.67 | 93.97 | 93.82 |
 
-On the final test set the engine was right for every Bangla and Banglish message and for 28 of 29 English ones, and it named the right scam type for 89% of the scams.
+Scam ROC-AUC on test is 97.62. The rules raise recall, which is what matters for a scam checker, at a cost of 20 false alarms out of 250 genuine and promotional messages. By language, the full engine gets 98.9% of Bangla, 97.4% of English and 85.1% of Banglish messages right: Banglish, with its many spellings, is the weak spot.
 
-**What it got wrong on the final test set:**
+<details>
+<summary>Confusion matrix of the four labels (test, ML model alone)</summary>
 
-- *False alarm:* "Your Robi number will be barred for outgoing calls if NID is not registered by 31 Jan. Visit any Robi center with your NID." This is a real kind of notice, but the deadline and the NID request look like a scam. It scored 51% (Suspicious).
-- *Missed by the model, caught by the rules:* "Bangladesh Bank Notice: Your account is under investigation. Pay Tk 5,000 security fee…" The model gave it 46%. The advance fee and money request rules raised it to 87%.
+| True \ predicted | legitimate | promotional | suspicious | scam |
+|---|---:|---:|---:|---:|
+| legitimate | 129 | 0 | 48 | 3 |
+| promotional | 40 | 29 | 1 | 0 |
+| suspicious | 1 | 0 | 58 | 0 |
+| scam | 11 | 0 | 13 | 232 |
 
-**What the development set taught.** The first version flagged 17 of 60 genuine messages: courier notices, "your PIN was changed" alerts, "Congratulations bro! A+ peyechis", "share the code for the lab assignment" and a government holiday notice. That led to the ask and hook split, the narrower meaning of "code", and new genuine and scam templates. After those changes the development set scores 100%, but that number is optimistic because the fixes were made while looking at it.
+The model mixes up legitimate, promotional and suspicious far more than it misses scams. Promotional messages are often read as legitimate, which does no harm, and 48 legitimate messages are read as suspicious, which the rules then mostly clear.
+</details>
 
-### Scam type (ML model alone, cross-validation)
+### Hand-written test sets
 
-| Type | Precision | Recall | F1 |
-|---|---:|---:|---:|
-| Legitimate | 91.9 | 93.8 | 92.8 |
-| Malicious Link / Fake App | 71.1 | 95.8 | 81.6 |
-| Urgent Account Block Threat | 77.6 | 78.5 | 78.0 |
-| Fake Cash-In / Wrong Transfer | 71.4 | 79.6 | 75.3 |
-| Fake Prize / Lottery | 73.0 | 66.5 | 69.6 |
-| OTP / PIN Theft | 76.4 | 63.5 | 69.3 |
-| Fake Govt Aid / Stipend | 80.2 | 53.1 | 63.9 |
+| Set | Messages | ML alone, accuracy | Full engine, accuracy | Precision | Recall | F1 |
+|---|---:|---:|---:|---:|---:|---:|
+| Development set (used to fix version 1, so optimistic) | 115 | 93.04 | 96.52 | 93.22 | 100.00 | 96.49 |
+| **Final test set (never used to change anything)** | **60** | 91.67 | **96.67** | 93.75 | **100.00** | 96.77 |
 
-With the rules added, the scam type is right for 91.1% of messages. Full numbers are in [`backend/models/metrics.json`](backend/models/metrics.json), [`holdout_metrics.json`](backend/models/holdout_metrics.json) and [`final_test_metrics.json`](backend/models/final_test_metrics.json). Run them yourself:
-
-```bash
-python train.py              # cross-validation, then trains the final model
-python evaluate.py holdout   # development set
-python evaluate.py final     # final test set
-```
-
-> **Read these numbers with care.** Every message here, in training and in both test sets, was written by one person. The test sets use new words and new kinds of message, but they come from the same mind as the templates, so they are easier than real SMS from strangers. 60 messages is also a small test: one more mistake would move the score by 1.7 points. Real, consented and anonymized SMS are needed to say how well the engine works in practice.
+On the final set every scam was caught. Two genuine messages were called Suspicious, not Scam: a real Nagad "your PIN was changed, call 16167 if this was not you" notice, and a Robi notice about registering an NID. Both read like the scams they warn about. They are listed in `backend/models/final_test_metrics.json` with the rest of the mistakes.
 
 ## Setup
 
-You need Python 3.12 or newer and Node.js 20 or newer.
+You need Python 3.12, Node.js 22 and Git. Docker is optional.
+
+### With Docker (everything at once)
 
 ```bash
 git clone https://github.com/mortaja-nijul/scam-sms-shield.git
 cd scam-sms-shield
+docker compose up --build
 ```
 
-### Backend
+Open http://localhost:3000. The API docs are at http://localhost:8000/docs, and the data is kept in PostgreSQL in a Docker volume.
 
-macOS / Linux:
+### Without Docker
+
+**macOS and Linux**
 
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
+python3 -m venv .venv && source .venv/bin/activate
 pip install -r backend/requirements-dev.txt
-python train.py                      # optional: rebuilds the model and metrics
-cd backend && uvicorn app.main:app --reload
+uvicorn app.main:app --app-dir backend --reload          # API on http://localhost:8000
+
+cd web && npm install && npm run dev                      # website on http://localhost:3000, in a second terminal
 ```
 
-Windows (PowerShell):
+**Windows (PowerShell)**
 
 ```powershell
-python -m venv .venv
-.venv\Scripts\Activate.ps1
+py -3.12 -m venv .venv; .venv\Scripts\Activate.ps1
 pip install -r backend\requirements-dev.txt
-python train.py
-cd backend; uvicorn app.main:app --reload
+uvicorn app.main:app --app-dir backend --reload
+
+cd web; npm install; npm run dev
 ```
 
-The API runs on http://localhost:8000. Interactive docs are at http://localhost:8000/docs (Swagger) and http://localhost:8000/redoc, and the OpenAPI schema is at `/openapi.json`.
+Without `DATABASE_URL` the API uses a SQLite file, `scam_sms_shield.db`. All settings are in [.env.example](.env.example); copy it to `backend/.env` to change them.
 
-### Frontend
-
-```bash
-cd frontend
-npm install
-cp .env.example .env                 # Windows: copy .env.example .env
-npm run dev
-```
-
-The app runs on http://localhost:5173 and talks to the API at `VITE_API_URL`.
-
-### Optional LLM layer
+### Train the model
 
 ```bash
-cp .env.example backend/.env         # then set LLM_PROVIDER, LLM_MODEL and one API key
-pip install -r backend/requirements-llm.txt
+python ml/build_dataset.py     # writes data/sms_dataset.csv (fixed seed, same file every time)
+python ml/split.py             # template-grouped train, validation and test splits
+python ml/train.py             # compares the models, writes backend/models/ and ml/reports/model_report.md
+python ml/evaluate.py holdout  # scores the hand-written sets
+python ml/evaluate.py final
 ```
 
 ## API
 
-`POST /analyze`
+Interactive docs: `/docs` (Swagger) and `/redoc`. All errors look like `{"error": {"code", "message", "details"}}`.
 
-```json
-{ "message": "Bhai vul kore apnar bKash e 4,500 taka chole geche. Plz 01711111111 e ferot den." }
+| Method and path | What it does |
+|---|---|
+| `POST /api/v1/analyze` | Checks a message. Body: `{"message": "...", "language": "auto", "save": false}` |
+| `GET /api/v1/history` | Your saved scans, newest first (`limit`, `offset`, `verdict`). Needs `X-Client-Id` |
+| `GET /api/v1/history/{id}` | One saved scan |
+| `DELETE /api/v1/history/{id}` | Deletes one scan (`204`) |
+| `DELETE /api/v1/history` | Deletes all your scans |
+| `GET /api/v1/statistics?scope=mine\|all` | Totals, verdicts, languages, scam types, risk buckets, scans per day |
+| `GET /api/v1/health` | Model, LLM and database status |
+
+```bash
+curl -X POST http://localhost:8000/api/v1/analyze -H "Content-Type: application/json" \
+  -d '{"message": "Bhai vul kore apnar bKash e 4,500 taka chole geche. Plz 01700000000 e ferot den."}'
 ```
 
 Answer (shortened):
 
 ```json
 {
-  "verdict": "HIGH RISK SCAM",
-  "risk_score": 96,
+  "verdict": "SCAM",
+  "risk_score": 97,
+  "confidence": { "level": "medium", "note": { "en": "Most signs point the same way, but not all of them.", "bn": "..." } },
   "category": { "id": "wrong_transfer", "en": "Fake Cash-In / Wrong Transfer", "bn": "ভুয়া ক্যাশ-ইন / ভুল ট্রান্সফার" },
   "language": { "id": "banglish", "en": "Banglish", "bn": "বাংলিশ" },
-  "reasons": [{ "id": "wrong_transfer_refund", "title": { "en": "...", "bn": "..." }, "evidence": ["vul kore", "ferot den"] }],
-  "highlights": [{ "start": 5, "end": 13, "text": "vul kore", "severity": "medium" }],
-  "advice": { "en": ["..."], "bn": ["..."] },
+  "reasons": [
+    { "id": "refund_request", "source": "rules", "severity": "medium", "evidence": ["ferot den"] },
+    { "id": "wrong_transfer_refund", "source": "rules", "severity": "medium", "evidence": ["vul kore"] },
+    { "id": "ml_pattern", "source": "ml", "severity": "high", "evidence": [] }
+  ],
+  "highlights": [{ "start": 5, "end": 13, "text": "vul kore", "reason_id": "wrong_transfer_refund", "severity": "medium" }],
+  "links": [],
   "helplines": [{ "name": "bKash", "number": "16247" }],
-  "layers": { "ml": { "scam_probability": 0.995 }, "rules": { "fired": ["wrong_transfer_refund"] }, "llm": { "used": false } }
+  "saved": false
 }
 ```
-
-`GET /health` reports whether the model is loaded and whether the LLM layer is on.
 
 | Limit | Value | Answer when crossed |
 |---|---|---|
 | Message length | 1 to 2,000 characters | `422` |
 | Request body | 16 KB | `413` |
-| Checks per client | 30 a minute (`RATE_LIMIT_PER_MINUTE`) | `429` with `Retry-After` |
+| Checks per client | 30 a minute | `429` with `Retry-After` |
 
-The rate limit is kept in memory, so each server process, or each serverless instance on Vercel, counts on its own. That stops one client from flooding a small free deployment. A shared store such as Redis would be the next step for a busy service.
+## Security and privacy
+
+- Messages are never written to logs, and nothing is saved unless "Save to my history" is on. Then only a masked copy is kept, for 30 days.
+- The server stores only a SHA-256 hash of the browser id, and every history query is filtered by it.
+- CORS allows only this site and its preview builds. The API and the website send a Content Security Policy, `nosniff`, no framing, and `no-store` on API answers.
+- The rate limit uses the address our own proxy saw, so a made-up `X-Forwarded-For` does not reset it.
+- `pip-audit` and `npm audit` run on every pull request.
+
+Each risk, what stops it and the test that checks it are in [docs/security-review.md](docs/security-review.md).
 
 ## Tests
 
 ```bash
-pytest --cov                         # 56 backend tests, fails under 90% coverage (now 92%)
-cd frontend && npm test              # 11 unit tests with Vitest
-npx playwright install chromium      # once
-npm run test:e2e                     # 33 browser tests on desktop, tablet and phone
+pytest --cov                                   # 103 backend tests, fails under 90% coverage (now 96%)
+cd web && npm test                             # 48 unit tests (Vitest and Testing Library)
+npx playwright install chromium                # once
+npm run build && npm run e2e                   # 46 browser tests on desktop and phone, with the API running
 ```
 
-- **Genuine messages stay safe:** real bKash, Nagad and Rocket OTP messages in English and Bangla, a Cash In alert, congratulations, a holiday notice, "sent to the wrong number, ignore it", and everyday chat in all three languages.
-- **Scams are caught:** a fake prize with a fee, OTP theft in Bangla and Banglish, a phishing link, a look-alike domain, a wrong transfer, a fake stipend, an APK link, an investment scheme, a job deposit and a customs fee. None of these test messages are in the training data.
-- **Explanations line up:** every highlighted span matches the text it points to, and every reason has English and Bangla text.
-- **Rules:** "never share your PIN" is not a request, program code and wifi passwords are not secrets, and the brand name Pathao is not the Banglish word for "send".
-- **API:** empty and too-long messages are refused, large bodies get `413`, the rate limit answers `429` and counts clients behind a proxy apart, the docs links work, and CORS allows localhost and `*.vercel.app` only.
-- **LLM layer:** blends in when it answers, and falls back to layers 1 and 2 when it fails.
-- **Frontend:** a check calls the API and shows the verdict, history stays in the browser, a down or busy API shows a clear message, and the Bangla, theme and page switches work.
-- **Browser tests** (Playwright, real backend and built frontend): pasting a scam, safe chat, sample chips, history after a reload, the Bangla interface, the theme toggle, the safety tips page, no sideways scrolling, and axe accessibility checks in dark and light mode, each on a 1366 px desktop, an 820 px tablet and a Pixel 7 phone.
+CI (`.github/workflows/ci.yml`) runs on every pull request:
 
-CI runs all of this on every pull request, scores both hand-written test sets and refreshes the README screenshots.
+- **Backend:** ruff, pytest with coverage against SQLite and a real PostgreSQL 16, and both hand-written test sets.
+- **Website:** ESLint, TypeScript, Prettier, Vitest and a production build.
+- **Browser tests:** Playwright on a desktop and a Pixel 7 against the real API: scanning samples and pasted text, masked history and delete, the dashboard, opt-in saving, a busy API, the Bangla switch, the saved picture, no sideways scrolling, security headers, and axe accessibility checks on every page in light and dark mode and in Bangla.
+- **Docker:** builds both images, starts PostgreSQL, the API and the website with docker compose, and checks that a saved scan reaches the database masked.
+- **Dependency audit:** `pip-audit` and `npm audit`.
 
 ## Deploy
 
-**Frontend on Vercel.** Import the repository, set the root directory to `frontend` and add `VITE_API_URL` with the address of the API. `frontend/vercel.json` sends every path to the app, so `/tips` works on reload.
+**Website on Vercel.** Import the repository, set the root directory to `web`, and add `NEXT_PUBLIC_API_URL` with the address of the API.
 
-**Backend on Render.** `render.yaml` describes the service. In Render, choose **New > Blueprint**, pick this repository and press **Apply**. The build installs `backend/requirements.txt` and the start command is `uvicorn app.main:app --host 0.0.0.0 --port $PORT`. Add your frontend address to `ALLOWED_ORIGINS` if it is not on `vercel.app`. The backend also runs on Vercel as a Python function from the `backend` folder.
+**API on Vercel.** A second Vercel project with the root directory `backend` runs FastAPI as a Python function. Add a Neon PostgreSQL database from the project's **Storage** tab, which sets `POSTGRES_URL`; without it each running copy has its own temporary SQLite file and history does not stay.
+
+**API on Render.** `render.yaml` describes the Docker service and a PostgreSQL database. Choose **New > Blueprint** in Render and pick this repository. Render's free database is deleted after 30 days, so use a paid one or Neon for anything lasting.
+
+For a fork, set `ALLOWED_ORIGIN_REGEX` (or `ALLOWED_ORIGINS`) to your own website's address.
 
 ## Project structure
 
 ```text
 .
-├── train.py                 # cross-validates, trains and writes backend/models/metrics.json
-├── evaluate.py              # scores the hand-written test sets
-├── data/
-│   ├── build_dataset.py     # writes the synthetic dataset from templates
-│   ├── sms_dataset.csv      # training data (synthetic)
-│   ├── holdout_sms.csv      # development set (hand-written)
-│   └── final_test_sms.csv   # final test set (hand-written, never tuned on)
+├── data/                    # synthetic dataset, hand-written test sets, DATASET.md
+├── ml/
+│   ├── build_dataset.py     # writes the dataset from templates
+│   ├── split.py             # template-grouped splits
+│   ├── train.py             # compares models, trains, writes metrics
+│   ├── evaluate.py          # scores the engine on any set
+│   ├── reports/             # dataset and model reports
+│   └── tests/               # no leaks between splits
 ├── backend/
 │   ├── app/
-│   │   ├── main.py          # FastAPI app: /health and /analyze
-│   │   ├── limits.py        # body size cap and rate limit
-│   │   ├── schemas.py
-│   │   ├── config.py        # settings from environment variables
-│   │   └── engine/
-│   │       ├── preprocess.py
-│   │       ├── language.py  # Bangla, English or Banglish
-│   │       ├── classifier.py
-│   │       ├── rules.py     # rules, link checks and safe signs
-│   │       ├── llm.py       # optional Gemini, OpenAI or Anthropic layer
-│   │       ├── analyzer.py  # combines the layers
-│   │       └── catalog.py   # names, advice and helplines
-│   └── models/              # trained model and metrics
-├── tests/                   # pytest
-└── frontend/
-    ├── src/
-    │   ├── pages/           # Scanner and Safety tips
-    │   ├── components/      # gauge, highlighted message, reasons, report image
-    │   ├── lib/             # API client, text in two languages, history
-    │   └── test/            # Vitest
-    ├── e2e/                 # Playwright browser tests and README screenshots
-    └── vercel.json
+│   │   ├── api/v1/          # analyze, history, statistics, health
+│   │   ├── core/            # settings, errors, limits, logging, security headers
+│   │   ├── db/              # SQLAlchemy model and session
+│   │   ├── engine/          # preprocessing, language, model, rules, LLM, analyzer
+│   │   ├── schemas/         # Pydantic request and answer models
+│   │   └── services/        # history and masking
+│   ├── models/              # trained model and metrics
+│   ├── tests/               # pytest
+│   └── Dockerfile
+├── web/
+│   ├── app/                 # pages: landing, scan, dashboard, history, learn, about
+│   ├── components/          # scanner, dashboard, history and ui components
+│   ├── lib/                 # API client, types, samples, education content
+│   ├── tests/               # Vitest
+│   ├── e2e/                 # Playwright tests and README pictures
+│   └── Dockerfile
+├── docs/                    # screenshots and the security review
+├── docker-compose.yml
+└── render.yaml
 ```
 
-## Limits
+## Development milestones
 
-This is an educational tool. A Safe result is not a promise that a message is genuine, and a High Risk result is not proof of fraud. Before you send money, share a code or call a number, confirm with the official helpline.
+The work went in through pull requests, one per phase, each with small commits:
 
-- **Synthetic data.** The model has only seen messages written for this project, so it can miss new kinds of scams and can flag unusual genuine messages, like the Robi NID notice above.
-- **Text only.** It cannot see the sender's number or name, and it never opens links, so it judges a link by its address alone.
-- **Short messages** give the engine little to work with.
-- **The rate limit is per instance**, as explained under API.
+1. Project structure, settings and CI (#10)
+2. Four-label dataset, dataset card and template-grouped splits (#11)
+3. Model comparison, training and evaluation (#12)
+4. `/api/v1` endpoints with validation, errors and limits (#13)
+5. Next.js website: landing, scanner, education, about (#14)
+6. Database, masked history and the dashboard (#15), then PostgreSQL support (#16)
+7. Security review fixes, security headers and browser tests (#17)
+8. Docker, docker compose and Render (#18)
+9. This README and the screenshots (#19)
+10. The full Bangla interface, and a fix for the saved light theme (#20)
+11. Save a result as a picture (#21)
+12. Version 2 becomes the main version (#22, #23)
+
+Version 1 (React and Vite, the first engine) is kept on the [`v1`](https://github.com/mortaja-nijul/scam-sms-shield/tree/v1) branch.
+
+## Limitations
+
+This is an educational tool. A Safe result is not a promise that a message is genuine, and a Scam result is not proof of fraud. Before you send money, share a code or call a number, check with the official helpline.
+
+- **Synthetic data, one author.** The model has only seen messages written for this project, so it can miss new kinds of scams and flag unusual genuine messages, like the two on the final test set. Real, consented and anonymized messages are needed to know how it does in practice.
+- **Banglish is the weak spot,** at 85% on the test split against 97% to 99% for English and Bangla.
+- **Text only.** It cannot see the sender's number or name, and it judges a link by its address alone.
+- **The rate limit is per server instance,** so on a serverless host it is a soft limit.
 - **The LLM layer is off by default.** When it is on, the message is sent to the chosen provider.
 
 ## Roadmap
 
-- Collect real, consented and anonymized SMS to test the engine on, and publish those results next to the synthetic ones
-- Try a small multilingual transformer (such as BanglaBERT) and compare it with the TF-IDF model
+- Collect real, consented and anonymized SMS to test on, and publish those results next to the synthetic ones
+- Try BanglaBERT or XLM-R and compare them with the TF-IDF model on the same final test set
+- More Banglish spellings and code-mixed messages, where the model is weakest
 - Check the sender ID as well as the text
 - An Android share target, so a message can be checked straight from the messaging app
-- A "report a missed scam" button in the app that opens the issue template
+- A shared rate limit store such as Redis
 
 ## Contributing
 

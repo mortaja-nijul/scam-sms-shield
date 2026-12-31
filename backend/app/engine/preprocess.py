@@ -21,6 +21,58 @@ PHONE_RE = re.compile(r"(?<!\d)(?:\+?88)?01[3-9]\d{2}[-\s]?\d{6}(?!\d)")
 SHORT_CODE_RE = re.compile(r"(?<!\d)16\d{3}(?!\d)")
 MONEY_RE = re.compile(r"(?<![\w.])\d{1,3}(?:,\d{2,3})+(?:\.\d+)?(?!\d)|(?<![\w.])\d+(?:\.\d+)?(?!\d)")
 SPACE_RE = re.compile(r"\s+")
+LATIN_WORD_RE = re.compile(r"[a-z]+")
+
+# Banglish has no fixed spelling. These map the spellings people commonly type
+# to one form, so the model sees "apner", "apnr" and "apnar" as one word. Only
+# whole words are changed, and only words that have no other meaning.
+BANGLISH_CANON = {
+    "apner": "apnar",
+    "apnr": "apnar",
+    "aponar": "apnar",
+    "krn": "korun",
+    "koro": "korun",
+    "kren": "koren",
+    "ekhuni": "ekhoni",
+    "akhoni": "ekhoni",
+    "nmbr": "number",
+    "nambar": "number",
+    "pathaan": "pathan",
+    "patan": "pathan",
+    "hoise": "hoyeche",
+    "hoyse": "hoyeche",
+    "hoyche": "hoyeche",
+    "hoisen": "hoyechen",
+    "hoychen": "hoyechen",
+    "takaa": "taka",
+    "tka": "taka",
+    "jnno": "jonno",
+    "jonne": "jonno",
+    "modhe": "moddhe",
+    "moidde": "moddhe",
+    "vai": "bhai",
+    "vaia": "bhai",
+    "vaiya": "bhai",
+    "plz": "please",
+    "pls": "please",
+    "plss": "please",
+    "acount": "account",
+    "accnt": "account",
+    "jogajug": "jogajog",
+    "zogazog": "jogajog",
+    "diyen": "den",
+    "kre": "kore",
+    "koira": "kore",
+    "ase": "ache",
+    "asey": "ache",
+    "geche": "gese",
+    "gece": "gese",
+    "pabn": "paben",
+    "piben": "paben",
+    "vul": "bhul",
+    "vulvoshoto": "bhulbshoto",
+    "bhulvoshoto": "bhulbshoto",
+}
 
 
 def to_ascii_digits(text: str) -> str:
@@ -48,4 +100,10 @@ def normalize(text: str) -> str:
     text = SHORT_CODE_RE.sub(" shortcodetoken ", text)
     text = MONEY_RE.sub(" numtoken ", text)
     text = text.lower()
+    text = LATIN_WORD_RE.sub(lambda m: BANGLISH_CANON.get(m.group(0), m.group(0)), text)
     return SPACE_RE.sub(" ", text).strip()
+
+
+def normalize_all(texts) -> list[str]:
+    """Normalize a batch, for use as the first step of a scikit-learn pipeline."""
+    return [normalize(t) for t in texts]

@@ -1,0 +1,169 @@
+{
+  "verdict": "SCAM",
+  "verdict_label": {
+    "en": "Scam",
+    "bn": "প্রতারণা"
+  },
+  "risk_score": 91,
+  "confidence": {
+    "level": "medium",
+    "note": {
+      "en": "Most signs point the same way, but not all of them.",
+      "bn": "বেশিরভাগ লক্ষণ একই দিকে, তবে সবগুলো নয়।"
+    }
+  },
+  "category": {
+    "id": "fake_prize",
+    "en": "Fake Prize / Lottery",
+    "bn": "ভুয়া পুরস্কার / লটারি"
+  },
+  "language": {
+    "id": "banglish",
+    "en": "Banglish",
+    "bn": "বাংলিশ"
+  },
+  "reasons": [
+    {
+      "id": "prize_lottery",
+      "source": "rules",
+      "severity": "medium",
+      "weight": 0.55,
+      "title": {
+        "en": "Promises a prize, lottery win or free money",
+        "bn": "পুরস্কার, লটারি বা ফ্রি টাকার লোভ দেখানো হয়েছে"
+      },
+      "explanation": {
+        "en": "You cannot win a lottery you never entered. bKash, Nagad and Rocket do not run SMS lotteries that ask you to call or pay.",
+        "bn": "যে লটারিতে আপনি অংশই নেননি, সেটা জেতা সম্ভব না। বিকাশ, নগদ বা রকেট এসএমএসে লটারি জিতিয়ে ফোন করতে বা টাকা দিতে বলে না।"
+      },
+      "evidence": ["Congratulations"]
+    },
+    {
+      "id": "link_unknown",
+      "source": "rules",
+      "severity": "low",
+      "weight": 0.3,
+      "title": {
+        "en": "Contains a link to a website that is not an official one",
+        "bn": "অফিসিয়াল নয় এমন একটি ওয়েবসাইটের লিংক আছে"
+      },
+      "explanation": {
+        "en": "The link is not on a known official domain. Do not open it or enter any details there.",
+        "bn": "লিংকটি পরিচিত কোনো অফিসিয়াল ডোমেইনের নয়। এটি খুলবেন না বা কোনো তথ্য দেবেন না।"
+      },
+      "evidence": ["example-suspicious-link.com"]
+    },
+    {
+      "id": "ml_pattern",
+      "source": "ml",
+      "severity": "high",
+      "weight": 0.98,
+      "title": {
+        "en": "Wording matches known scam messages",
+        "bn": "শব্দচয়ন পরিচিত প্রতারণার মেসেজের সাথে মেলে"
+      },
+      "explanation": {
+        "en": "The trained model gives this message a 98% chance of being a scam. Its wording is closest to \"Fake Prize / Lottery\" scams.",
+        "bn": "প্রশিক্ষিত মডেল অনুযায়ী এটি প্রতারণা হওয়ার সম্ভাবনা 98%। এর ভাষা \"ভুয়া পুরস্কার / লটারি\" প্রতারণার সাথে সবচেয়ে বেশি মেলে।"
+      },
+      "evidence": []
+    }
+  ],
+  "highlights": [
+    {
+      "start": 0,
+      "end": 15,
+      "text": "Congratulations",
+      "reason_id": "prize_lottery",
+      "severity": "medium"
+    },
+    {
+      "start": 84,
+      "end": 111,
+      "text": "example-suspicious-link.com",
+      "reason_id": "link_unknown",
+      "severity": "low"
+    }
+  ],
+  "links": [
+    {
+      "url": "example-suspicious-link.com",
+      "host": "example-suspicious-link.com",
+      "kind": "unknown",
+      "official": false,
+      "reason_id": "link_unknown"
+    }
+  ],
+  "advice": {
+    "en": [
+      "You did not win anything. Delete the message and block the sender.",
+      "Never pay a \"processing fee\" to claim a prize.",
+      "Do not reply, call back or send money to the number in this SMS.",
+      "Never share your PIN or OTP with anyone, not even someone who says they are from the company."
+    ],
+    "bn": [
+      "আপনি কিছুই জেতেননি। মেসেজটি মুছে দিন ও প্রেরককে ব্লক করুন।",
+      "পুরস্কার পেতে কখনো \"প্রসেসিং ফি\" দেবেন না।",
+      "এই এসএমএসের নম্বরে রিপ্লাই, কল বা টাকা পাঠাবেন না।",
+      "কাউকে আপনার পিন বা ওটিপি দেবেন না, কোম্পানির লোক বললেও না।"
+    ]
+  },
+  "helplines": [
+    {
+      "name": "bKash",
+      "name_bn": "বিকাশ",
+      "number": "16247",
+      "id": "bkash"
+    },
+    {
+      "name": "Bangladesh Bank",
+      "name_bn": "বাংলাদেশ ব্যাংক",
+      "number": "16236",
+      "id": "bangladesh_bank"
+    },
+    {
+      "name": "National Emergency",
+      "name_bn": "জাতীয় জরুরি সেবা",
+      "number": "999",
+      "id": "emergency"
+    }
+  ],
+  "layers": {
+    "ml": {
+      "model": "logistic_regression",
+      "scam_probability": 0.9789,
+      "scam_threshold": 0.81,
+      "label": "scam",
+      "probabilities": {
+        "scam": 0.9789,
+        "legitimate": 0.0162,
+        "suspicious": 0.0029,
+        "promotional": 0.002
+      },
+      "scam_type": "fake_prize"
+    },
+    "rules": {
+      "score": 0.3136,
+      "fired": ["prize_lottery", "link_unknown"],
+      "safety_signals": []
+    },
+    "llm": {
+      "enabled": false,
+      "used": false,
+      "provider": null,
+      "model": null
+    }
+  },
+  "privacy": {
+    "en": "Your message was analyzed in memory and was not stored on the server.",
+    "bn": "আপনার মেসেজটি শুধু মেমোরিতে বিশ্লেষণ করা হয়েছে, সার্ভারে সংরক্ষণ করা হয়নি।"
+  },
+  "disclaimer": {
+    "en": "This is an AI-assisted check, not a guarantee. When in doubt, call the official helpline.",
+    "bn": "এটি এআই-সহায়ক যাচাই, নিশ্চয়তা নয়। সন্দেহ হলে অফিসিয়াল হেল্পলাইনে ফোন করুন।"
+  },
+  "engine_version": "2.0.0",
+  "processing_ms": 12.0,
+  "saved": false,
+  "scan_id": null
+}
