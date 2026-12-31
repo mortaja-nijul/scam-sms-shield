@@ -90,7 +90,7 @@ export interface HistoryItem {
   confidence: ConfidenceLevel;
   category: string;
   language: string;
-  reasons: { id: string; source: string; severity: string; title: string }[];
+  reasons: { id: string; source: string; severity: string; title: string; title_bn?: string | null }[];
   link_count: number;
 }
 

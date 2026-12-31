@@ -1,3 +1,4 @@
+import { L } from "@/components/l";
 import { cn } from "@/lib/utils";
 
 // Small accessible charts made of plain elements. Each bar shows its value on
@@ -138,7 +139,9 @@ export function ColumnChart({
 function DataTable({ caption, head, rows }: { caption: string; head: string[]; rows: string[][] }) {
   return (
     <details className="mt-3 text-xs">
-      <summary className="text-muted hover:text-foreground cursor-pointer">Show as table</summary>
+      <summary className="text-muted hover:text-foreground cursor-pointer">
+        <L en="Show as table" bn="টেবিল হিসেবে দেখুন" />
+      </summary>
       <table className="mt-2 w-full border-collapse text-left">
         <caption className="sr-only">{caption}</caption>
         <thead>

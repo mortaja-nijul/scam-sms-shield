@@ -33,8 +33,8 @@ describe("Dashboard", () => {
     render(<Dashboard />);
 
     const totals = await screen.findByRole("region", { name: "Totals" });
-    expect(within(totals).getByText("Messages analyzed").nextSibling).toHaveTextContent("3");
-    expect(within(totals).getByText("Likely a scam").nextSibling).toHaveTextContent("2");
+    expect(within(totals).getByText("Messages analyzed").closest("p")!.nextSibling).toHaveTextContent("3");
+    expect(within(totals).getByText("Likely a scam").closest("p")!.nextSibling).toHaveTextContent("2");
     expect(within(totals).getByText("67% of all")).toBeInTheDocument();
     expect(
       screen.getByRole("img", { name: /Scans by language: Bangla 1, English 2, Banglish 0/ }),
@@ -54,7 +54,7 @@ describe("Dashboard", () => {
     await screen.findByRole("region", { name: "Totals" });
     await user.click(screen.getByRole("button", { name: "Everyone" }));
     const totals = await screen.findByRole("region", { name: "Totals" });
-    expect(within(totals).getByText("Messages analyzed").nextSibling).toHaveTextContent("10");
+    expect(within(totals).getByText("Messages analyzed").closest("p")!.nextSibling).toHaveTextContent("10");
     expect(fetcher.mock.calls.some(([url]) => String(url).includes("scope=all"))).toBe(true);
   });
 
