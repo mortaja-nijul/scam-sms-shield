@@ -11,7 +11,9 @@ import scam from "./fixtures/scam.json";
 const SCAM_TEXT = SAMPLES[0].text;
 
 function mockFetch(status: number, body: unknown) {
-  const fetcher = vi.fn().mockResolvedValue(new Response(JSON.stringify(body), { status }));
+  const fetcher = vi
+    .fn()
+    .mockImplementation(() => Promise.resolve(new Response(JSON.stringify(body), { status })));
   vi.stubGlobal("fetch", fetcher);
   return fetcher;
 }
@@ -64,7 +66,8 @@ describe("Scanner", () => {
     await user.click(await screen.findByRole("option", { name: "Bangla" }));
     await user.click(screen.getByRole("button", { name: "Scan message" }));
     await screen.findByRole("heading", { name: "Looks safe" });
-    expect(JSON.parse(fetcher.mock.calls[0][1].body).language).toBe("bangla");
+    const analyze = fetcher.mock.calls.find(([url]) => String(url).endsWith("/analyze"));
+    expect(JSON.parse(analyze![1].body).language).toBe("bangla");
   });
 
   it("explains a rate limit in plain words", async () => {
@@ -86,6 +89,34 @@ describe("Scanner", () => {
     expect(box).toHaveAttribute("aria-invalid", "true");
     await user.click(screen.getByRole("button", { name: "Clear" }));
     expect(box).toHaveValue("");
+  });
+
+  it("wakes the checking service as soon as the scanner opens", () => {
+    const fetcher = mockFetch(200, {});
+    render(<Scanner />);
+    expect(fetcher.mock.calls.some(([url]) => String(url).endsWith("/api/v1/health"))).toBe(true);
+  });
+
+  it("offers to try again after the service fails, and the retry can succeed", async () => {
+    const fetcher = vi
+      .fn()
+      .mockImplementation((url: string) =>
+        Promise.resolve(
+          String(url).endsWith("/health")
+            ? new Response("{}")
+            : new Response(JSON.stringify({ error: { code: "internal", message: "Oops" } }), { status: 500 }),
+        ),
+      );
+    vi.stubGlobal("fetch", fetcher);
+    const user = userEvent.setup();
+    render(<Scanner />);
+    await user.type(screen.getByRole("textbox", { name: "Paste the SMS" }), "hello");
+    await user.click(screen.getByRole("button", { name: "Scan message" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("had a problem");
+
+    fetcher.mockImplementation(() => Promise.resolve(new Response(JSON.stringify(safe))));
+    await user.click(screen.getByRole("button", { name: "Try again" }));
+    expect(await screen.findByRole("heading", { name: "Looks safe" })).toBeInTheDocument();
   });
 
   it("offers a chip for every sample", () => {

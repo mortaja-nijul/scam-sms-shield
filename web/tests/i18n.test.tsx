@@ -43,7 +43,10 @@ describe("Bangla interface", () => {
 
   it("shows a result with Bangla text first", async () => {
     document.documentElement.dataset.lang = "bn";
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify(scam), { status: 200 })));
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockImplementation(() => Promise.resolve(new Response(JSON.stringify(scam), { status: 200 }))),
+    );
     const user = userEvent.setup();
     render(<Scanner />);
 
