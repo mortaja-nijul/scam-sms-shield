@@ -21,11 +21,13 @@ DEFAULT_ORIGINS = [
     "http://localhost:4173",
     "http://127.0.0.1:4173",
 ]
-# The version 2 site on Vercel: its production address and its preview builds,
-# which always end in the team's "-nijul" suffix. Any other *.vercel.app site
-# is someone else's and is not allowed.
+# The site on Vercel: its production address (scam-sms-shield.vercel.app, and
+# the scam-sms-shield-v2 project used while version 2 was built) and their
+# preview builds, which always end in the team's "-nijul" suffix. Any other
+# *.vercel.app site is someone else's and is not allowed.
 VERCEL_ORIGIN_REGEX = (
-    r"https://scam-sms-shield-v2\.vercel\.app|https://scam-sms-shield-v2(?:-[a-z0-9-]+)?-nijul\.vercel\.app"
+    r"https://scam-sms-shield(?:-v2)?\.vercel\.app"
+    r"|https://scam-sms-shield(?:-v2)?(?:-[a-z0-9-]+)?-nijul\.vercel\.app"
 )
 
 
