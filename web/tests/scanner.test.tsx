@@ -24,7 +24,7 @@ describe("Scanner", () => {
     const user = userEvent.setup();
     render(<Scanner />);
 
-    await user.type(screen.getByLabelText("Paste the SMS"), SCAM_TEXT);
+    await user.type(screen.getByRole("textbox", { name: "Paste the SMS" }), SCAM_TEXT);
     expect(screen.getByText("Detected: Banglish")).toBeInTheDocument();
     expect(screen.getByText(`${Array.from(SCAM_TEXT).length} / 2000`)).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Scan message" }));
@@ -59,7 +59,7 @@ describe("Scanner", () => {
     const fetcher = mockFetch(200, safe);
     const user = userEvent.setup();
     render(<Scanner />);
-    await user.type(screen.getByLabelText("Paste the SMS"), "hello there");
+    await user.type(screen.getByRole("textbox", { name: "Paste the SMS" }), "hello there");
     await user.click(screen.getByRole("combobox"));
     await user.click(await screen.findByRole("option", { name: "Bangla" }));
     await user.click(screen.getByRole("button", { name: "Scan message" }));
@@ -71,7 +71,7 @@ describe("Scanner", () => {
     mockFetch(429, { error: { code: "rate_limited", message: "Too many requests" } });
     const user = userEvent.setup();
     render(<Scanner />);
-    await user.type(screen.getByLabelText("Paste the SMS"), "hello");
+    await user.type(screen.getByRole("textbox", { name: "Paste the SMS" }), "hello");
     await user.click(screen.getByRole("button", { name: "Scan message" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("Too many checks in a short time");
   });
@@ -79,7 +79,7 @@ describe("Scanner", () => {
   it("blocks a message over the limit and clears everything", async () => {
     const user = userEvent.setup();
     render(<Scanner />);
-    const box = screen.getByLabelText("Paste the SMS");
+    const box = screen.getByRole("textbox", { name: "Paste the SMS" });
     await user.click(box);
     await user.paste("a".repeat(2001));
     expect(screen.getByRole("button", { name: "Scan message" })).toBeDisabled();
@@ -90,7 +90,7 @@ describe("Scanner", () => {
 
   it("offers a chip for every sample", () => {
     render(<Scanner />);
-    const group = screen.getByText("Or try a sample").parentElement!;
+    const group = screen.getByText("Or try a sample").closest("p")!.parentElement!;
     expect(within(group).getAllByRole("button")).toHaveLength(SAMPLES.length);
   });
 });

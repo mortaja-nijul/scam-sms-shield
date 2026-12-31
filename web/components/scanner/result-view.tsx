@@ -1,3 +1,5 @@
+"use client";
+
 import {
   AlertTriangle,
   BrainCircuit,
@@ -9,9 +11,12 @@ import {
 } from "lucide-react";
 
 import { Helplines } from "@/components/helplines";
+import { L } from "@/components/l";
+import { useLang } from "@/components/lang-toggle";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import type { AnalyzeResult, Reason } from "@/lib/types";
+import { type Lang, pick } from "@/lib/i18n";
+import type { AnalyzeResult, Bilingual, Reason } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 import { HighlightedMessage } from "./highlighted-message";
@@ -20,27 +25,37 @@ import { VERDICT_TEXT, VERDICT_TONE } from "./verdict";
 
 const VERDICT_ICON = { SAFE: ShieldCheck, SUSPICIOUS: AlertTriangle, SCAM: ShieldAlert } as const;
 const SCORE_TEXT = { safe: "text-safe", suspicious: "text-suspicious", scam: "text-scam" } as const;
-const CONFIDENCE_TEXT = {
-  high: "High confidence",
-  medium: "Medium confidence",
-  low: "Low confidence",
-} as const;
-const LINK_KIND: Record<string, string> = {
-  official: "Official site",
-  unknown: "Unknown site",
-  insecure: "Not secure (http)",
-  cheap_tld: "Cheap domain",
-  shortener: "Link shortener",
-  lookalike: "Look-alike of a real brand",
-  ip: "Raw IP address",
-  apk: "App download (APK)",
+const CONFIDENCE_TEXT: Record<string, Bilingual> = {
+  high: { en: "High confidence", bn: "উচ্চ আস্থা" },
+  medium: { en: "Medium confidence", bn: "মাঝারি আস্থা" },
+  low: { en: "Low confidence", bn: "কম আস্থা" },
 };
+const LINK_KIND: Record<string, Bilingual> = {
+  official: { en: "Official site", bn: "অফিসিয়াল সাইট" },
+  unknown: { en: "Unknown site", bn: "অচেনা সাইট" },
+  insecure: { en: "Not secure (http)", bn: "নিরাপদ নয় (http)" },
+  cheap_tld: { en: "Cheap domain", bn: "সস্তা ডোমেইন" },
+  shortener: { en: "Link shortener", bn: "লিংক শর্টেনার" },
+  lookalike: { en: "Look-alike of a real brand", bn: "আসল ব্র্যান্ডের নকল নাম" },
+  ip: { en: "Raw IP address", bn: "শুধু আইপি ঠিকানা" },
+  apk: { en: "App download (APK)", bn: "অ্যাপ ডাউনলোড (APK)" },
+};
+const MODEL_LABEL: Record<string, Bilingual> = {
+  legitimate: { en: "legitimate", bn: "বৈধ" },
+  promotional: { en: "promotional", bn: "প্রচারমূলক" },
+  suspicious: { en: "suspicious", bn: "সন্দেহজনক" },
+  scam: { en: "scam", bn: "প্রতারণা" },
+};
+
+function other(lang: Lang): Lang {
+  return lang === "bn" ? "en" : "bn";
+}
 
 function percent(value: number) {
   return `${Math.round(value * 100)}%`;
 }
 
-function ReasonItem({ reason }: { reason: Reason }) {
+function ReasonItem({ reason, lang }: { reason: Reason; lang: Lang }) {
   const safe = reason.severity === "safe";
   return (
     <li className="border-border bg-panel-2/60 rounded-lg border p-3.5">
@@ -53,14 +68,24 @@ function ReasonItem({ reason }: { reason: Reason }) {
             aria-hidden
           />
         )}
-        <span className="font-medium">{reason.title.en}</span>
+        <span className="font-medium" lang={lang}>
+          {reason.title[lang]}
+        </span>
         <Badge tone={reason.source === "ml" ? "brand" : "neutral"}>
-          {reason.source === "ml" ? "ML model" : reason.source === "llm" ? "LLM" : "Security rule"}
+          {reason.source === "ml" ? (
+            <L en="ML model" bn="এমএল মডেল" />
+          ) : reason.source === "llm" ? (
+            "LLM"
+          ) : (
+            <L en="Security rule" bn="নিরাপত্তা নিয়ম" />
+          )}
         </Badge>
       </div>
-      <p className="text-muted mt-1.5 text-sm">{reason.explanation.en}</p>
-      <p lang="bn" className="text-muted mt-1 text-sm">
-        {reason.explanation.bn}
+      <p className="text-muted mt-1.5 text-sm" lang={lang}>
+        {reason.explanation[lang]}
+      </p>
+      <p lang={other(lang)} className="text-muted mt-1 text-sm">
+        {reason.explanation[other(lang)]}
       </p>
       {reason.evidence.length > 0 && (
         <p className="mt-2 flex flex-wrap gap-1.5">
@@ -81,6 +106,8 @@ export function ResultView({ result, message }: { result: AnalyzeResult; message
   const warnings = result.reasons.filter((r) => r.severity !== "safe");
   const reassurances = result.reasons.filter((r) => r.severity === "safe");
   const ml = result.layers.ml;
+  const lang = useLang();
+  const rules = result.layers.rules;
 
   return (
     <div className="flex flex-col gap-4" aria-live="polite">
@@ -95,9 +122,11 @@ export function ResultView({ result, message }: { result: AnalyzeResult; message
             <div className="flex items-center gap-3">
               <Icon className={cn("size-9 shrink-0", SCORE_TEXT[tone])} aria-hidden />
               <div>
-                <h2 className="text-xl font-semibold">{VERDICT_TEXT[result.verdict]}</h2>
-                <p lang="bn" className="text-muted text-sm">
-                  {result.verdict_label.bn}
+                <h2 className="text-xl font-semibold">
+                  <L en={VERDICT_TEXT[result.verdict].en} bn={VERDICT_TEXT[result.verdict].bn} />
+                </h2>
+                <p lang={other(lang)} className="text-muted text-sm">
+                  {result.verdict_label[other(lang)]}
                 </p>
               </div>
             </div>
@@ -106,31 +135,56 @@ export function ResultView({ result, message }: { result: AnalyzeResult; message
                 {result.risk_score}
                 <span className="text-muted text-base">/100</span>
               </p>
-              <p className="text-muted mt-1 text-xs">Risk score</p>
+              <p className="text-muted mt-1 text-xs">
+                <L en="Risk score" bn="ঝুঁকির মাত্রা" />
+              </p>
             </div>
           </div>
-          <RiskMeter score={result.risk_score} verdict={result.verdict} />
+          <RiskMeter
+            score={result.risk_score}
+            verdict={result.verdict}
+            label={pick(lang, "Risk score", "ঝুঁকির মাত্রা")}
+            valueText={pick(lang, `${result.risk_score} out of 100`, `১০০ এর মধ্যে ${result.risk_score}`)}
+          />
           <div className="flex flex-wrap gap-2">
-            <Badge tone={tone}>{result.category.en}</Badge>
-            <Badge>{result.language.en}</Badge>
-            <Badge tone="brand">{CONFIDENCE_TEXT[result.confidence.level]}</Badge>
+            <Badge tone={tone}>
+              <L en={result.category.en} bn={result.category.bn} />
+            </Badge>
+            <Badge>
+              <L en={result.language.en} bn={result.language.bn} />
+            </Badge>
+            <Badge tone="brand">
+              <L
+                en={CONFIDENCE_TEXT[result.confidence.level].en}
+                bn={CONFIDENCE_TEXT[result.confidence.level].bn}
+              />
+            </Badge>
           </div>
-          <p className="text-muted text-sm">{result.confidence.note.en}</p>
+          <p className="text-muted text-sm">
+            <L en={result.confidence.note.en} bn={result.confidence.note.bn} />
+          </p>
         </CardContent>
       </Card>
 
       <Card>
         <CardHeader>
-          <CardTitle>What triggered it</CardTitle>
+          <CardTitle>
+            <L en="What triggered it" bn="যে কারণে এই ফলাফল" />
+          </CardTitle>
         </CardHeader>
         <CardContent className="flex flex-col gap-3">
           <HighlightedMessage text={message} highlights={result.highlights} />
           {warnings.length === 0 && reassurances.length === 0 ? (
-            <p className="text-muted text-sm">No warning signs were found in this message.</p>
+            <p className="text-muted text-sm">
+              <L
+                en="No warning signs were found in this message."
+                bn="এই মেসেজে কোনো সতর্কতার লক্ষণ পাওয়া যায়নি।"
+              />
+            </p>
           ) : (
             <ul className="flex flex-col gap-2">
               {[...warnings, ...reassurances].map((reason) => (
-                <ReasonItem key={reason.id} reason={reason} />
+                <ReasonItem key={reason.id} reason={reason} lang={lang} />
               ))}
             </ul>
           )}
@@ -142,7 +196,7 @@ export function ResultView({ result, message }: { result: AnalyzeResult; message
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Link2 className="text-brand size-4" aria-hidden />
-              Links in the message
+              <L en="Links in the message" bn="মেসেজের লিংক" />
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -153,11 +207,22 @@ export function ResultView({ result, message }: { result: AnalyzeResult; message
                   className="border-border flex flex-wrap items-center justify-between gap-2 rounded-lg border px-3 py-2"
                 >
                   <code className="font-mono text-sm break-all">{link.url}</code>
-                  <Badge tone={link.official ? "safe" : "scam"}>{LINK_KIND[link.kind] ?? link.kind}</Badge>
+                  <Badge tone={link.official ? "safe" : "scam"}>
+                    {LINK_KIND[link.kind] ? (
+                      <L en={LINK_KIND[link.kind].en} bn={LINK_KIND[link.kind].bn} />
+                    ) : (
+                      link.kind
+                    )}
+                  </Badge>
                 </li>
               ))}
             </ul>
-            <p className="text-muted mt-2 text-xs">Links are read as text only. They are never opened.</p>
+            <p className="text-muted mt-2 text-xs">
+              <L
+                en="Links are read as text only. They are never opened."
+                bn="লিংক শুধু লেখা হিসেবে পড়া হয়। কখনো খোলা হয় না।"
+              />
+            </p>
           </CardContent>
         </Card>
       )}
@@ -166,17 +231,17 @@ export function ResultView({ result, message }: { result: AnalyzeResult; message
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <ListChecks className="text-brand size-4" aria-hidden />
-            What to do
+            <L en="What to do" bn="কী করবেন" />
           </CardTitle>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
-          <ul className="list-disc space-y-1.5 pl-5 text-sm">
-            {result.advice.en.map((line) => (
+          <ul lang={lang} className="list-disc space-y-1.5 pl-5 text-sm">
+            {result.advice[lang].map((line) => (
               <li key={line}>{line}</li>
             ))}
           </ul>
-          <ul lang="bn" className="text-muted list-disc space-y-1.5 pl-5 text-sm">
-            {result.advice.bn.map((line) => (
+          <ul lang={other(lang)} className="text-muted list-disc space-y-1.5 pl-5 text-sm">
+            {result.advice[other(lang)].map((line) => (
               <li key={line}>{line}</li>
             ))}
           </ul>
@@ -188,22 +253,50 @@ export function ResultView({ result, message }: { result: AnalyzeResult; message
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <BrainCircuit className="text-brand size-4" aria-hidden />
-            How the score was made
+            <L en="How the score was made" bn="ঝুঁকির মাত্রা যেভাবে তৈরি হলো" />
           </CardTitle>
         </CardHeader>
         <CardContent className="grid gap-4 text-sm sm:grid-cols-2">
           <div>
-            <p className="font-medium">Machine learning model</p>
+            <p className="font-medium">
+              <L en="Machine learning model" bn="মেশিন লার্নিং মডেল" />
+            </p>
             <p className="text-muted">
-              Reads the message as <span className="text-foreground font-medium">{ml.label}</span>. Scam
-              chance {percent(ml.scam_probability)} (it calls Scam from {percent(ml.scam_threshold)}).
+              <L
+                en={
+                  <>
+                    Reads the message as{" "}
+                    <span className="text-foreground font-medium">
+                      {MODEL_LABEL[ml.label]?.en ?? ml.label}
+                    </span>
+                    . Scam chance {percent(ml.scam_probability)} (it calls Scam from{" "}
+                    {percent(ml.scam_threshold)}).
+                  </>
+                }
+                bn={
+                  <>
+                    মেসেজটিকে পড়ছে{" "}
+                    <span className="text-foreground font-medium">
+                      {MODEL_LABEL[ml.label]?.bn ?? ml.label}
+                    </span>{" "}
+                    হিসেবে। প্রতারণার সম্ভাবনা {percent(ml.scam_probability)} ({percent(ml.scam_threshold)} থেকে
+                    প্রতারণা ধরা হয়)।
+                  </>
+                }
+              />
             </p>
             <dl className="mt-2 space-y-1">
               {Object.entries(ml.probabilities)
                 .sort((a, b) => b[1] - a[1])
                 .map(([label, value]) => (
                   <div key={label} className="flex items-center gap-2">
-                    <dt className="text-muted w-24 shrink-0 text-xs capitalize">{label}</dt>
+                    <dt className="text-muted w-24 shrink-0 text-xs capitalize">
+                      {MODEL_LABEL[label] ? (
+                        <L en={MODEL_LABEL[label].en} bn={MODEL_LABEL[label].bn} />
+                      ) : (
+                        label
+                      )}
+                    </dt>
                     <dd className="bg-panel-2 h-1.5 flex-1 overflow-hidden rounded-full">
                       <div className="bg-brand h-full rounded-full" style={{ width: percent(value) }} />
                     </dd>
@@ -213,23 +306,44 @@ export function ResultView({ result, message }: { result: AnalyzeResult; message
             </dl>
           </div>
           <div>
-            <p className="font-medium">Security rules</p>
+            <p className="font-medium">
+              <L en="Security rules" bn="নিরাপত্তা নিয়ম" />
+            </p>
             <p className="text-muted">
-              {result.layers.rules.fired.length === 0
-                ? "No rule matched."
-                : `${result.layers.rules.fired.length} rule${result.layers.rules.fired.length > 1 ? "s" : ""} matched, rule score ${percent(result.layers.rules.score)}.`}
-              {result.layers.rules.safety_signals.length > 0 &&
-                ` ${result.layers.rules.safety_signals.length} sign${result.layers.rules.safety_signals.length > 1 ? "s" : ""} of a genuine notice.`}
+              <L
+                en={
+                  (rules.fired.length === 0
+                    ? "No rule matched."
+                    : `${rules.fired.length} rule${rules.fired.length > 1 ? "s" : ""} matched, rule score ${percent(rules.score)}.`) +
+                  (rules.safety_signals.length > 0
+                    ? ` ${rules.safety_signals.length} sign${rules.safety_signals.length > 1 ? "s" : ""} of a genuine notice.`
+                    : "")
+                }
+                bn={
+                  (rules.fired.length === 0
+                    ? "কোনো নিয়ম মেলেনি।"
+                    : `${rules.fired.length}টি নিয়ম মিলেছে, নিয়মের স্কোর ${percent(rules.score)}।`) +
+                  (rules.safety_signals.length > 0
+                    ? ` আসল নোটিশের ${rules.safety_signals.length}টি লক্ষণ আছে।`
+                    : "")
+                }
+              />
             </p>
             <p className="text-muted mt-2 text-xs">
-              Checked in {Math.round(result.processing_ms)} ms by engine {result.engine_version}.
+              <L
+                en={`Checked in ${Math.round(result.processing_ms)} ms by engine ${result.engine_version}.`}
+                bn={`ইঞ্জিন ${result.engine_version} দিয়ে ${Math.round(result.processing_ms)} মিলিসেকেন্ডে যাচাই হয়েছে।`}
+              />
             </p>
           </div>
         </CardContent>
       </Card>
 
       <p className="text-muted text-xs">
-        {result.disclaimer.en} {result.privacy.en}
+        <L
+          en={`${result.disclaimer.en} ${result.privacy.en}`}
+          bn={`${result.disclaimer.bn} ${result.privacy.bn}`}
+        />
       </p>
     </div>
   );
