@@ -65,7 +65,7 @@ def save_scan(session: Session, settings: Settings, client_id: str, text: str, r
                 "source": r["source"],
                 "severity": r["severity"],
                 "title": r["title"]["en"],
-                "title_bn": r["title"]["bn"],
+                "title_bn": r["title"].get("bn"),
             }
             for r in result["reasons"]
         ],
