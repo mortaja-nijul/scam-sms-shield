@@ -145,7 +145,8 @@ def test_llm_failure_falls_back(monkeypatch):
     assert result["verdict"] == "SAFE"
 
 
-def test_llm_needs_model_for_anthropic():
-    status = llm_module.llm_status(Settings(llm_provider="anthropic", anthropic_api_key="k"))
+def test_llm_needs_a_model(monkeypatch):
+    monkeypatch.setattr(llm_module, "DEFAULT_MODELS", {})
+    status = llm_module.llm_status(Settings(llm_provider="openai", openai_api_key="k"))
     assert status["enabled"] is False
     assert "LLM_MODEL" in status["error"]

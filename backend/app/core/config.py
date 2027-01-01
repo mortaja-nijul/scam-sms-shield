@@ -45,7 +45,6 @@ class Settings:
     llm_timeout: float = 12.0
     gemini_api_key: str = ""
     openai_api_key: str = ""
-    anthropic_api_key: str = ""
     max_message_chars: int = 2000
     max_body_bytes: int = 16_384
     rate_limit_per_minute: int = 30
@@ -66,7 +65,6 @@ def load_settings() -> Settings:
         llm_timeout=float(os.getenv("LLM_TIMEOUT_SECONDS") or 12),
         gemini_api_key=os.getenv("GEMINI_API_KEY", ""),
         openai_api_key=os.getenv("OPENAI_API_KEY", ""),
-        anthropic_api_key=os.getenv("ANTHROPIC_API_KEY", ""),
         rate_limit_per_minute=int(os.getenv("RATE_LIMIT_PER_MINUTE") or 30),
         database_url=os.getenv("DATABASE_URL") or os.getenv("POSTGRES_URL") or _default_database_url(),
         history_days=int(os.getenv("HISTORY_DAYS") or 30),

@@ -104,7 +104,7 @@ flowchart LR
 
 **Combining.** The rule weights are joined with a noisy-OR and then with the model's scam probability. A request for an OTP or PIN is always at least 80. Safe signs, such as the "never share this code" warning or an official domain, lower the score unless a strong rule fired. 0 to 34 is Safe, 35 to 64 Suspicious, 65 to 100 Scam (`backend/app/engine/analyzer.py`).
 
-**Layer 3, optional.** Set `LLM_PROVIDER` to `gemini`, `openai` or `anthropic` with a key, and an LLM gives a second opinion that counts for 30%. If it fails or takes more than 12 seconds, layers 1 and 2 decide alone.
+**Layer 3, optional.** Set `LLM_PROVIDER` to `gemini` or `openai` with a key, and an LLM gives a second opinion that counts for 30%. If it fails or takes more than 12 seconds, layers 1 and 2 decide alone.
 
 ## Tech stack
 

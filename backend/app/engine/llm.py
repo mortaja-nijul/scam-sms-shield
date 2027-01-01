@@ -1,6 +1,6 @@
 """Layer 3: optional LLM second opinion.
 
-Turned off by default. Set LLM_PROVIDER to gemini, openai or anthropic and
+Turned off by default. Set LLM_PROVIDER to gemini or openai and
 the matching API key in backend/.env to switch it on. Each provider's official
 SDK is imported only when that provider is picked, so the base install stays
 small (see backend/requirements-llm.txt).
@@ -26,8 +26,6 @@ log = logging.getLogger("scam_sms_shield.llm")
 DEFAULT_MODELS = {
     "gemini": "gemini-2.5-flash",
     "openai": "gpt-4o-mini",
-    # The Anthropic model has no default on purpose: set LLM_MODEL to the
-    # model id you want to use.
 }
 
 SYSTEM_PROMPT = (
@@ -100,27 +98,9 @@ def _call_openai(settings: Settings, model: str, text: str) -> str:
     return response.choices[0].message.content or ""
 
 
-def _call_anthropic(settings: Settings, model: str, text: str) -> str:
-    try:
-        import anthropic
-    except ImportError as exc:
-        raise LlmUnavailable("Install anthropic to use the Anthropic provider.") from exc
-    client = anthropic.Anthropic(api_key=settings.anthropic_api_key, timeout=settings.llm_timeout, max_retries=0)
-    response = client.messages.create(
-        model=model,
-        max_tokens=2000,
-        system=SYSTEM_PROMPT,
-        messages=[{"role": "user", "content": f"SMS:\n{text}"}],
-    )
-    if response.stop_reason == "refusal":
-        raise LlmUnavailable("The model declined to analyze this message.")
-    return "".join(block.text for block in response.content if block.type == "text")
-
-
 PROVIDERS = {
     "gemini": (_call_gemini, "gemini_api_key"),
     "openai": (_call_openai, "openai_api_key"),
-    "anthropic": (_call_anthropic, "anthropic_api_key"),
 }
 
 _executor = ThreadPoolExecutor(max_workers=4, thread_name_prefix="llm")
